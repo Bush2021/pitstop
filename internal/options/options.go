@@ -96,12 +96,12 @@ var All = []Option{
 
 	{Section: "general", Key: "data_dir", Kind: Folder, Default: `%app%\..\Data`, Page: Startup, Group: locales.Messages.GroupFolders, Label: locales.Messages.OptDataDir},
 	{Section: "general", Key: "cache_dir", Kind: Folder, Default: `%app%\..\Cache`, Page: Startup, Group: locales.Messages.GroupFolders, Label: locales.Messages.OptCacheDir},
-	{Section: "general", Key: "command_line", Kind: SwitchList, Page: Startup, Group: locales.Messages.GroupPrograms, Label: locales.Messages.OptCommandLine, Help: locales.Messages.OptCommandLineHelp},
+	{Section: "general", Key: "command_line", Kind: SwitchList, Page: Startup, Group: locales.Messages.GroupPrograms, Label: locales.Messages.OptCommandLine},
 	{Section: "general", Key: "launch_on_startup", Kind: CommandList, Page: Startup, Group: locales.Messages.GroupPrograms, Label: locales.Messages.OptLaunchOnStartup, Help: locales.Messages.OptRunHelp},
 	{Section: "general", Key: "launch_on_exit", Kind: CommandList, Page: Startup, Group: locales.Messages.GroupPrograms, Label: locales.Messages.OptLaunchOnExit, Help: locales.Messages.OptRunHelp},
 
 	{Section: "general", Key: "win32k", Kind: Switch, Default: "0", Page: Advanced, Label: locales.Messages.OptWin32k, Help: locales.Messages.OptWin32kHelp},
-	{Section: "general", Key: "ignore_policies", Kind: Switch, Default: "0", Page: Advanced, Label: locales.Messages.OptIgnorePolicies, Help: locales.Messages.OptIgnorePoliciesHelp},
+	{Section: "general", Key: "ignore_policies", Kind: Switch, Default: "0", Page: Advanced, Label: locales.Messages.OptIgnorePolicies},
 	{Section: "general", Key: "suppress_false_upgrade_notification", Kind: Switch, Default: "0", Page: Advanced, Label: locales.Messages.OptSuppressUpgrade, Help: locales.Messages.OptSuppressUpgradeHelp},
 }
 

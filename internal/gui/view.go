@@ -540,7 +540,7 @@ func (a *App) waiting(c *ui.Context, version string, downloaded bool, apply func
 func (a *App) setupCard(c *ui.Context) {
 	kit.Card(c, func() {
 		ui.Text(c, locales.SetupTitle()).FontSize(16).Bold()
-		ui.Text(c, locales.SetupBody(a.engine.Root))
+		kit.Muted(c, locales.SetupBody(a.engine.Root)).Selectable()
 		channels := make([]string, len(omaha.Channels))
 		channel := 0
 		for i, ch := range omaha.Channels {
@@ -726,7 +726,6 @@ func (a *App) ready(c *ui.Context) bool {
 	case a.draft == nil:
 		kit.Card(c, func() {
 			ui.Text(c, locales.IniMissingTitle()).Bold()
-			ui.Text(c, locales.IniMissingBody())
 			ui.Row(c).Children(func() {
 				if ui.PrimaryButton(c, locales.IniCreateButton()).Clicked() {
 					a.createINI()
@@ -997,7 +996,6 @@ func (a *App) browseFolder(o options.Option) {
 
 func (a *App) keymapping(c *ui.Context) {
 	kit.Heading(c, locales.KeymapTitle())
-	kit.Muted(c, locales.KeymapHelp())
 	kvs := a.draft.Keys("keymapping")
 	saved := len(kvs)
 	if a.adding == mappingRow {
@@ -1134,7 +1132,7 @@ func (a *App) ownSettings() []ownSetting {
 	}
 	list = append(list, ownSetting{options.Option{Key: "keep", Group: updates, Label: locales.Messages.UpdatesKeep, Help: locales.Messages.UpdatesKeepHelp}, a.keepRow})
 	list = append(list, ownSetting{options.Option{Key: "diff", Group: updates, Label: locales.Messages.UpdatesDiff, Help: locales.Messages.UpdatesDiffHelp}, a.diffRow})
-	return append(list, ownSetting{options.Option{Key: "host", Group: updates, Label: locales.Messages.UpdatesHost, Help: locales.Messages.UpdatesHostHelp}, a.hostRow})
+	return append(list, ownSetting{options.Option{Key: "host", Group: updates, Label: locales.Messages.UpdatesHost}, a.hostRow})
 }
 
 func (a *App) ownSettingsPage(c *ui.Context) {
@@ -1213,7 +1211,7 @@ func (a *App) hostRow(c *ui.Context) {
 	chosen := max(slices.Index(hosts, a.in.State.DownloadHost), 0)
 	label := locales.UpdatesHost()
 	settingRow(c, "host", func() {
-		rowHead(c, label, locales.UpdatesHostHelp(), func() {
+		rowHead(c, label, "", func() {
 			if kit.Segmented(c, "host", &chosen, labels...).Label(label).Changed() {
 				a.setState(func(s *install.State) { s.DownloadHost = hosts[chosen] })
 			}
@@ -1392,12 +1390,12 @@ func (a *App) about(c *ui.Context) {
 		})
 	})
 	kit.Panel(c.Key("links"), func() {
-		project := func(name, help, url string) {
+		project := func(name, url string) {
 			settingRow(c, name, func() {
-				rowHead(c, name, help, func() { kit.Link(c, "GitHub", url) })
+				rowHead(c, name, "", func() { kit.Link(c, "GitHub", url) })
 			})
 		}
-		project(locales.AppTitle(), locales.AboutPitstopHelp(), "https://github.com/Bush2021/pitstop")
-		project("Chrome++ Next", locales.AboutPlusHelp(), "https://github.com/"+ghrelease.Repo)
+		project(locales.AppTitle(), "https://github.com/Bush2021/pitstop")
+		project("Chrome++ Next", "https://github.com/"+ghrelease.Repo)
 	})
 }
