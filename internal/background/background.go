@@ -56,6 +56,9 @@ type Runner struct {
 	Engine     *pitstop.Engine
 	UI         UI
 	UpdateSelf func(context.Context) error
+	// Reload runs before each check, so that settings saved while Chrome
+	// runs apply without restarting it.
+	Reload func()
 	// Conditions reports the time and what the computer allows now.
 	Conditions func() pitstop.Conditions
 	// Wait returns once no process runs from dir: chromeproc.Wait.
@@ -133,6 +136,9 @@ func later(a, b time.Time) time.Time {
 // sources answered, and until when the update server wants no check. It
 // asks one question at a time.
 func (r *Runner) check(ctx context.Context, in *install.Install) (bool, time.Time) {
+	if r.Reload != nil {
+		r.Reload()
+	}
 	c := r.Conditions()
 	if in.State.Policy == install.Automatic && !c.Metered {
 		if err := r.UpdateSelf(ctx); err != nil {

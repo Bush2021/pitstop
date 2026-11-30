@@ -101,6 +101,13 @@ func New(root string, client *http.Client) (*Engine, error) {
 	}, nil
 }
 
+// SetMirrorBase gives GitHub's files the base, which is "" for github.com.
+// Every update request keeps the client the engine was made with, which
+// follows the system's proxy.
+func (e *Engine) SetMirrorBase(githubBase string) {
+	e.GitHub.Base = githubBase
+}
+
 type Phase string
 
 const (

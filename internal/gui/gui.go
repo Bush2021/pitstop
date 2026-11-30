@@ -20,6 +20,7 @@ import (
 	"github.com/Bush2021/pitstop/internal/defaultini"
 	"github.com/Bush2021/pitstop/internal/ini"
 	"github.com/Bush2021/pitstop/internal/install"
+	"github.com/Bush2021/pitstop/internal/netcfg"
 	"github.com/Bush2021/pitstop/internal/options"
 	"github.com/Bush2021/pitstop/internal/pitstop"
 	"github.com/Bush2021/pitstop/locales"
@@ -45,6 +46,13 @@ type Host struct {
 	PickProgram     func(title, filter string) string
 	OpenFolder      func(path string)
 	CheckForUpdates func()
+	// Network is the saved settings for update traffic; SetNetwork saves
+	// and applies new ones.
+	Network    netcfg.Config
+	SetNetwork func(netcfg.Config) error
+	// NetworkErr says why the saved settings could not be read, when they
+	// could not.
+	NetworkErr error
 }
 
 const (
@@ -123,6 +131,12 @@ type App struct {
 	ref      *reference
 	refOpen  bool
 	refQuery string
+
+	network    netcfg.Config
+	netDraft   netcfg.Config
+	netErr     map[string]string
+	netLoadErr error
+	netSaving  bool
 }
 
 // mappingRow is the value of App.adding for a new key mapping.
@@ -140,7 +154,11 @@ const (
 
 func New(engine *pitstop.Engine, version string, host Host) *App {
 	a := &App{Host: host, engine: engine, version: version, page: pageOverview,
-		setupChannel: string(omaha.Stable), setupArch: nativeArch(), fieldErr: map[string]string{}}
+		setupChannel: string(omaha.Stable), setupArch: nativeArch(), fieldErr: map[string]string{},
+		netErr: map[string]string{}}
+	a.network = host.Network.Normalize()
+	a.netDraft = a.network
+	a.netLoadErr = host.NetworkErr
 	// A busy install gets this at the window's next start.
 	engine.SyncINI()
 	a.reload()

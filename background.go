@@ -16,6 +16,7 @@ import (
 	"github.com/Bush2021/pitstop/internal/background"
 	"github.com/Bush2021/pitstop/internal/chromeproc"
 	"github.com/Bush2021/pitstop/internal/install"
+	"github.com/Bush2021/pitstop/internal/netcfg"
 	"github.com/Bush2021/pitstop/internal/pitstop"
 	"github.com/Bush2021/pitstop/locales"
 )
@@ -58,6 +59,18 @@ func runBackground(engine *pitstop.Engine) {
 			Engine:     engine,
 			UI:         n,
 			UpdateSelf: self.install,
+			Reload: func() {
+				cfg, err := netcfg.Load(filepath.Join(install.Meta(engine.Root), "prefs"))
+				if err != nil {
+					log.Printf("network settings: %v", err)
+					return
+				}
+				if err := applyNetwork(engine, cfg); err != nil {
+					log.Printf("network settings: %v", err)
+					return
+				}
+				configureUpdates(cfg)
+			},
 			Conditions: func() pitstop.Conditions {
 				return pitstop.Conditions{Now: time.Now(), Metered: mygo.Network.Status().Metered}
 			},

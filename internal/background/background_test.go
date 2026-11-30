@@ -134,6 +134,37 @@ func (w *world) open(t *testing.T) *install.Install {
 	return in
 }
 
+func TestCheckReloadsNetworkBeforeItRuns(t *testing.T) {
+	w := newWorld(t, "156.0.8078.48", install.Ask, "156.0.8078.48")
+	base := w.s.URL + "/mirror"
+	reloads := 0
+	w.r.Reload = func() {
+		reloads++
+		w.engine.SetMirrorBase(base)
+	}
+	w.r.check(context.Background(), w.open(t))
+	if reloads != 1 || w.engine.GitHub.Base != base {
+		t.Fatalf("reloads %d, base %q", reloads, w.engine.GitHub.Base)
+	}
+}
+
+// The self-update mygo asks for runs after the reload, with the settings the
+// user just saved.
+func TestBackgroundSelfUpdateSeesTheReloadedNetwork(t *testing.T) {
+	w := newWorld(t, "156.0.8078.48", install.Automatic, "156.0.8078.48")
+	base := w.s.URL + "/mirror"
+	var seen string
+	w.r.UpdateSelf = func(context.Context) error {
+		seen = w.engine.GitHub.Base
+		return nil
+	}
+	w.r.Reload = func() { w.engine.SetMirrorBase(base) }
+	w.r.check(context.Background(), w.open(t))
+	if seen != base {
+		t.Fatalf("self-update saw %q", seen)
+	}
+}
+
 func TestPatchIsStagedAndGoesInOfflineOnceChromeExits(t *testing.T) {
 	w := newWorld(t, "156.0.8078.48", install.Automatic, "156.0.8078.48", "156.0.8078.74")
 	var staged string

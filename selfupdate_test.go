@@ -17,6 +17,8 @@ import (
 	"testing"
 
 	"github.com/egoist/mygo"
+
+	"github.com/Bush2021/pitstop/internal/netcfg"
 )
 
 func TestSelfUpdate(t *testing.T) {
@@ -127,9 +129,9 @@ func probeSelfUpdate(t *testing.T, scenario string) {
 		t.Fatal(err)
 	}
 	source := &selfUpdateSource{manifest: manifest, archive: archive.Bytes()}
-	mygo.Updater.SetSource(source)
 	mygo.App.SetVersion(current)
-	configureUpdates()
+	configureUpdates(netcfg.Default())
+	mygo.Updater.SetSource(source)
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	if scenario == "cancel" {
