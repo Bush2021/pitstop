@@ -56,6 +56,9 @@ func ParseMirror(s string) (*url.URL, error) {
 	switch {
 	case u.Hostname() == "":
 		return nil, errors.New("the mirror address names no host")
+	case u.User != nil:
+		// Errors and logs show request URLs whole.
+		return nil, errors.New("the mirror address has a user name or password")
 	case u.Scheme != "https" && (u.Scheme != "http" || !isLoopback(u.Hostname())):
 		return nil, errors.New("the mirror address must use HTTPS")
 	case u.RawQuery != "" || u.Fragment != "":

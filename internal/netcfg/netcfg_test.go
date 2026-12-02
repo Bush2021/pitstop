@@ -67,6 +67,7 @@ func TestParseMirror(t *testing.T) {
 		{"ftp://mirror.example.com", "", "", "", false},
 		{"https://mirror.example.com?x=1", "", "", "", false},
 		{"https://mirror.example.com/#f", "", "", "", false},
+		{"https://user:secret@mirror.example.com", "", "", "", false},
 	} {
 		u, err := ParseMirror(tc.in)
 		if (err == nil) != tc.ok {
