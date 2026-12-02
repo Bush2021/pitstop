@@ -11,6 +11,7 @@ import (
 
 	"github.com/Bush2021/pitstop/internal/ghrelease"
 	"github.com/Bush2021/pitstop/internal/netcfg"
+	"github.com/Bush2021/pitstop/internal/pitstop"
 	"github.com/Bush2021/pitstop/internal/pitstop/pitstoptest"
 	"github.com/Bush2021/pitstop/locales"
 )
@@ -133,4 +134,18 @@ func TestErrorCards(t *testing.T) {
 	h.a.opErr = errors.New("installing failed")
 	h.frame()
 	h.want(locales.ErrorTitle(), "installing failed")
+}
+
+// An offer found through one source is not downloaded through another.
+func TestMirrorChangeDropsOffers(t *testing.T) {
+	h := newHarness(t, "156.0.8078.74")
+	h.setUp()
+	h.a.plusUpdate = &pitstop.PlusUpdate{}
+	h.a.retry = func() {}
+	h.a.netDraft.MirrorBase = h.s.URL + "/mirror"
+	h.a.saveMirror()
+	h.answer()
+	if h.a.plusUpdate != nil || h.a.retry != nil || h.a.network.MirrorBase != h.s.URL+"/mirror" {
+		t.Fatalf("offer %v, retry set %v, mirror %q", h.a.plusUpdate, h.a.retry != nil, h.a.network.MirrorBase)
+	}
 }

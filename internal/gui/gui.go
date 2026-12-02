@@ -129,6 +129,7 @@ type App struct {
 	refOpen  bool
 	refQuery string
 
+	network   netcfg.Config
 	netDraft  netcfg.Config
 	netErr    string
 	netSaving bool
@@ -150,7 +151,7 @@ const (
 func New(engine *pitstop.Engine, version string, host Host) *App {
 	a := &App{Host: host, engine: engine, version: version, page: pageOverview,
 		setupChannel: string(omaha.Stable), setupArch: nativeArch(), fieldErr: map[string]string{},
-		netDraft: host.Network.Normalize()}
+		network: host.Network.Normalize(), netDraft: host.Network.Normalize()}
 	// A busy install gets this at the window's next start.
 	engine.SyncINI()
 	a.reload()

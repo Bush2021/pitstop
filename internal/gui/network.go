@@ -20,7 +20,7 @@ func (a *App) mirrorRow(c *ui.Context) {
 		rowHead(c, label, locales.NetworkMirrorHelp(), func() {})
 		ui.Row(c.Key("mirror-address")).Gap(8).AlignItems(ui.Center).Children(func() {
 			v := a.netDraft.MirrorBase
-			field := ui.TextInput(c.Key("field"), &v).Grow(1).MinWidth(0).Label(label).Placeholder(locales.NetworkMirrorPlaceholder())
+			field := ui.TextInput(c.Key("field"), &v).Grow(1).MinWidth(0).Label(label).Placeholder(locales.NetworkMirrorPlaceholder()).Disabled(a.netSaving)
 			if field.Changed() {
 				a.netDraft.MirrorBase = v
 				a.netErr = ""
@@ -83,7 +83,13 @@ func (a *App) applyNetwork(c netcfg.Config) {
 		a.netErr = err.Error()
 		return
 	}
-	a.netDraft = c
+	if c.MirrorBase != a.network.MirrorBase {
+		// An offer, and its retry, download from where the last check found
+		// them.
+		a.chromeUpdate, a.plusUpdate, a.checked = nil, nil, false
+		a.opErr, a.retry = nil, nil
+	}
+	a.network, a.netDraft = c, c
 }
 
 // verifyFailure says why the mirror's manifest could not be used.
