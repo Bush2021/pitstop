@@ -20,6 +20,7 @@ import (
 
 	"github.com/Bush2021/pitstop/internal/gui"
 	"github.com/Bush2021/pitstop/internal/install"
+	"github.com/Bush2021/pitstop/internal/netcfg"
 	"github.com/Bush2021/pitstop/internal/pitstop"
 	"github.com/Bush2021/pitstop/locales"
 )
@@ -56,7 +57,11 @@ func main() {
 	own := filepath.Join(install.Meta(engine.Root), "prefs")
 	mygo.App.SetPath(mygo.PathUserData, own)
 	mygo.App.SetPath(mygo.PathCache, filepath.Join(own, "cache"))
-	configureUpdates()
+	cfg, err := netcfg.Load(own)
+	if err != nil {
+		log.Printf("network settings: %v", err)
+	}
+	applyNetwork(engine, cfg)
 	if *bg {
 		runBackground(engine)
 		return
@@ -90,6 +95,14 @@ func main() {
 			},
 			OpenFolder:      func(path string) { mygo.Shell.OpenPath(path) },
 			CheckForUpdates: updater.CheckForUpdates,
+			Network:         cfg,
+			SetNetwork: func(c netcfg.Config) error {
+				if err := netcfg.Save(own, c); err != nil {
+					return err
+				}
+				applyNetwork(engine, c)
+				return nil
+			},
 		})
 		win = mygo.NewWindow(kit.Window(mygo.WindowOptions{
 			Title:     locales.AppTitle(),

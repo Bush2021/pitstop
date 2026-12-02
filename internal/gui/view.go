@@ -1121,10 +1121,11 @@ func (a *App) ownSettings() []ownSetting {
 		{options.Option{Key: "language", Label: locales.Messages.LanguageLabel}, a.languageRow},
 		{options.Option{Key: "theme", Label: locales.Messages.ThemeLabel}, a.themeRow},
 	}
-	if a.in == nil {
-		return list
-	}
 	updates := locales.Messages.GroupUpdates
+	mirror := ownSetting{options.Option{Key: "network-mirror", Group: updates, Label: locales.Messages.NetworkMirrorAddress, Help: locales.Messages.NetworkMirrorHelp}, a.mirrorRow}
+	if a.in == nil {
+		return append(list, mirror)
+	}
 	list = append(list, ownSetting{options.Option{Key: "channel", Group: updates, Label: locales.Messages.UpdatesChannel, Help: locales.Messages.UpdatesChannelHelp}, a.channelRow})
 	list = append(list, ownSetting{options.Option{Key: "policy", Group: updates, Label: locales.Messages.UpdatesPolicy, Help: locales.Messages.UpdatesPolicyHelp}, a.policyRow})
 	if a.in.State.Policy != install.Off {
@@ -1132,7 +1133,8 @@ func (a *App) ownSettings() []ownSetting {
 	}
 	list = append(list, ownSetting{options.Option{Key: "keep", Group: updates, Label: locales.Messages.UpdatesKeep, Help: locales.Messages.UpdatesKeepHelp}, a.keepRow})
 	list = append(list, ownSetting{options.Option{Key: "diff", Group: updates, Label: locales.Messages.UpdatesDiff, Help: locales.Messages.UpdatesDiffHelp}, a.diffRow})
-	return append(list, ownSetting{options.Option{Key: "host", Group: updates, Label: locales.Messages.UpdatesHost}, a.hostRow})
+	list = append(list, ownSetting{options.Option{Key: "host", Group: updates, Label: locales.Messages.UpdatesHost}, a.hostRow})
+	return append(list, mirror)
 }
 
 func (a *App) ownSettingsPage(c *ui.Context) {

@@ -1,6 +1,7 @@
 package gui
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"image/png"
@@ -17,6 +18,7 @@ import (
 	"github.com/Bush2021/pitstop/internal/chromeproc"
 	"github.com/Bush2021/pitstop/internal/ini"
 	"github.com/Bush2021/pitstop/internal/install"
+	"github.com/Bush2021/pitstop/internal/netcfg"
 	"github.com/Bush2021/pitstop/internal/options"
 	"github.com/Bush2021/pitstop/internal/pitstop"
 	"github.com/Bush2021/pitstop/internal/pitstop/pitstoptest"
@@ -29,6 +31,7 @@ type harness struct {
 	t       *testing.T
 	s       *pitstoptest.Servers
 	engine  *pitstop.Engine
+	prefs   string
 	a       *App
 	tt      *ui.Tester
 	posts   chan func()
@@ -46,7 +49,8 @@ func newHarness(t *testing.T, versions ...string) *harness {
 }
 
 func newHarnessIn(t *testing.T, root string, versions ...string) *harness {
-	h := &harness{t: t, s: pitstoptest.NewServers(t, versions...), posts: make(chan func(), 4096)}
+	h := &harness{t: t, s: pitstoptest.NewServers(t, versions...), posts: make(chan func(), 4096),
+		prefs: filepath.Join(root, ".pitstop", "prefs")}
 	engine, err := pitstop.New(root, h.s.Client())
 	if err != nil {
 		t.Fatal(err)
@@ -83,6 +87,8 @@ func (h *harness) host() Host {
 		PickProgram:     func(string, string) string { return h.picked },
 		OpenFolder:      func(path string) { h.opened = path },
 		CheckForUpdates: func() { h.updateChecks++ },
+		Network:         netcfg.Config{},
+		SetNetwork:      h.setNetwork,
 	}
 }
 
@@ -1483,4 +1489,14 @@ func TestLanguageSetting(t *testing.T) {
 	h.a.query = "语言"
 	h.tt.Advance(time.Millisecond)
 	h.want("Language")
+}
+
+// setNetwork saves and applies a configuration as the app does, with the
+// fake servers standing in for github.com when no mirror is selected.
+func (h *harness) setNetwork(c netcfg.Config) error {
+	if err := netcfg.Save(h.prefs, c); err != nil {
+		return err
+	}
+	h.engine.SetMirrorBase(cmp.Or(c.MirrorBase, h.s.URL))
+	return nil
 }

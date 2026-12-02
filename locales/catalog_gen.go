@@ -1088,6 +1088,96 @@ func (msgs Messages) HostAutomatic() string {
 	return Catalog.Format(msgs.locale, "hostAutomatic", nil)
 }
 
+// NetworkMirrorAddress says "GitHub mirror"
+// in the language the app shows.
+func NetworkMirrorAddress() string { return In(i18n.Locale()).NetworkMirrorAddress() }
+
+// NetworkMirrorAddress says "GitHub mirror"
+// in the language of msgs.
+func (msgs Messages) NetworkMirrorAddress() string {
+	return Catalog.Format(msgs.locale, "networkMirrorAddress", nil)
+}
+
+// NetworkMirrorPlaceholder says "https://gh-proxy.org/https://github.com"
+// in the language the app shows.
+func NetworkMirrorPlaceholder() string { return In(i18n.Locale()).NetworkMirrorPlaceholder() }
+
+// NetworkMirrorPlaceholder says "https://gh-proxy.org/https://github.com"
+// in the language of msgs.
+func (msgs Messages) NetworkMirrorPlaceholder() string {
+	return Catalog.Format(msgs.locale, "networkMirrorPlaceholder", nil)
+}
+
+// NetworkMirrorHelp says "Chrome++ Next and Pitstop updates download from this address in place of https://github.com. Leave it empty to use Gi…"
+// in the language the app shows.
+func NetworkMirrorHelp() string { return In(i18n.Locale()).NetworkMirrorHelp() }
+
+// NetworkMirrorHelp says "Chrome++ Next and Pitstop updates download from this address in place of https://github.com. Leave it empty to use Gi…"
+// in the language of msgs.
+func (msgs Messages) NetworkMirrorHelp() string {
+	return Catalog.Format(msgs.locale, "networkMirrorHelp", nil)
+}
+
+// NetworkSave says "Save"
+// in the language the app shows.
+func NetworkSave() string { return In(i18n.Locale()).NetworkSave() }
+
+// NetworkSave says "Save"
+// in the language of msgs.
+func (msgs Messages) NetworkSave() string {
+	return Catalog.Format(msgs.locale, "networkSave", nil)
+}
+
+// NetworkSaving says "Saving…"
+// in the language the app shows.
+func NetworkSaving() string { return In(i18n.Locale()).NetworkSaving() }
+
+// NetworkSaving says "Saving…"
+// in the language of msgs.
+func (msgs Messages) NetworkSaving() string {
+	return Catalog.Format(msgs.locale, "networkSaving", nil)
+}
+
+// NetworkVerifyFailed says "Couldn't get the update information through this mirror."
+// in the language the app shows.
+func NetworkVerifyFailed() string { return In(i18n.Locale()).NetworkVerifyFailed() }
+
+// NetworkVerifyFailed says "Couldn't get the update information through this mirror."
+// in the language of msgs.
+func (msgs Messages) NetworkVerifyFailed() string {
+	return Catalog.Format(msgs.locale, "networkVerifyFailed", nil)
+}
+
+// NetworkMirrorSignatureMissing says "This mirror's update information has no signature, so it can't be used."
+// in the language the app shows.
+func NetworkMirrorSignatureMissing() string { return In(i18n.Locale()).NetworkMirrorSignatureMissing() }
+
+// NetworkMirrorSignatureMissing says "This mirror's update information has no signature, so it can't be used."
+// in the language of msgs.
+func (msgs Messages) NetworkMirrorSignatureMissing() string {
+	return Catalog.Format(msgs.locale, "networkMirrorSignatureMissing", nil)
+}
+
+// NetworkMirrorSignatureInvalid says "This mirror's update information doesn't match its signature. It may have been altered."
+// in the language the app shows.
+func NetworkMirrorSignatureInvalid() string { return In(i18n.Locale()).NetworkMirrorSignatureInvalid() }
+
+// NetworkMirrorSignatureInvalid says "This mirror's update information doesn't match its signature. It may have been altered."
+// in the language of msgs.
+func (msgs Messages) NetworkMirrorSignatureInvalid() string {
+	return Catalog.Format(msgs.locale, "networkMirrorSignatureInvalid", nil)
+}
+
+// NetworkMirrorInvalid says "Enter an address that starts with https://, such as https://gh-proxy.org/https://github.com."
+// in the language the app shows.
+func NetworkMirrorInvalid() string { return In(i18n.Locale()).NetworkMirrorInvalid() }
+
+// NetworkMirrorInvalid says "Enter an address that starts with https://, such as https://gh-proxy.org/https://github.com."
+// in the language of msgs.
+func (msgs Messages) NetworkMirrorInvalid() string {
+	return Catalog.Format(msgs.locale, "networkMirrorInvalid", nil)
+}
+
 // UpdatesPolicy says "Update mode"
 // in the language the app shows.
 func UpdatesPolicy() string { return In(i18n.Locale()).UpdatesPolicy() }

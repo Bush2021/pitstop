@@ -32,6 +32,7 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"time"
 
@@ -68,6 +69,10 @@ type Engine struct {
 	GitHub   ghrelease.Client
 	Progress func(Step)
 	Hooks    Hooks
+
+	// mu guards GitHub.Base, which the window changes while a check may
+	// be reading it.
+	mu sync.Mutex
 }
 
 // Hooks are the parts of the work that need Google's real packages or
@@ -99,6 +104,13 @@ func New(root string, client *http.Client) (*Engine, error) {
 		Hooks: Hooks{Unpack: unpackChrome, Verify: verifyChrome, Running: chromeproc.Running,
 			Wait: chromeproc.Wait, Close: chromeproc.Close, Start: chromeproc.Start},
 	}, nil
+}
+
+// SetMirrorBase gives GitHub's files the base, which is "" for github.com.
+func (e *Engine) SetMirrorBase(githubBase string) {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	e.GitHub.Base = githubBase
 }
 
 type Phase string
@@ -902,7 +914,10 @@ func (e *Engine) CheckChromePlus(ctx context.Context, in *install.Install) (*Plu
 }
 
 func (e *Engine) latestPlus(ctx context.Context) (*PlusUpdate, error) {
-	r, err := e.GitHub.Latest(ctx)
+	e.mu.Lock()
+	gh := e.GitHub
+	e.mu.Unlock()
+	r, err := gh.Latest(ctx)
 	if err != nil {
 		return nil, err
 	}

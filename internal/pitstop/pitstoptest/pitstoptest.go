@@ -6,8 +6,10 @@ package pitstoptest
 import (
 	"bytes"
 	"context"
+	"crypto/ed25519"
 	"crypto/sha256"
 	"debug/pe"
+	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
@@ -28,8 +30,27 @@ import (
 	"github.com/Bush2021/chrome_update/pefile/pefiletest"
 	"github.com/Bush2021/chrome_update/unpack"
 	"github.com/Bush2021/chrome_update/unpack/unpacktest"
+	"github.com/Bush2021/pitstop/internal/ghrelease"
 	"github.com/Bush2021/pitstop/internal/install"
 )
+
+// updateKey signs the fake GitHub's update.json, and TestPublicKey is its
+// public half. NewServers points ghrelease at it, so checks against the fake
+// servers pass the same signature check the real releases do.
+var (
+	updateKey     = ed25519.NewKeyFromSeed(seedOf("pitstop test update.json signing key"))
+	TestPublicKey = updateKey.Public().(ed25519.PublicKey)
+)
+
+func seedOf(s string) []byte {
+	sum := sha256.Sum256([]byte(s))
+	return sum[:]
+}
+
+// Sign returns the base64 signature of a manifest, as update.json.sig holds.
+func Sign(manifest []byte) []byte {
+	return []byte(base64.StdEncoding.EncodeToString(ed25519.Sign(updateKey, manifest)))
+}
 
 const PlusArchive = "Chrome++_v1.18.3_x86_x64_arm64.7z"
 
@@ -216,6 +237,7 @@ func NewServers(t testing.TB, versions ...string) *Servers {
 	}
 	s.files[PlusArchive] = archive
 	s.SHA256 = Sum(archive)
+	ghrelease.PublicKey = TestPublicKey
 	mux := http.NewServeMux()
 	mux.HandleFunc("POST /update", s.update)
 	download := func(w http.ResponseWriter, r *http.Request) {
@@ -234,10 +256,25 @@ func NewServers(t testing.TB, versions ...string) *Servers {
 		http.ServeContent(w, r, "", time.Time{}, bytes.NewReader(b))
 	}
 	mux.HandleFunc("GET /dl/{name}", download)
-	mux.HandleFunc("GET /Bush2021/chrome_plus/releases/download/1.18.3/{name}", download)
-	mux.HandleFunc("GET /Bush2021/chrome_plus/releases/latest/download/update.json", func(w http.ResponseWriter, r *http.Request) {
-		json.NewEncoder(w).Encode(map[string]any{"version": "1.18.3", "size": len(archive), "sha256": s.SHA256})
-	})
+	manifest := func() []byte {
+		s.mu.Lock()
+		sum := s.SHA256
+		s.mu.Unlock()
+		b, _ := json.Marshal(map[string]any{"version": "1.18.3", "size": len(archive), "sha256": sum})
+		return b
+	}
+	latest := func(w http.ResponseWriter, r *http.Request) {
+		w.Write(manifest())
+	}
+	signature := func(w http.ResponseWriter, r *http.Request) {
+		w.Write(Sign(manifest()))
+	}
+	// /mirror stands in for a mirror of github.com's paths.
+	for _, prefix := range []string{"", "/mirror"} {
+		mux.HandleFunc("GET "+prefix+"/Bush2021/chrome_plus/releases/download/1.18.3/{name}", download)
+		mux.HandleFunc("GET "+prefix+"/Bush2021/chrome_plus/releases/latest/download/update.json", latest)
+		mux.HandleFunc("GET "+prefix+"/Bush2021/chrome_plus/releases/download/1.18.3/update.json.sig", signature)
+	}
 	s.Server = httptest.NewTLSServer(mux)
 	t.Cleanup(s.Close)
 	return s

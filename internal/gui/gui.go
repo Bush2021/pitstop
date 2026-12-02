@@ -20,6 +20,7 @@ import (
 	"github.com/Bush2021/pitstop/internal/defaultini"
 	"github.com/Bush2021/pitstop/internal/ini"
 	"github.com/Bush2021/pitstop/internal/install"
+	"github.com/Bush2021/pitstop/internal/netcfg"
 	"github.com/Bush2021/pitstop/internal/options"
 	"github.com/Bush2021/pitstop/internal/pitstop"
 	"github.com/Bush2021/pitstop/locales"
@@ -45,6 +46,10 @@ type Host struct {
 	PickProgram     func(title, filter string) string
 	OpenFolder      func(path string)
 	CheckForUpdates func()
+	// Network is the saved mirror setting; SetNetwork saves and applies a
+	// new one.
+	Network    netcfg.Config
+	SetNetwork func(netcfg.Config) error
 }
 
 const (
@@ -123,6 +128,10 @@ type App struct {
 	ref      *reference
 	refOpen  bool
 	refQuery string
+
+	netDraft  netcfg.Config
+	netErr    string
+	netSaving bool
 }
 
 // mappingRow is the value of App.adding for a new key mapping.
@@ -140,7 +149,8 @@ const (
 
 func New(engine *pitstop.Engine, version string, host Host) *App {
 	a := &App{Host: host, engine: engine, version: version, page: pageOverview,
-		setupChannel: string(omaha.Stable), setupArch: nativeArch(), fieldErr: map[string]string{}}
+		setupChannel: string(omaha.Stable), setupArch: nativeArch(), fieldErr: map[string]string{},
+		netDraft: host.Network.Normalize()}
 	// A busy install gets this at the window's next start.
 	engine.SyncINI()
 	a.reload()

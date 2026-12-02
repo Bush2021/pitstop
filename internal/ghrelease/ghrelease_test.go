@@ -2,22 +2,57 @@ package ghrelease
 
 import (
 	"context"
+	"crypto/ed25519"
+	"crypto/sha256"
+	"encoding/base64"
 	"errors"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"strings"
 	"testing"
 )
 
 const sum = "bfcca14dd07fc9823a639f4a46b7c53ce11fc86ef1da19eab818c800cf49a159"
 
+// testKey signs this package's fake manifests, and PublicKey is set to its
+// public half for the tests.
+var testKey ed25519.PrivateKey
+
+func TestMain(m *testing.M) {
+	seed := sha256.Sum256([]byte("ghrelease test update.json signing key"))
+	testKey = ed25519.NewKeyFromSeed(seed[:])
+	PublicKey = testKey.Public().(ed25519.PublicKey)
+	os.Exit(m.Run())
+}
+
+func sign(manifest []byte) []byte {
+	return []byte(base64.StdEncoding.EncodeToString(ed25519.Sign(testKey, manifest)))
+}
+
+// server serves a manifest the way a release does: under latest/download,
+// redirecting to the versioned path. The signature is only at the versioned
+// path, so a client that asks latest/download for it fails.
 func server(t *testing.T, manifest string) *httptest.Server {
+	return serverWith(t, []byte(manifest), sign([]byte(manifest)))
+}
+
+func serverWith(t *testing.T, manifest, sig []byte) *httptest.Server {
+	t.Helper()
+	const base = "/Bush2021/chrome_plus/releases"
 	mux := http.NewServeMux()
-	mux.HandleFunc("GET /Bush2021/chrome_plus/releases/latest/download/update.json", func(w http.ResponseWriter, r *http.Request) {
-		http.Redirect(w, r, "/Bush2021/chrome_plus/releases/download/1.18.3/update.json", http.StatusFound)
+	mux.HandleFunc("GET "+base+"/latest/download/update.json", func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, base+"/download/1.18.3/update.json", http.StatusFound)
 	})
-	mux.HandleFunc("GET /Bush2021/chrome_plus/releases/download/1.18.3/update.json", func(w http.ResponseWriter, r *http.Request) {
-		w.Write([]byte(manifest))
+	mux.HandleFunc("GET "+base+"/download/1.18.3/update.json", func(w http.ResponseWriter, r *http.Request) {
+		w.Write(manifest)
+	})
+	mux.HandleFunc("GET "+base+"/download/1.18.3/update.json.sig", func(w http.ResponseWriter, r *http.Request) {
+		if sig == nil {
+			http.NotFound(w, r)
+			return
+		}
+		w.Write(sig)
 	})
 	srv := httptest.NewServer(mux)
 	t.Cleanup(srv.Close)
@@ -67,6 +102,32 @@ func TestLatestWithoutAManifest(t *testing.T) {
 	if s, ok := errors.AsType[*StatusError](err); !ok || !strings.HasPrefix(s.Status, "404") {
 		t.Errorf("StatusError = %+v", s)
 	}
+}
+
+func TestSignature(t *testing.T) {
+	good := `{"version": "1.18.3", "size": 181011, "sha256": "` + sum + `"}`
+	tampered := `{"version": "1.18.4", "size": 181011, "sha256": "` + sum + `"}`
+
+	t.Run("valid", func(t *testing.T) {
+		srv := serverWith(t, []byte(good), sign([]byte(good)))
+		if _, err := (&Client{Base: srv.URL}).Latest(context.Background()); err != nil {
+			t.Fatalf("a signed manifest was refused: %v", err)
+		}
+	})
+	t.Run("content changed", func(t *testing.T) {
+		srv := serverWith(t, []byte(good), sign([]byte(tampered)))
+		_, err := (&Client{Base: srv.URL}).Latest(context.Background())
+		if s, ok := errors.AsType[*SignatureError](err); !ok || s.Missing {
+			t.Fatalf("Latest = %v, want a signature mismatch", err)
+		}
+	})
+	t.Run("signature missing", func(t *testing.T) {
+		srv := serverWith(t, []byte(good), nil)
+		_, err := (&Client{Base: srv.URL}).Latest(context.Background())
+		if s, ok := errors.AsType[*SignatureError](err); !ok || !s.Missing {
+			t.Fatalf("Latest = %v, want a missing signature", err)
+		}
+	})
 }
 
 func TestCompare(t *testing.T) {
