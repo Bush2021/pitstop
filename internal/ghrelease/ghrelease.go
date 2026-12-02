@@ -91,21 +91,8 @@ type manifest struct {
 
 func (c *Client) Latest(ctx context.Context) (*Release, error) {
 	releases := cmp.Or(c.Base, "https://github.com") + "/" + Repo + "/releases"
-	manifestURL := releases + "/latest/download/" + Manifest
-	raw, err := c.getBytes(ctx, manifestURL)
+	raw, err := c.getBytes(ctx, releases+"/latest/download/"+Manifest)
 	if err != nil {
-		return nil, err
-	}
-	sigURL := releases + "/latest/download/" + Signature
-	sig, err := c.getBytes(ctx, sigURL)
-	if err != nil {
-		var s *StatusError
-		if errors.As(err, &s) && (strings.HasPrefix(s.Status, "404") || strings.HasPrefix(s.Status, "410")) {
-			return nil, &SignatureError{URL: sigURL, Missing: true}
-		}
-		return nil, err
-	}
-	if err := verify(raw, sig, sigURL); err != nil {
 		return nil, err
 	}
 	var m manifest
@@ -114,6 +101,20 @@ func (c *Client) Latest(ctx context.Context) (*Release, error) {
 	}
 	if m.Version == "" || strings.ContainsAny(m.Version, "/\\") || m.Size <= 0 {
 		return nil, fmt.Errorf("Chrome++ %s is malformed: %+v", Manifest, m)
+	}
+	// The signature comes from the release the manifest names. Asking
+	// latest/download again can reach another release while one is being
+	// published or while a mirror's cache is out of date.
+	sigURL := releases + "/download/" + url.PathEscape(m.Version) + "/" + Signature
+	sig, err := c.getBytes(ctx, sigURL)
+	if err != nil {
+		if s, ok := errors.AsType[*StatusError](err); ok && (strings.HasPrefix(s.Status, "404") || strings.HasPrefix(s.Status, "410")) {
+			return nil, &SignatureError{URL: sigURL, Missing: true}
+		}
+		return nil, err
+	}
+	if err := verify(raw, sig, sigURL); err != nil {
+		return nil, err
 	}
 	if b, err := hex.DecodeString(m.SHA256); err != nil || len(b) != 32 {
 		return nil, fmt.Errorf("Chrome++ %s gives no SHA-256 for %s, so it cannot be checked", m.Version, Manifest)

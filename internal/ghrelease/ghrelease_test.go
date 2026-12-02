@@ -30,8 +30,9 @@ func sign(manifest []byte) []byte {
 	return []byte(base64.StdEncoding.EncodeToString(ed25519.Sign(testKey, manifest)))
 }
 
-// server serves a manifest and its signature the way a release does: under
-// latest/download, redirecting to the versioned path.
+// server serves a manifest the way a release does: under latest/download,
+// redirecting to the versioned path. The signature is only at the versioned
+// path, so a client that asks latest/download for it fails.
 func server(t *testing.T, manifest string) *httptest.Server {
 	return serverWith(t, []byte(manifest), sign([]byte(manifest)))
 }
@@ -40,13 +41,9 @@ func serverWith(t *testing.T, manifest, sig []byte) *httptest.Server {
 	t.Helper()
 	const base = "/Bush2021/chrome_plus/releases"
 	mux := http.NewServeMux()
-	redirect := func(from, to string) {
-		mux.HandleFunc("GET "+base+"/latest/download/"+from, func(w http.ResponseWriter, r *http.Request) {
-			http.Redirect(w, r, base+"/download/1.18.3/"+to, http.StatusFound)
-		})
-	}
-	redirect("update.json", "update.json")
-	redirect("update.json.sig", "update.json.sig")
+	mux.HandleFunc("GET "+base+"/latest/download/update.json", func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, base+"/download/1.18.3/update.json", http.StatusFound)
+	})
 	mux.HandleFunc("GET "+base+"/download/1.18.3/update.json", func(w http.ResponseWriter, r *http.Request) {
 		w.Write(manifest)
 	})

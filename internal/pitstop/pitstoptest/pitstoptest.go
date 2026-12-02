@@ -273,7 +273,7 @@ func NewServers(t testing.TB, versions ...string) *Servers {
 	for _, prefix := range []string{"", "/mirror"} {
 		mux.HandleFunc("GET "+prefix+"/Bush2021/chrome_plus/releases/download/1.18.3/{name}", download)
 		mux.HandleFunc("GET "+prefix+"/Bush2021/chrome_plus/releases/latest/download/update.json", latest)
-		mux.HandleFunc("GET "+prefix+"/Bush2021/chrome_plus/releases/latest/download/update.json.sig", signature)
+		mux.HandleFunc("GET "+prefix+"/Bush2021/chrome_plus/releases/download/1.18.3/update.json.sig", signature)
 	}
 	s.Server = httptest.NewTLSServer(mux)
 	t.Cleanup(s.Close)
