@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"net"
+	"net/http"
 	"net/url"
 	"os"
 	"path/filepath"
@@ -89,6 +90,39 @@ func (c Config) RewriteGitHub(u string) string {
 		out += "?" + p.RawQuery
 	}
 	return out
+}
+
+// Transport sends requests for github.com through the mirror, and the rest
+// through next. A redirect the mirror answers with stays on the mirror:
+// its Location is made absolute against the mirror's URL, not github.com's.
+func (c Config) Transport(next http.RoundTripper) http.RoundTripper {
+	return &mirrorTransport{cfg: c.Normalize(), next: next}
+}
+
+type mirrorTransport struct {
+	cfg  Config
+	next http.RoundTripper
+}
+
+func (t *mirrorTransport) RoundTrip(req *http.Request) (*http.Response, error) {
+	u := t.cfg.RewriteGitHub(req.URL.String())
+	if u == req.URL.String() {
+		return t.next.RoundTrip(req)
+	}
+	mirrored, err := url.Parse(u)
+	if err != nil {
+		return nil, err
+	}
+	r := req.Clone(req.Context())
+	r.URL, r.Host = mirrored, ""
+	resp, err := t.next.RoundTrip(r)
+	if err != nil {
+		return nil, err
+	}
+	if loc, err := resp.Location(); err == nil {
+		resp.Header.Set("Location", loc.String())
+	}
+	return resp, nil
 }
 
 // Load reads the settings in dir, Pitstop's prefs folder. No file means no

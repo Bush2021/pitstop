@@ -1,6 +1,9 @@
 package netcfg
 
 import (
+	"io"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"testing"
@@ -98,6 +101,38 @@ func TestRewriteGitHub(t *testing.T) {
 	} {
 		if got := mirror.RewriteGitHub(tc.in); got != tc.want {
 			t.Errorf("RewriteGitHub(%q) = %q, want %q", tc.in, got, tc.want)
+		}
+	}
+}
+
+// The mirror's own relative redirects stay on the mirror, and other hosts
+// pass through untouched.
+func TestTransport(t *testing.T) {
+	var paths []string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		paths = append(paths, r.URL.Path)
+		switch r.URL.Path {
+		case "/gh/https://github.com/Bush2021/pitstop/releases/latest/download/update.json":
+			// Not http.Redirect, which would clean the path's "//".
+			w.Header().Set("Location", "/gh/https://github.com/Bush2021/pitstop/releases/download/v1.5.0/update.json")
+			w.WriteHeader(http.StatusFound)
+		case "/gh/https://github.com/Bush2021/pitstop/releases/download/v1.5.0/update.json", "/plain":
+			io.WriteString(w, "ok")
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer srv.Close()
+	client := &http.Client{Transport: Config{MirrorBase: srv.URL + "/gh/https://github.com"}.Transport(srv.Client().Transport)}
+	for _, u := range []string{"https://github.com/Bush2021/pitstop/releases/latest/download/update.json", srv.URL + "/plain"} {
+		resp, err := client.Get(u)
+		if err != nil {
+			t.Fatal(err)
+		}
+		b, _ := io.ReadAll(resp.Body)
+		resp.Body.Close()
+		if resp.StatusCode != http.StatusOK || string(b) != "ok" {
+			t.Fatalf("GET %s = %s %q; requests %q", u, resp.Status, b, paths)
 		}
 	}
 }
