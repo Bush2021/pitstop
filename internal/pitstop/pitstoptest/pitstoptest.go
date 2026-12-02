@@ -237,7 +237,9 @@ func NewServers(t testing.TB, versions ...string) *Servers {
 	}
 	s.files[PlusArchive] = archive
 	s.SHA256 = Sum(archive)
+	key := ghrelease.PublicKey
 	ghrelease.PublicKey = TestPublicKey
+	t.Cleanup(func() { ghrelease.PublicKey = key })
 	mux := http.NewServeMux()
 	mux.HandleFunc("POST /update", s.update)
 	download := func(w http.ResponseWriter, r *http.Request) {
