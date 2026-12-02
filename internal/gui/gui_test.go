@@ -1,6 +1,7 @@
 package gui
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"image/png"
@@ -86,7 +87,7 @@ func (h *harness) host() Host {
 		PickProgram:     func(string, string) string { return h.picked },
 		OpenFolder:      func(path string) { h.opened = path },
 		CheckForUpdates: func() { h.updateChecks++ },
-		Network:         netcfg.Default(),
+		Network:         netcfg.Config{},
 		SetNetwork:      h.setNetwork,
 	}
 }
@@ -1496,10 +1497,6 @@ func (h *harness) setNetwork(c netcfg.Config) error {
 	if err := netcfg.Save(h.prefs, c); err != nil {
 		return err
 	}
-	base := h.s.URL
-	if mirror := c.GitHubBase(); mirror != "" {
-		base = mirror
-	}
-	h.engine.SetMirrorBase(base)
+	h.engine.SetMirrorBase(cmp.Or(c.MirrorBase, h.s.URL))
 	return nil
 }

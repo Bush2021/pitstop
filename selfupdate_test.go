@@ -130,7 +130,7 @@ func probeSelfUpdate(t *testing.T, scenario string) {
 	}
 	source := &selfUpdateSource{manifest: manifest, archive: archive.Bytes()}
 	mygo.App.SetVersion(current)
-	configureUpdates(netcfg.Default())
+	configureUpdates(netcfg.Config{})
 	mygo.Updater.SetSource(source)
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()

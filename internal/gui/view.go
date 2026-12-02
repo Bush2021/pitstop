@@ -355,19 +355,13 @@ func (a *App) operation(c *ui.Context) {
 				ui.Text(c, locales.BackgroundFailed(f.What)).Bold().TextColor(c.Theme().Danger).Grow(1)
 				kit.Muted(c, i18n.FormatDate(c.Locale(), f.Time.Local(), i18n.DateOptions{Date: i18n.MediumStyle, Time: i18n.ShortStyle}))
 			})
-			trouble := pitstop.Trouble(f.Trouble)
-			if body := a.troubleBody(trouble, f.Host); body != "" {
+			if body := troubleBody(pitstop.Trouble(f.Trouble), f.Host); body != "" {
 				ui.Text(c, body)
 				kit.Muted(c, f.Error).Selectable()
 			} else {
 				ui.Text(c, f.Error).Selectable()
 			}
-			ui.Row(c).Gap(8).Children(func() {
-				if a.mirrorTrouble(trouble, f.Host) {
-					if ui.PrimaryButton(c.Key("official"), locales.UseOfficialSource()).Clicked() {
-						a.useOfficialSource()
-					}
-				}
+			ui.Row(c).Children(func() {
 				if ui.Button(c.Key("dismiss-failure"), locales.DismissButton()).Clicked() {
 					a.dismissFailure()
 				}
@@ -421,17 +415,12 @@ func (a *App) operation(c *ui.Context) {
 	case explained(a.opErr):
 		kit.Card(c, func() {
 			trouble, host := pitstop.Explain(a.opErr)
-			ui.Text(c, a.troubleTitle(trouble, host)).Bold().TextColor(c.Theme().Danger)
-			ui.Text(c, a.troubleBody(trouble, host))
+			ui.Text(c, troubleTitle(trouble)).Bold().TextColor(c.Theme().Danger)
+			ui.Text(c, troubleBody(trouble, host))
 			kit.Muted(c, a.opErr.Error()).Selectable()
 			ui.Row(c).Gap(8).Children(func() {
 				if a.retry != nil && ui.PrimaryButton(c, locales.TryAgainButton()).Clicked() {
 					a.retry()
-				}
-				if a.mirrorTrouble(trouble, host) {
-					if ui.Button(c.Key("official"), locales.UseOfficialSource()).Clicked() {
-						a.useOfficialSource()
-					}
 				}
 				if ui.Button(c, locales.DismissButton()).Clicked() {
 					a.opErr, a.retry = nil, nil
@@ -465,11 +454,8 @@ func explained(err error) bool {
 	return t != ""
 }
 
-func (a *App) troubleTitle(t pitstop.Trouble, host string) string {
-	switch {
-	case a.mirrorTrouble(t, host):
-		return locales.MirrorTroubleTitle()
-	case t == pitstop.ServerTrouble:
+func troubleTitle(t pitstop.Trouble) string {
+	if t == pitstop.ServerTrouble {
 		return locales.ServerTitle()
 	}
 	return locales.NetworkTitle()
@@ -477,10 +463,8 @@ func (a *App) troubleTitle(t pitstop.Trouble, host string) string {
 
 // troubleBody is what to tell the user instead of the error, or "" when
 // the error says it best.
-func (a *App) troubleBody(t pitstop.Trouble, host string) string {
+func troubleBody(t pitstop.Trouble, host string) string {
 	switch {
-	case a.mirrorTrouble(t, host):
-		return locales.MirrorTroubleBody(host)
 	case t == pitstop.NetworkTrouble && host != "":
 		return locales.NetworkBody(host)
 	case t == pitstop.NetworkTrouble:
@@ -491,32 +475,6 @@ func (a *App) troubleBody(t pitstop.Trouble, host string) string {
 		return locales.ServerBodyNoHost()
 	}
 	return ""
-}
-
-// mirrorTrouble reports whether host is the mirror in use, whose own
-// failure the user can answer by switching to the official source.
-func (a *App) mirrorTrouble(t pitstop.Trouble, host string) bool {
-	if t != pitstop.NetworkTrouble && t != pitstop.ServerTrouble {
-		return false
-	}
-	mirror := a.network.MirrorHostname()
-	return mirror != "" && strings.EqualFold(mirror, host)
-}
-
-func (a *App) useOfficialSource() {
-	c := a.network
-	c.MirrorBase = ""
-	if err := a.applyNetwork(c); err != nil {
-		a.opErr = err
-		return
-	}
-	a.opErr, a.retry = nil, nil
-	if a.in != nil && a.in.State.Failure != nil {
-		a.dismissFailure()
-	}
-	if a.in != nil {
-		a.check()
-	}
 }
 
 func (a *App) failure() *install.Failure {
@@ -1166,9 +1124,9 @@ func (a *App) ownSettings() []ownSetting {
 		{options.Option{Key: "theme", Label: locales.Messages.ThemeLabel}, a.themeRow},
 	}
 	updates := locales.Messages.GroupUpdates
-	list = append(list, ownSetting{options.Option{Key: "network-mirror", Group: updates, Label: locales.Messages.NetworkMirrorAddress, Help: locales.Messages.NetworkMirrorHelp}, a.mirrorRow})
+	mirror := ownSetting{options.Option{Key: "network-mirror", Group: updates, Label: locales.Messages.NetworkMirrorAddress, Help: locales.Messages.NetworkMirrorHelp}, a.mirrorRow}
 	if a.in == nil {
-		return list
+		return append(list, mirror)
 	}
 	list = append(list, ownSetting{options.Option{Key: "channel", Group: updates, Label: locales.Messages.UpdatesChannel, Help: locales.Messages.UpdatesChannelHelp}, a.channelRow})
 	list = append(list, ownSetting{options.Option{Key: "policy", Group: updates, Label: locales.Messages.UpdatesPolicy, Help: locales.Messages.UpdatesPolicyHelp}, a.policyRow})
@@ -1177,17 +1135,12 @@ func (a *App) ownSettings() []ownSetting {
 	}
 	list = append(list, ownSetting{options.Option{Key: "keep", Group: updates, Label: locales.Messages.UpdatesKeep, Help: locales.Messages.UpdatesKeepHelp}, a.keepRow})
 	list = append(list, ownSetting{options.Option{Key: "diff", Group: updates, Label: locales.Messages.UpdatesDiff, Help: locales.Messages.UpdatesDiffHelp}, a.diffRow})
-	return append(list, ownSetting{options.Option{Key: "host", Group: updates, Label: locales.Messages.UpdatesHost, Help: locales.Messages.UpdatesHostHelp}, a.hostRow})
+	list = append(list, ownSetting{options.Option{Key: "host", Group: updates, Label: locales.Messages.UpdatesHost, Help: locales.Messages.UpdatesHostHelp}, a.hostRow})
+	return append(list, mirror)
 }
 
 func (a *App) ownSettingsPage(c *ui.Context) {
 	kit.Title(c, locales.PageSettings())
-	if a.netLoadErr != nil {
-		kit.Card(c, func() {
-			ui.Text(c, locales.NetworkLoadFailed()).Bold().TextColor(c.Theme().Warning)
-			kit.Muted(c, a.netLoadErr.Error()).Selectable()
-		})
-	}
 	msgs := locales.In(c.Locale())
 	sections(c, a.ownSettings(), func(s ownSetting) string { return groupName(s.Option, msgs) }, func(s ownSetting) { s.row(c) })
 }

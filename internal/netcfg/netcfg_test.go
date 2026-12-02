@@ -9,7 +9,7 @@ import (
 func TestLoadAndSave(t *testing.T) {
 	dir := t.TempDir()
 	c, err := Load(dir)
-	if err != nil || !c.IsDefault() {
+	if err != nil || c.MirrorBase != "" {
 		t.Fatalf("Load without a file = %+v, %v", c, err)
 	}
 	want := Config{MirrorBase: "https://mirror.example.com/github/"}
@@ -20,7 +20,7 @@ func TestLoadAndSave(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got.MirrorBase != "https://mirror.example.com/github" || got.IsDefault() {
+	if got.MirrorBase != "https://mirror.example.com/github" {
 		t.Fatalf("Load = %+v", got)
 	}
 }
@@ -42,24 +42,10 @@ func TestLoadFallsBack(t *testing.T) {
 			if err == nil {
 				t.Fatalf("Load = %+v, no error", c)
 			}
-			if !c.IsDefault() {
+			if c.MirrorBase != "" {
 				t.Fatalf("Load = %+v, want the defaults", c)
 			}
 		})
-	}
-}
-
-// A file from before the mirror-only settings keeps loading: its unknown
-// proxy and source fields are ignored, leaving GitHub itself.
-func TestLoadIgnoresOldFields(t *testing.T) {
-	dir := t.TempDir()
-	body := `{"proxy":"manual","proxyURL":"127.0.0.1:7890","source":"mirror"}`
-	if err := os.WriteFile(filepath.Join(dir, FileName), []byte(body), 0o600); err != nil {
-		t.Fatal(err)
-	}
-	c, err := Load(dir)
-	if err != nil || !c.IsDefault() {
-		t.Fatalf("Load = %+v, %v", c, err)
 	}
 }
 
@@ -90,29 +76,13 @@ func TestParseMirror(t *testing.T) {
 	}
 }
 
-func TestGitHubBase(t *testing.T) {
-	for _, tc := range []struct {
-		cfg  Config
-		want string
-	}{
-		{Config{}, ""},
-		{Config{MirrorBase: "https://gh-proxy.org"}, "https://gh-proxy.org/https://github.com"},
-		{Config{MirrorBase: "https://gh-proxy.org/"}, "https://gh-proxy.org/https://github.com"},
-		{Config{MirrorBase: "https://mirror.example.com/github/"}, "https://mirror.example.com/github"},
-	} {
-		if got := tc.cfg.GitHubBase(); got != tc.want {
-			t.Errorf("GitHubBase(%+v) = %q, want %q", tc.cfg, got, tc.want)
-		}
-	}
-}
-
 func TestRewriteGitHub(t *testing.T) {
 	official := Config{}
 	u := "https://github.com/Bush2021/chrome_plus/releases/download/1.20.2/Chrome++_v1.20.2.7z"
 	if got := official.RewriteGitHub(u); got != u {
 		t.Fatalf("official rewrite = %q", got)
 	}
-	proxy := Config{MirrorBase: "https://gh-proxy.org"}
+	proxy := Config{MirrorBase: "https://gh-proxy.org/https://github.com/"}
 	if got, want := proxy.RewriteGitHub(u), "https://gh-proxy.org/https://github.com/Bush2021/chrome_plus/releases/download/1.20.2/Chrome++_v1.20.2.7z"; got != want {
 		t.Fatalf("GitHub proxy rewrite = %q, want %q", got, want)
 	}
@@ -129,14 +99,5 @@ func TestRewriteGitHub(t *testing.T) {
 		if got := mirror.RewriteGitHub(tc.in); got != tc.want {
 			t.Errorf("RewriteGitHub(%q) = %q, want %q", tc.in, got, tc.want)
 		}
-	}
-}
-
-func TestMirrorHostname(t *testing.T) {
-	if got := (Config{}).MirrorHostname(); got != "" {
-		t.Errorf("no mirror gives hostname %q", got)
-	}
-	if got := (Config{MirrorBase: "https://mirror.example.com:8443/github"}).MirrorHostname(); got != "mirror.example.com" {
-		t.Errorf("hostname = %q", got)
 	}
 }

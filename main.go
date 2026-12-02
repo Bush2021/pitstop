@@ -57,19 +57,11 @@ func main() {
 	own := filepath.Join(install.Meta(engine.Root), "prefs")
 	mygo.App.SetPath(mygo.PathUserData, own)
 	mygo.App.SetPath(mygo.PathCache, filepath.Join(own, "cache"))
-	cfg, networkErr := netcfg.Load(own)
-	if networkErr != nil {
-		log.Printf("network settings: %v", networkErr)
-	}
-	if err := applyNetwork(engine, cfg); err != nil {
+	cfg, err := netcfg.Load(own)
+	if err != nil {
 		log.Printf("network settings: %v", err)
-		networkErr = err
-		cfg = netcfg.Default()
-		if err := applyNetwork(engine, cfg); err != nil {
-			log.Fatal(err)
-		}
 	}
-	configureUpdates(cfg)
+	applyNetwork(engine, cfg)
 	if *bg {
 		runBackground(engine)
 		return
@@ -104,15 +96,11 @@ func main() {
 			OpenFolder:      func(path string) { mygo.Shell.OpenPath(path) },
 			CheckForUpdates: updater.CheckForUpdates,
 			Network:         cfg,
-			NetworkErr:      networkErr,
 			SetNetwork: func(c netcfg.Config) error {
 				if err := netcfg.Save(own, c); err != nil {
 					return err
 				}
-				if err := applyNetwork(engine, c); err != nil {
-					return err
-				}
-				configureUpdates(c)
+				applyNetwork(engine, c)
 				return nil
 			},
 		})

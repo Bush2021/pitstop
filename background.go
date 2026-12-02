@@ -63,13 +63,8 @@ func runBackground(engine *pitstop.Engine) {
 				cfg, err := netcfg.Load(filepath.Join(install.Meta(engine.Root), "prefs"))
 				if err != nil {
 					log.Printf("network settings: %v", err)
-					return
 				}
-				if err := applyNetwork(engine, cfg); err != nil {
-					log.Printf("network settings: %v", err)
-					return
-				}
-				configureUpdates(cfg)
+				applyNetwork(engine, cfg)
 			},
 			Conditions: func() pitstop.Conditions {
 				return pitstop.Conditions{Now: time.Now(), Metered: mygo.Network.Status().Metered}

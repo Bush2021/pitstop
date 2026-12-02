@@ -10,9 +10,7 @@ import (
 	"github.com/egoist/mygo/ui"
 
 	"github.com/Bush2021/pitstop/internal/ghrelease"
-	"github.com/Bush2021/pitstop/internal/install"
 	"github.com/Bush2021/pitstop/internal/netcfg"
-	"github.com/Bush2021/pitstop/internal/pitstop"
 	"github.com/Bush2021/pitstop/internal/pitstop/pitstoptest"
 	"github.com/Bush2021/pitstop/locales"
 )
@@ -32,18 +30,18 @@ func TestNetworkSettings(t *testing.T) {
 	h.want(locales.NetworkMirrorAddress(), locales.NetworkSave())
 
 	// A plain-HTTP mirror off the loopback is refused without saving.
-	h.click(locales.NetworkMirrorAddress())
+	h.focusMirror()
 	h.tt.Type("http://mirror.example.com")
 	h.frame()
 	h.click(locales.NetworkSave())
-	h.want(locales.NetworkMirrorHTTPS())
-	if cfg, err := netcfg.Load(h.prefs); err != nil || !cfg.IsDefault() {
+	h.want(locales.NetworkMirrorInvalid())
+	if cfg, err := netcfg.Load(h.prefs); err != nil || cfg.MirrorBase != "" {
 		t.Fatalf("an invalid mirror was saved: %+v, %v", cfg, err)
 	}
 
 	// The fake server's mirror serves a signed update.json, so saving it
 	// verifies and keeps it.
-	h.click(locales.NetworkMirrorAddress())
+	h.focusMirror()
 	h.tt.Key(ui.Ctrl, ui.KeyA)
 	h.tt.Type(h.s.URL + "/mirror")
 	h.frame()
@@ -65,7 +63,7 @@ func TestNetworkSettings(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !cfg.IsDefault() || h.engine.GitHub.Base != h.s.URL {
+	if cfg.MirrorBase != "" || h.engine.GitHub.Base != h.s.URL {
 		t.Fatalf("after clearing the mirror: %+v, base %q", cfg, h.engine.GitHub.Base)
 	}
 }
@@ -79,16 +77,27 @@ func TestSaveVerifiesTheMirror(t *testing.T) {
 	srv := mirrorServer(t, manifest, pitstoptest.Sign([]byte("something else")))
 
 	h.click("Settings")
-	h.click(locales.NetworkMirrorAddress())
+	h.focusMirror()
 	h.tt.Type(srv.URL)
 	h.frame()
 	h.click(locales.NetworkSave())
 	h.answer()
 	h.want(locales.NetworkMirrorSignatureInvalid())
 	h.shot("settings-mirror-signature")
-	if cfg, err := netcfg.Load(h.prefs); err != nil || !cfg.IsDefault() {
+	if cfg, err := netcfg.Load(h.prefs); err != nil || cfg.MirrorBase != "" {
 		t.Fatalf("a mirror that failed its check was saved: %+v, %v", cfg, err)
 	}
+}
+
+// focusMirror clicks the mirror field, whose label the row's title repeats.
+func (h *harness) focusMirror() {
+	h.t.Helper()
+	f, ok := h.tt.AccessByRole(ui.RoleTextField, locales.NetworkMirrorAddress())
+	if !ok || f.Bounds.W == 0 {
+		h.t.Fatalf("no mirror field shows: %+v", f)
+	}
+	h.tt.ClickAt(f.Bounds.X+f.Bounds.W/2, f.Bounds.Y+f.Bounds.H/2)
+	h.frame()
 }
 
 func mirrorServer(t *testing.T, manifest, sig []byte) *httptest.Server {
@@ -124,58 +133,4 @@ func TestErrorCards(t *testing.T) {
 	h.a.opErr = errors.New("installing failed")
 	h.frame()
 	h.want(locales.ErrorTitle(), "installing failed")
-}
-
-func TestMirrorFailureOffersOfficialSource(t *testing.T) {
-	h := newHarness(t, "156.0.8078.74")
-	h.setUp()
-	mirror := netcfg.Config{MirrorBase: "https://mirror.example.com/github"}
-	if err := h.a.applyNetwork(mirror); err != nil {
-		t.Fatal(err)
-	}
-	h.a.opErr = &ghrelease.StatusError{URL: "https://mirror.example.com/github/Bush2021/chrome_plus/update.json", Status: "404 Not Found"}
-	h.frame()
-	h.want(locales.MirrorTroubleTitle(), locales.MirrorTroubleBody("mirror.example.com"), locales.UseOfficialSource())
-
-	h.click(locales.UseOfficialSource())
-	h.settle()
-	cfg, err := netcfg.Load(h.prefs)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !cfg.IsDefault() || h.engine.GitHub.Base != h.s.URL || h.a.opErr != nil {
-		t.Fatalf("mirror %+v, base %q, error %v", cfg, h.engine.GitHub.Base, h.a.opErr)
-	}
-}
-
-func TestBackgroundMirrorFailureOffersOfficialSource(t *testing.T) {
-	h := newHarness(t, "156.0.8078.74")
-	h.setUp()
-	mirror := netcfg.Config{MirrorBase: "https://mirror.example.com/github"}
-	if err := h.a.applyNetwork(mirror); err != nil {
-		t.Fatal(err)
-	}
-	h.a.in.State.Failure = &install.Failure{
-		What: "Chrome++ Next 1.20.2", Error: "mirror answered 404",
-		Trouble: string(pitstop.ServerTrouble), Host: "mirror.example.com",
-	}
-	h.frame()
-	h.want(locales.BackgroundFailed("Chrome++ Next 1.20.2"), locales.MirrorTroubleBody("mirror.example.com"), locales.UseOfficialSource())
-
-	h.click(locales.UseOfficialSource())
-	h.settle()
-	cfg, err := netcfg.Load(h.prefs)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !cfg.IsDefault() || h.a.in.State.Failure != nil {
-		t.Fatalf("mirror %+v, failure %+v", cfg, h.a.in.State.Failure)
-	}
-}
-
-func TestNetworkSettingsWarnWhenTheyCannotBeRead(t *testing.T) {
-	h := newHarness(t, "156.0.8078.74")
-	h.a.netLoadErr = errors.New("network.json: unexpected end of JSON input")
-	h.click("Settings")
-	h.want(locales.NetworkLoadFailed(), "unexpected end of JSON input")
 }

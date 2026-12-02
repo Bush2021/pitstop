@@ -1098,31 +1098,31 @@ func (msgs Messages) HostAutomatic() string {
 	return Catalog.Format(msgs.locale, "hostAutomatic", nil)
 }
 
-// NetworkMirrorAddress says "Mirror address"
+// NetworkMirrorAddress says "GitHub mirror"
 // in the language the app shows.
 func NetworkMirrorAddress() string { return In(i18n.Locale()).NetworkMirrorAddress() }
 
-// NetworkMirrorAddress says "Mirror address"
+// NetworkMirrorAddress says "GitHub mirror"
 // in the language of msgs.
 func (msgs Messages) NetworkMirrorAddress() string {
 	return Catalog.Format(msgs.locale, "networkMirrorAddress", nil)
 }
 
-// NetworkMirrorPlaceholder says "https://gh-proxy.org"
+// NetworkMirrorPlaceholder says "https://gh-proxy.org/https://github.com"
 // in the language the app shows.
 func NetworkMirrorPlaceholder() string { return In(i18n.Locale()).NetworkMirrorPlaceholder() }
 
-// NetworkMirrorPlaceholder says "https://gh-proxy.org"
+// NetworkMirrorPlaceholder says "https://gh-proxy.org/https://github.com"
 // in the language of msgs.
 func (msgs Messages) NetworkMirrorPlaceholder() string {
 	return Catalog.Format(msgs.locale, "networkMirrorPlaceholder", nil)
 }
 
-// NetworkMirrorHelp says "Leave this empty to use GitHub itself. With a mirror, the app fetches update.json once and checks its signature befor…"
+// NetworkMirrorHelp says "Chrome++ Next and Pitstop updates download from this address in place of https://github.com. Leave it empty to use Gi…"
 // in the language the app shows.
 func NetworkMirrorHelp() string { return In(i18n.Locale()).NetworkMirrorHelp() }
 
-// NetworkMirrorHelp says "Leave this empty to use GitHub itself. With a mirror, the app fetches update.json once and checks its signature befor…"
+// NetworkMirrorHelp says "Chrome++ Next and Pitstop updates download from this address in place of https://github.com. Leave it empty to use Gi…"
 // in the language of msgs.
 func (msgs Messages) NetworkMirrorHelp() string {
 	return Catalog.Format(msgs.locale, "networkMirrorHelp", nil)
@@ -1148,134 +1148,44 @@ func (msgs Messages) NetworkSaving() string {
 	return Catalog.Format(msgs.locale, "networkSaving", nil)
 }
 
-// NetworkVerifyFailed says "Couldn't fetch or verify update.json through this mirror."
+// NetworkVerifyFailed says "Couldn't get the update information through this mirror."
 // in the language the app shows.
 func NetworkVerifyFailed() string { return In(i18n.Locale()).NetworkVerifyFailed() }
 
-// NetworkVerifyFailed says "Couldn't fetch or verify update.json through this mirror."
+// NetworkVerifyFailed says "Couldn't get the update information through this mirror."
 // in the language of msgs.
 func (msgs Messages) NetworkVerifyFailed() string {
 	return Catalog.Format(msgs.locale, "networkVerifyFailed", nil)
 }
 
-// NetworkMirrorSignatureMissing says "The mirror's update.json has no signature, so it can't be used."
+// NetworkMirrorSignatureMissing says "This mirror's update information has no signature, so it can't be used."
 // in the language the app shows.
 func NetworkMirrorSignatureMissing() string { return In(i18n.Locale()).NetworkMirrorSignatureMissing() }
 
-// NetworkMirrorSignatureMissing says "The mirror's update.json has no signature, so it can't be used."
+// NetworkMirrorSignatureMissing says "This mirror's update information has no signature, so it can't be used."
 // in the language of msgs.
 func (msgs Messages) NetworkMirrorSignatureMissing() string {
 	return Catalog.Format(msgs.locale, "networkMirrorSignatureMissing", nil)
 }
 
-// NetworkMirrorSignatureInvalid says "The mirror's update.json failed its signature check, so it may be tampered with."
+// NetworkMirrorSignatureInvalid says "This mirror's update information doesn't match its signature. It may have been altered."
 // in the language the app shows.
 func NetworkMirrorSignatureInvalid() string { return In(i18n.Locale()).NetworkMirrorSignatureInvalid() }
 
-// NetworkMirrorSignatureInvalid says "The mirror's update.json failed its signature check, so it may be tampered with."
+// NetworkMirrorSignatureInvalid says "This mirror's update information doesn't match its signature. It may have been altered."
 // in the language of msgs.
 func (msgs Messages) NetworkMirrorSignatureInvalid() string {
 	return Catalog.Format(msgs.locale, "networkMirrorSignatureInvalid", nil)
 }
 
-// NetworkMirrorInvalid says "Enter a mirror address such as https://ghproxy.net/https://github.com."
+// NetworkMirrorInvalid says "Enter an address that starts with https://, such as https://gh-proxy.org/https://github.com."
 // in the language the app shows.
 func NetworkMirrorInvalid() string { return In(i18n.Locale()).NetworkMirrorInvalid() }
 
-// NetworkMirrorInvalid says "Enter a mirror address such as https://ghproxy.net/https://github.com."
+// NetworkMirrorInvalid says "Enter an address that starts with https://, such as https://gh-proxy.org/https://github.com."
 // in the language of msgs.
 func (msgs Messages) NetworkMirrorInvalid() string {
 	return Catalog.Format(msgs.locale, "networkMirrorInvalid", nil)
-}
-
-// NetworkMirrorEmpty says "Enter a mirror address."
-// in the language the app shows.
-func NetworkMirrorEmpty() string { return In(i18n.Locale()).NetworkMirrorEmpty() }
-
-// NetworkMirrorEmpty says "Enter a mirror address."
-// in the language of msgs.
-func (msgs Messages) NetworkMirrorEmpty() string {
-	return Catalog.Format(msgs.locale, "networkMirrorEmpty", nil)
-}
-
-// NetworkMirrorScheme says "Use an HTTPS address."
-// in the language the app shows.
-func NetworkMirrorScheme() string { return In(i18n.Locale()).NetworkMirrorScheme() }
-
-// NetworkMirrorScheme says "Use an HTTPS address."
-// in the language of msgs.
-func (msgs Messages) NetworkMirrorScheme() string {
-	return Catalog.Format(msgs.locale, "networkMirrorScheme", nil)
-}
-
-// NetworkMirrorHost says "The mirror address names no host."
-// in the language the app shows.
-func NetworkMirrorHost() string { return In(i18n.Locale()).NetworkMirrorHost() }
-
-// NetworkMirrorHost says "The mirror address names no host."
-// in the language of msgs.
-func (msgs Messages) NetworkMirrorHost() string {
-	return Catalog.Format(msgs.locale, "networkMirrorHost", nil)
-}
-
-// NetworkMirrorQuery says "The mirror address must not have a query or fragment."
-// in the language the app shows.
-func NetworkMirrorQuery() string { return In(i18n.Locale()).NetworkMirrorQuery() }
-
-// NetworkMirrorQuery says "The mirror address must not have a query or fragment."
-// in the language of msgs.
-func (msgs Messages) NetworkMirrorQuery() string {
-	return Catalog.Format(msgs.locale, "networkMirrorQuery", nil)
-}
-
-// NetworkMirrorHTTPS says "The mirror must use HTTPS. Only a local mirror may use HTTP."
-// in the language the app shows.
-func NetworkMirrorHTTPS() string { return In(i18n.Locale()).NetworkMirrorHTTPS() }
-
-// NetworkMirrorHTTPS says "The mirror must use HTTPS. Only a local mirror may use HTTP."
-// in the language of msgs.
-func (msgs Messages) NetworkMirrorHTTPS() string {
-	return Catalog.Format(msgs.locale, "networkMirrorHTTPS", nil)
-}
-
-// NetworkLoadFailed says "The saved network settings couldn't be read, so the defaults are in use."
-// in the language the app shows.
-func NetworkLoadFailed() string { return In(i18n.Locale()).NetworkLoadFailed() }
-
-// NetworkLoadFailed says "The saved network settings couldn't be read, so the defaults are in use."
-// in the language of msgs.
-func (msgs Messages) NetworkLoadFailed() string {
-	return Catalog.Format(msgs.locale, "networkLoadFailed", nil)
-}
-
-// MirrorTroubleTitle says "Couldn't reach the mirror"
-// in the language the app shows.
-func MirrorTroubleTitle() string { return In(i18n.Locale()).MirrorTroubleTitle() }
-
-// MirrorTroubleTitle says "Couldn't reach the mirror"
-// in the language of msgs.
-func (msgs Messages) MirrorTroubleTitle() string {
-	return Catalog.Format(msgs.locale, "mirrorTroubleTitle", nil)
-}
-
-// MirrorTroubleBody says "Pitstop couldn't reach {host}. Switch to the official source, or try again."
-// in the language the app shows.
-func MirrorTroubleBody(host string) string { return In(i18n.Locale()).MirrorTroubleBody(host) }
-
-// MirrorTroubleBody says "Pitstop couldn't reach {host}. Switch to the official source, or try again."
-// in the language of msgs.
-func (msgs Messages) MirrorTroubleBody(host string) string {
-	return Catalog.Format(msgs.locale, "mirrorTroubleBody", map[string]any{"host": host})
-}
-
-// UseOfficialSource says "Use the official source"
-// in the language the app shows.
-func UseOfficialSource() string { return In(i18n.Locale()).UseOfficialSource() }
-
-// UseOfficialSource says "Use the official source"
-// in the language of msgs.
-func (msgs Messages) UseOfficialSource() string {
-	return Catalog.Format(msgs.locale, "useOfficialSource", nil)
 }
 
 // UpdatesPolicy says "Update mode"

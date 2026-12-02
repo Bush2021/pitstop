@@ -5,12 +5,9 @@ import (
 	"github.com/Bush2021/pitstop/internal/pitstop"
 )
 
-// applyNetwork tells the engine where GitHub's files are: github.com when no
-// mirror is set, or the mirror's base.
-func applyNetwork(engine *pitstop.Engine, cfg netcfg.Config) error {
-	if err := cfg.Validate(); err != nil {
-		return err
-	}
-	engine.SetMirrorBase(cfg.GitHubBase())
-	return nil
+// applyNetwork points Chrome++ and Pitstop updates at the mirror, or at
+// GitHub when none is set.
+func applyNetwork(engine *pitstop.Engine, cfg netcfg.Config) {
+	engine.SetMirrorBase(cfg.MirrorBase)
+	configureUpdates(cfg)
 }

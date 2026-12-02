@@ -46,13 +46,10 @@ type Host struct {
 	PickProgram     func(title, filter string) string
 	OpenFolder      func(path string)
 	CheckForUpdates func()
-	// Network is the saved settings for update traffic; SetNetwork saves
-	// and applies new ones.
+	// Network is the saved mirror setting; SetNetwork saves and applies a
+	// new one.
 	Network    netcfg.Config
 	SetNetwork func(netcfg.Config) error
-	// NetworkErr says why the saved settings could not be read, when they
-	// could not.
-	NetworkErr error
 }
 
 const (
@@ -132,11 +129,9 @@ type App struct {
 	refOpen  bool
 	refQuery string
 
-	network    netcfg.Config
-	netDraft   netcfg.Config
-	netErr     map[string]string
-	netLoadErr error
-	netSaving  bool
+	netDraft  netcfg.Config
+	netErr    string
+	netSaving bool
 }
 
 // mappingRow is the value of App.adding for a new key mapping.
@@ -155,10 +150,7 @@ const (
 func New(engine *pitstop.Engine, version string, host Host) *App {
 	a := &App{Host: host, engine: engine, version: version, page: pageOverview,
 		setupChannel: string(omaha.Stable), setupArch: nativeArch(), fieldErr: map[string]string{},
-		netErr: map[string]string{}}
-	a.network = host.Network.Normalize()
-	a.netDraft = a.network
-	a.netLoadErr = host.NetworkErr
+		netDraft: host.Network.Normalize()}
 	// A busy install gets this at the window's next start.
 	engine.SyncINI()
 	a.reload()
