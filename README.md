@@ -30,6 +30,7 @@ Pitstop sets up portable Google Chrome for use with [Chrome++ Next](https://gith
 - Can keep earlier versions and their data.
 - Supports differential Chrome updates.
 - Lets you choose which Google server Chrome downloads from first, and rotates through the servers when retrying.
+- Can download Chrome++ Next and Pitstop updates through a GitHub mirror. A Chrome++ Next update is installed only when its signature checks out.
 - Gets small xz packages for Chrome over Omaha protocol 4, decoding them as they download and resuming interrupted downloads.
 
 ### Configuration

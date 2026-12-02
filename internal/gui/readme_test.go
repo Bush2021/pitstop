@@ -5,11 +5,15 @@ import (
 	"image/png"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/egoist/mygo/i18n"
 	"github.com/egoist/mygo/plugins/render"
 	"github.com/egoist/mygo/ui"
+
+	"github.com/Bush2021/pitstop/internal/install"
+	"github.com/Bush2021/pitstop/internal/pitstop/pitstoptest"
 )
 
 // TestReadmeScreenshots renders the README's pictures from the app's own
@@ -24,8 +28,15 @@ func TestReadmeScreenshots(t *testing.T) {
 	root = filepath.Join(root, "Chrome")
 	t.Cleanup(func() { os.RemoveAll(root) })
 	h := newHarnessIn(t, root, "158.0.8127.27")
-	h.a.version = "1.3.2"
+	h.a.version = "1.5.0"
 	h.setUp()
+	// The fake release is an old Chrome++; the pictures show the current one.
+	pitstoptest.WriteChromePlus(t, filepath.Join(h.a.in.App(), "version.dll"), "1.20.2")
+	h.engine.UpdateState(func(s *install.State) {
+		for i := range s.History {
+			s.History[i].To = strings.ReplaceAll(s.History[i].To, "1.18.3", "1.20.2")
+		}
+	})
 	f := readINI(t, h)
 	for _, kv := range [][3]string{
 		{"general", "boss_key", "Ctrl+Alt+B"},
@@ -42,6 +53,7 @@ func TestReadmeScreenshots(t *testing.T) {
 		t.Fatal(err)
 	}
 	h.a.loadINI()
+	h.a.reload()
 
 	scenes := []struct {
 		name   string
