@@ -11,6 +11,7 @@ import (
 	"os"
 	"strings"
 	"testing"
+	"time"
 )
 
 const sum = "bfcca14dd07fc9823a639f4a46b7c53ce11fc86ef1da19eab818c800cf49a159"
@@ -101,6 +102,26 @@ func TestLatestWithoutAManifest(t *testing.T) {
 	}
 	if s, ok := errors.AsType[*StatusError](err); !ok || !strings.HasPrefix(s.Status, "404") {
 		t.Errorf("StatusError = %+v", s)
+	}
+}
+
+// A server that never answers fails the check instead of holding it.
+func TestLatestGivesUpOnASilentServer(t *testing.T) {
+	defer func(d time.Duration) { requestTimeout = d }(requestTimeout)
+	requestTimeout = 100 * time.Millisecond
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		select {
+		case <-r.Context().Done():
+		case <-time.After(10 * time.Second):
+		}
+	}))
+	t.Cleanup(srv.Close)
+	start := time.Now()
+	if _, err := (&Client{Base: srv.URL}).Latest(context.Background()); err == nil {
+		t.Fatal("a silent server gave a release")
+	}
+	if d := time.Since(start); d > 5*time.Second {
+		t.Fatalf("gave up after %v", d)
 	}
 }
 

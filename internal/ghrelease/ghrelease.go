@@ -16,6 +16,7 @@ import (
 	"net/url"
 	"strconv"
 	"strings"
+	"time"
 )
 
 const Repo = "Bush2021/chrome_plus"
@@ -137,7 +138,13 @@ func verify(raw, sig []byte, sigURL string) error {
 	return nil
 }
 
+// requestTimeout bounds each small request, so that a server or mirror that
+// stops answering cannot hold an update check.
+var requestTimeout = 30 * time.Second
+
 func (c *Client) getBytes(ctx context.Context, u string) ([]byte, error) {
+	ctx, cancel := context.WithTimeout(ctx, requestTimeout)
+	defer cancel()
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, u, nil)
 	if err != nil {
 		return nil, err
