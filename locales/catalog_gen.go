@@ -194,11 +194,11 @@ func (msgs Messages) SetupTitle() string {
 	return Catalog.Format(msgs.locale, "setupTitle", nil)
 }
 
-// SetupBody says "Sets up Google Chrome with Chrome++ Next in {folder}. A Data folder already there stays as it is."
+// SetupBody says "{folder}. A Data folder already there stays as it is."
 // in the language the app shows.
 func SetupBody(folder string) string { return In(i18n.Locale()).SetupBody(folder) }
 
-// SetupBody says "Sets up Google Chrome with Chrome++ Next in {folder}. A Data folder already there stays as it is."
+// SetupBody says "{folder}. A Data folder already there stays as it is."
 // in the language of msgs.
 func (msgs Messages) SetupBody(folder string) string {
 	return Catalog.Format(msgs.locale, "setupBody", map[string]any{"folder": folder})
@@ -682,11 +682,11 @@ func (msgs Messages) RollbackTitle() string {
 	return Catalog.Format(msgs.locale, "rollbackTitle", nil)
 }
 
-// RollbackNone says "None yet. Each update keeps the version it replaces."
+// RollbackNone says "None yet."
 // in the language the app shows.
 func RollbackNone() string { return In(i18n.Locale()).RollbackNone() }
 
-// RollbackNone says "None yet. Each update keeps the version it replaces."
+// RollbackNone says "None yet."
 // in the language of msgs.
 func (msgs Messages) RollbackNone() string {
 	return Catalog.Format(msgs.locale, "rollbackNone", nil)
@@ -1038,11 +1038,11 @@ func (msgs Messages) UpdatesKeep() string {
 	return Catalog.Format(msgs.locale, "updatesKeep", nil)
 }
 
-// UpdatesKeepHelp says "Updates leave the version they replace, so you can switch back. When this is off, the next update clears them."
+// UpdatesKeepHelp says "When this is off, the next update deletes the kept versions."
 // in the language the app shows.
 func UpdatesKeepHelp() string { return In(i18n.Locale()).UpdatesKeepHelp() }
 
-// UpdatesKeepHelp says "Updates leave the version they replace, so you can switch back. When this is off, the next update clears them."
+// UpdatesKeepHelp says "When this is off, the next update deletes the kept versions."
 // in the language of msgs.
 func (msgs Messages) UpdatesKeepHelp() string {
 	return Catalog.Format(msgs.locale, "updatesKeepHelp", nil)
@@ -1058,11 +1058,11 @@ func (msgs Messages) UpdatesDiff() string {
 	return Catalog.Format(msgs.locale, "updatesDiff", nil)
 }
 
-// UpdatesDiffHelp says "Keeps the last Chrome package (about 500 MB), so that Google's server can send only what changed. If a differential u…"
+// UpdatesDiffHelp says "Keeps the last Chrome package, about 500 MB. Turning this off deletes it."
 // in the language the app shows.
 func UpdatesDiffHelp() string { return In(i18n.Locale()).UpdatesDiffHelp() }
 
-// UpdatesDiffHelp says "Keeps the last Chrome package (about 500 MB), so that Google's server can send only what changed. If a differential u…"
+// UpdatesDiffHelp says "Keeps the last Chrome package, about 500 MB. Turning this off deletes it."
 // in the language of msgs.
 func (msgs Messages) UpdatesDiffHelp() string {
 	return Catalog.Format(msgs.locale, "updatesDiffHelp", nil)
@@ -1076,16 +1076,6 @@ func UpdatesHost() string { return In(i18n.Locale()).UpdatesHost() }
 // in the language of msgs.
 func (msgs Messages) UpdatesHost() string {
 	return Catalog.Format(msgs.locale, "updatesHost", nil)
-}
-
-// UpdatesHostHelp says "Chrome updates download from this server first and switch to the other one if it fails. Automatic keeps the order Goo…"
-// in the language the app shows.
-func UpdatesHostHelp() string { return In(i18n.Locale()).UpdatesHostHelp() }
-
-// UpdatesHostHelp says "Chrome updates download from this server first and switch to the other one if it fails. Automatic keeps the order Goo…"
-// in the language of msgs.
-func (msgs Messages) UpdatesHostHelp() string {
-	return Catalog.Format(msgs.locale, "updatesHostHelp", nil)
 }
 
 // HostAutomatic says "Automatic"
@@ -1198,11 +1188,11 @@ func (msgs Messages) UpdatesPolicy() string {
 	return Catalog.Format(msgs.locale, "updatesPolicy", nil)
 }
 
-// UpdatesPolicyHelp says "Automatically and Ask before each update turn on in-app updates: Chrome++ Next starts Pitstop in the background with …"
+// UpdatesPolicyHelp says "Automatically and Ask before each update change chrome++.ini so that Chrome++ Next starts Pitstop with Chrome."
 // in the language the app shows.
 func UpdatesPolicyHelp() string { return In(i18n.Locale()).UpdatesPolicyHelp() }
 
-// UpdatesPolicyHelp says "Automatically and Ask before each update turn on in-app updates: Chrome++ Next starts Pitstop in the background with …"
+// UpdatesPolicyHelp says "Automatically and Ask before each update change chrome++.ini so that Chrome++ Next starts Pitstop with Chrome."
 // in the language of msgs.
 func (msgs Messages) UpdatesPolicyHelp() string {
 	return Catalog.Format(msgs.locale, "updatesPolicyHelp", nil)
@@ -1400,16 +1390,6 @@ func (msgs Messages) IniMissingTitle() string {
 	return Catalog.Format(msgs.locale, "iniMissingTitle", nil)
 }
 
-// IniMissingBody says "Chrome++ Next uses its defaults. Create the file to change them."
-// in the language the app shows.
-func IniMissingBody() string { return In(i18n.Locale()).IniMissingBody() }
-
-// IniMissingBody says "Chrome++ Next uses its defaults. Create the file to change them."
-// in the language of msgs.
-func (msgs Messages) IniMissingBody() string {
-	return Catalog.Format(msgs.locale, "iniMissingBody", nil)
-}
-
 // IniCreateButton says "Create chrome++.ini"
 // in the language the app shows.
 func IniCreateButton() string { return In(i18n.Locale()).IniCreateButton() }
@@ -1480,13 +1460,13 @@ func (msgs Messages) ReviewTitle() string {
 	return Catalog.Format(msgs.locale, "reviewTitle", nil)
 }
 
-// ReviewDetail says "{path} · {encoding}. Comments and order stay as they are."
+// ReviewDetail says "{path} · {encoding}"
 // in the language the app shows.
 func ReviewDetail(path string, encoding string) string {
 	return In(i18n.Locale()).ReviewDetail(path, encoding)
 }
 
-// ReviewDetail says "{path} · {encoding}. Comments and order stay as they are."
+// ReviewDetail says "{path} · {encoding}"
 // in the language of msgs.
 func (msgs Messages) ReviewDetail(path string, encoding string) string {
 	return Catalog.Format(msgs.locale, "reviewDetail", map[string]any{"path": path, "encoding": encoding})
@@ -1772,16 +1752,6 @@ func (msgs Messages) OptCommandLine() string {
 	return Catalog.Format(msgs.locale, "optCommandLine", nil)
 }
 
-// OptCommandLineHelp says "Chrome gets these each time it starts."
-// in the language the app shows.
-func OptCommandLineHelp() string { return In(i18n.Locale()).OptCommandLineHelp() }
-
-// OptCommandLineHelp says "Chrome gets these each time it starts."
-// in the language of msgs.
-func (msgs Messages) OptCommandLineHelp() string {
-	return Catalog.Format(msgs.locale, "optCommandLineHelp", nil)
-}
-
 // OptLaunchOnStartup says "Run when Chrome starts"
 // in the language the app shows.
 func OptLaunchOnStartup() string { return In(i18n.Locale()).OptLaunchOnStartup() }
@@ -1942,16 +1912,6 @@ func (msgs Messages) OptIgnorePolicies() string {
 	return Catalog.Format(msgs.locale, "optIgnorePolicies", nil)
 }
 
-// OptIgnorePoliciesHelp says "Chrome skips the policies set in the Windows registry."
-// in the language the app shows.
-func OptIgnorePoliciesHelp() string { return In(i18n.Locale()).OptIgnorePoliciesHelp() }
-
-// OptIgnorePoliciesHelp says "Chrome skips the policies set in the Windows registry."
-// in the language of msgs.
-func (msgs Messages) OptIgnorePoliciesHelp() string {
-	return Catalog.Format(msgs.locale, "optIgnorePoliciesHelp", nil)
-}
-
 // OptSuppressUpgrade says "Hide the false “out of date” prompt"
 // in the language the app shows.
 func OptSuppressUpgrade() string { return In(i18n.Locale()).OptSuppressUpgrade() }
@@ -1962,11 +1922,11 @@ func (msgs Messages) OptSuppressUpgrade() string {
 	return Catalog.Format(msgs.locale, "optSuppressUpgrade", nil)
 }
 
-// OptSuppressUpgradeHelp says "Portable Chrome can't update itself, so it shows an update prompt that relaunching never clears. Real update warnings…"
+// OptSuppressUpgradeHelp says "Real update warnings still show."
 // in the language the app shows.
 func OptSuppressUpgradeHelp() string { return In(i18n.Locale()).OptSuppressUpgradeHelp() }
 
-// OptSuppressUpgradeHelp says "Portable Chrome can't update itself, so it shows an update prompt that relaunching never clears. Real update warnings…"
+// OptSuppressUpgradeHelp says "Real update warnings still show."
 // in the language of msgs.
 func (msgs Messages) OptSuppressUpgradeHelp() string {
 	return Catalog.Format(msgs.locale, "optSuppressUpgradeHelp", nil)
@@ -2210,16 +2170,6 @@ func KeymapTitle() string { return In(i18n.Locale()).KeymapTitle() }
 // in the language of msgs.
 func (msgs Messages) KeymapTitle() string {
 	return Catalog.Format(msgs.locale, "keymapTitle", nil)
-}
-
-// KeymapHelp says "Turn one shortcut into another, or into a Chrome command."
-// in the language the app shows.
-func KeymapHelp() string { return In(i18n.Locale()).KeymapHelp() }
-
-// KeymapHelp says "Turn one shortcut into another, or into a Chrome command."
-// in the language of msgs.
-func (msgs Messages) KeymapHelp() string {
-	return Catalog.Format(msgs.locale, "keymapHelp", nil)
 }
 
 // KeymapSource says "When you press"
@@ -3170,26 +3120,6 @@ func LanguageSystem() string { return In(i18n.Locale()).LanguageSystem() }
 // in the language of msgs.
 func (msgs Messages) LanguageSystem() string {
 	return Catalog.Format(msgs.locale, "languageSystem", nil)
-}
-
-// AboutPitstopHelp says "Source code and bug reports"
-// in the language the app shows.
-func AboutPitstopHelp() string { return In(i18n.Locale()).AboutPitstopHelp() }
-
-// AboutPitstopHelp says "Source code and bug reports"
-// in the language of msgs.
-func (msgs Messages) AboutPitstopHelp() string {
-	return Catalog.Format(msgs.locale, "aboutPitstopHelp", nil)
-}
-
-// AboutPlusHelp says "Makes Chrome portable and adds the tab and keyboard features"
-// in the language the app shows.
-func AboutPlusHelp() string { return In(i18n.Locale()).AboutPlusHelp() }
-
-// AboutPlusHelp says "Makes Chrome portable and adds the tab and keyboard features"
-// in the language of msgs.
-func (msgs Messages) AboutPlusHelp() string {
-	return Catalog.Format(msgs.locale, "aboutPlusHelp", nil)
 }
 
 // ThemeLabel says "Appearance"

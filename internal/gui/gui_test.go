@@ -348,7 +348,7 @@ func TestDeleteKeptVersion(t *testing.T) {
 	h.tt.ClickAt(cancel.X+cancel.W+30, cancel.Y+cancel.H/2)
 	h.frame()
 	h.settle()
-	h.want("Deleted the kept Chrome 155.0.8059.85", "None yet. Each update keeps the version it replaces.")
+	h.want("Deleted the kept Chrome 155.0.8059.85", locales.RollbackNone())
 	if h.a.kept != (pitstop.KeptSizes{}) {
 		t.Errorf("kept %+v", h.a.kept)
 	}
@@ -780,7 +780,7 @@ func TestAbout(t *testing.T) {
 	h := newHarness(t, "156.0.8078.74")
 	h.setUp()
 	h.click("About")
-	h.want("Version 0.1.0", "GPL-3.0-or-later", locales.AboutBody(), locales.AboutPitstopHelp(), locales.AboutPlusHelp())
+	h.want("Version 0.1.0", "GPL-3.0-or-later", locales.AboutBody())
 	h.shot("about")
 	h.click("Check for updates")
 	if h.updateChecks != 1 {
