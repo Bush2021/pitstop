@@ -952,13 +952,16 @@ func TestThemeSetting(t *testing.T) {
 	}
 }
 
-func TestSearchFindsOptionsInBothLanguages(t *testing.T) {
-	h := newHarness(t, "156.0.8078.74")
-	h.setUp()
-	h.click("Find a setting")
-	h.tt.Type("滚轮")
-	h.want("Results for “滚轮”", "Scroll over the tab strip to switch tabs", "Scroll anywhere while holding the right button to switch tabs")
-	h.shot("search")
+func TestSearchFindsOptionsInEveryLanguage(t *testing.T) {
+	for _, query := range []string{"滚轮", "прокрут"} {
+		t.Run(query, func(t *testing.T) {
+			h := newHarness(t, "156.0.8078.74")
+			h.setUp()
+			h.click("Find a setting")
+			h.tt.Type(query)
+			h.want("Results for “"+query+"”", "Scroll over the tab strip to switch tabs", "Scroll anywhere while holding the right button to switch tabs")
+		})
+	}
 }
 
 func TestRawEditor(t *testing.T) {

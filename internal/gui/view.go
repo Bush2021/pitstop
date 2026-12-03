@@ -1279,18 +1279,28 @@ func (a *App) intervalRow(c *ui.Context) {
 	})
 }
 
+// searchLangs are the languages a search matches in: all of Pitstop's, so a
+// setting can be found by its name in any of them.
+func searchLangs() []locales.Messages {
+	var langs []locales.Messages
+	for _, tag := range locales.Catalog.Languages() {
+		langs = append(langs, locales.In(tag))
+	}
+	return langs
+}
+
 func (a *App) searchResults(c *ui.Context) {
 	kit.Title(c, locales.SearchResults(a.query))
-	en, zh := locales.In("en"), locales.In("zh-Hans")
+	langs := searchLangs()
 	var own []ownSetting
 	for _, s := range a.ownSettings() {
-		if s.Matches(a.query, en, zh) {
+		if s.Matches(a.query, langs...) {
 			own = append(own, s)
 		}
 	}
 	var found []options.Option
 	for _, o := range options.All {
-		if o.Matches(a.query, en, zh) {
+		if o.Matches(a.query, langs...) {
 			found = append(found, o)
 		}
 	}
