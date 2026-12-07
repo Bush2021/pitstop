@@ -13,7 +13,7 @@
   <a href="README.md">English</a>
 </p>
 
-Pitstop 用来部署配合 [Chrome++ Next](https://github.com/Bush2021/chrome_plus) 使用的便携版 Google Chrome，负责两者的更新，并提供可交互式的配置 `chrome++.ini`。基于 [MyGo](https://github.com/egoist/mygo) 编写原生 UI，注重低内存和 CPU 使用率，提供简体中文和英文界面，支持浅色和深色主题。
+Pitstop 用来部署配合 [Chrome++ Next](https://github.com/Bush2021/chrome_plus) 使用的便携版 Google Chrome，负责两者的更新，并提供可交互式的配置 `chrome++.ini`。基于 [MyGo](https://github.com/egoist/mygo) 编写原生 UI，注重低内存和 CPU 使用率，提供简体中文、英文和俄文界面，支持浅色和深色主题。
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/overview-zh-CN-dark.png">
@@ -41,7 +41,7 @@ Pitstop 用来部署配合 [Chrome++ Next](https://github.com/Bush2021/chrome_pl
 </picture>
 
 - 交互式修改 Chrome++ Next 的选项。
-- 支持按中文名、英文名或键名搜索设置项。
+- 支持按任一界面语言的名称或键名搜索设置项。
 - 支持直接录制快捷键。
 - 支持从内置列表中选择常用 Chrome 命令和命令行开关。
 - 支持连同数据一起移动用户数据文件夹。

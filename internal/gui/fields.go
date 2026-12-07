@@ -235,7 +235,7 @@ func (a *App) referenceDialog(c *ui.Context) {
 		query := strings.TrimSpace(a.refQuery)
 		var found []options.Entry
 		for _, e := range r.entries {
-			if e.Matches(query, locales.In("en"), locales.In("zh-Hans")) {
+			if e.Matches(query, searchLangs()...) {
 				found = append(found, e)
 			}
 		}

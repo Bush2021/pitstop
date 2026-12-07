@@ -13,7 +13,7 @@
   <a href="README.zh-CN.md">简体中文</a>
 </p>
 
-Pitstop sets up portable Google Chrome for use with [Chrome++ Next](https://github.com/Bush2021/chrome_plus), keeps both up to date, and configures `chrome++.ini` interactively. Its native UI is written with [MyGo](https://github.com/egoist/mygo) and keeps memory and CPU use low. It comes in English and Simplified Chinese, with light and dark themes.
+Pitstop sets up portable Google Chrome for use with [Chrome++ Next](https://github.com/Bush2021/chrome_plus), keeps both up to date, and configures `chrome++.ini` interactively. Its native UI is written with [MyGo](https://github.com/egoist/mygo) and keeps memory and CPU use low. It comes in English, Russian and Simplified Chinese, with light and dark themes.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/overview-en-dark.png">
@@ -41,7 +41,7 @@ Pitstop sets up portable Google Chrome for use with [Chrome++ Next](https://gith
 </picture>
 
 - Edits Chrome++ Next's options interactively.
-- Searches settings by English or Chinese name, or by key.
+- Searches settings by name in any of its languages, or by key.
 - Records shortcuts as you press them.
 - Picks common Chrome commands and command-line switches from built-in lists.
 - Moves the profile folder together with its data.
