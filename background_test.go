@@ -67,8 +67,11 @@ func TestFlyoutAnswers(t *testing.T) {
 			started.Store(true)
 			return nil
 		}
-		n := &notifier{root: engine.Root, r: &background.Runner{Engine: engine}, asked: &background.Offer{Name: "Chrome++ Next", Version: "1.18.3", Plus: p}}
+		n := newNotifier(engine.Root)
+		n.r = &background.Runner{Engine: engine}
+		n.asked.Set(&background.Offer{Name: "Chrome++ Next", Version: "1.18.3", Plus: p})
 		tt := ui.NewTester(n.view, 420, 160)
+		defer checkReactive(t, tt)
 		for _, s := range []string{"Chrome++ Next 1.18.3 is available", "Restart and update", "Later", "Skip this version"} {
 			if !tt.HasText(s) {
 				t.Fatalf("the flyout shows %q", tt.Texts())
@@ -91,15 +94,17 @@ func TestFlyoutAnswers(t *testing.T) {
 				got = fmt.Sprintf("Chrome++ %s, approved %q, skipped %v, started %v", in.ChromePlus, in.State.ApprovedPlus, in.State.Skipped, started.Load())
 			}
 		}
-		if got != tc.want || n.asked != nil {
-			t.Errorf("%s: %s, still asking: %v; want %s", tc.button, got, n.asked != nil, tc.want)
+		if got != tc.want || n.asked.Peek() != nil {
+			t.Errorf("%s: %s, still asking: %v; want %s", tc.button, got, n.asked.Peek() != nil, tc.want)
 		}
 	}
 }
 
 func TestFlyoutOffersToStartChromeAfterAnInstall(t *testing.T) {
-	n := &notifier{status: "Chrome 157.0.8100.10, Chrome++ Next 1.19.1 is ready", start: true}
+	n := newNotifier("")
+	n.show(nil, "Chrome 157.0.8100.10, Chrome++ Next 1.19.1 is ready", true)
 	tt := ui.NewTester(n.view, 420, 160)
+	defer checkReactive(t, tt)
 	for _, s := range []string{"Start Chrome", "Open Pitstop"} {
 		if !tt.HasText(s) {
 			t.Fatalf("the flyout shows %q", tt.Texts())
@@ -114,9 +119,26 @@ func TestFlyoutOffersToStartChromeAfterAnInstall(t *testing.T) {
 
 // The flyout is as small as openFlyout makes it, and a long error, as a
 // path makes it, keeps the button in view.
+// checkReactive fails the test for signals read once outside any binding,
+// effects that follow nothing, and signals written while a binding ran.
+func checkReactive(t *testing.T, tt *ui.Tester) {
+	t.Helper()
+	if u := tt.Untracked(); len(u) > 0 {
+		t.Errorf("signals read outside a binding: %q", u)
+	}
+	if s := tt.StaticEffects(); len(s) > 0 {
+		t.Errorf("effects that follow no signal: %q", s)
+	}
+	if w := tt.OwnedWrites(); len(w) > 0 {
+		t.Errorf("signals written while a binding ran: %q", w)
+	}
+}
+
 func TestFlyoutFitsALongError(t *testing.T) {
-	n := &notifier{status: `an interrupted change (chromeUpdated) could not be finished: rename D:\Chrome\123\.pitstop\staging\chrome-158.0.8127.2\App\chrome_proxy.exe D:\Chrome\123\App\chrome_proxy.exe: The process cannot access the file because it is being used by another process.`}
+	n := newNotifier("")
+	n.show(nil, `an interrupted change (chromeUpdated) could not be finished: rename D:\Chrome\123\.pitstop\staging\chrome-158.0.8127.2\App\chrome_proxy.exe D:\Chrome\123\App\chrome_proxy.exe: The process cannot access the file because it is being used by another process.`, false)
 	tt := ui.NewTester(n.view, 420, 160)
+	defer checkReactive(t, tt)
 	if dir := os.Getenv("PITSTOP_SHOTS"); dir != "" {
 		f, _ := os.Create(filepath.Join(dir, "flyout-error.png"))
 		png.Encode(f, tt.Image())

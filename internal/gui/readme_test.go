@@ -10,7 +10,6 @@ import (
 
 	"github.com/egoist/mygo/i18n"
 	"github.com/egoist/mygo/plugins/render"
-	"github.com/egoist/mygo/ui"
 
 	"github.com/Bush2021/pitstop/internal/install"
 	"github.com/Bush2021/pitstop/internal/pitstop/pitstoptest"
@@ -31,7 +30,7 @@ func TestReadmeScreenshots(t *testing.T) {
 	h.a.version = "1.5.0"
 	h.setUp()
 	// The fake release is an old Chrome++; the pictures show the current one.
-	pitstoptest.WriteChromePlus(t, filepath.Join(h.a.in.App(), "version.dll"), "1.20.2")
+	pitstoptest.WriteChromePlus(t, filepath.Join(h.a.in.Peek().App(), "version.dll"), "1.20.2")
 	h.engine.UpdateState(func(s *install.State) {
 		for i := range s.History {
 			s.History[i].To = strings.ReplaceAll(s.History[i].To, "1.18.3", "1.20.2")
@@ -49,7 +48,7 @@ func TestReadmeScreenshots(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	if err := f.Save(filepath.Join(h.a.in.App(), "chrome++.ini")); err != nil {
+	if err := f.Save(filepath.Join(h.a.in.Peek().App(), "chrome++.ini")); err != nil {
 		t.Fatal(err)
 	}
 	h.a.loadINI()
@@ -110,7 +109,7 @@ func TestReadmeScreenshots(t *testing.T) {
 				comp := render.Composition{
 					Width: 2000, Height: 2 * s.height, Scale: 2, FPS: 30, Frames: 31,
 					Dark: dark, Locale: loc[0],
-					View: func(c *ui.Context, _ render.Frame) { h.a.View(c) },
+					View: func(_ render.Frame) { h.a.View() },
 				}
 				img, err := render.Still(comp, 30, render.Options{})
 				if err != nil {

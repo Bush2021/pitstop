@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"time"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/Bush2021/pitstop/internal/ghrelease"
@@ -14,54 +15,48 @@ import (
 	"github.com/Bush2021/pitstop/locales"
 )
 
-func (a *App) mirrorRow(c *ui.Context) {
+func (a *App) mirrorRow() {
 	label := locales.NetworkMirrorAddress()
-	settingRow(c, "network-mirror", func() {
-		rowHead(c, label, locales.NetworkMirrorHelp(), func() {})
-		ui.Row(c.Key("mirror-address")).Gap(8).AlignItems(ui.Center).Children(func() {
-			v := a.netDraft.MirrorBase
-			field := ui.TextInput(c.Key("field"), &v).Grow(1).MinWidth(0).Label(label).Placeholder(locales.NetworkMirrorPlaceholder()).Disabled(a.netSaving)
-			if field.Changed() {
-				a.netDraft.MirrorBase = v
-				a.netErr = ""
-			}
-			if ui.PrimaryButton(c.Key("save"), a.saveLabel()).Disabled(a.netSaving).Clicked() {
-				a.saveMirror()
-			}
+	settingRow(func() {
+		rowHead(label, locales.NetworkMirrorHelp(), func() {})
+		ui.Row().Key("mirror-address").Style(s.Gap(8), s.Align(s.Center)).Children(func() {
+			ui.TextInput(a.netDraft).Placeholder(locales.NetworkMirrorPlaceholder()).Key("field").Style(s.Grow(1), s.MinWidth(0)).
+				Label(label).Disabled(a.netSaving).OnChange(func() { a.netErr.Set("") })
+			ui.PrimaryButton(func() string {
+				if a.netSaving.Get() {
+					return locales.NetworkSaving()
+				}
+				return locales.NetworkSave()
+			}).Key("save").Disabled(a.netSaving).OnClick(a.saveMirror)
 		})
-		if a.netErr != "" {
-			ui.Text(c, a.netErr).FontSize(12).TextColor(c.Theme().Danger)
-		}
+		ui.Show(func() bool { return a.netErr.Get() != "" }, func() {
+			ui.Text(a.netErr).Style(fieldError)
+		})
 	})
-}
-
-func (a *App) saveLabel() string {
-	if a.netSaving {
-		return locales.NetworkSaving()
-	}
-	return locales.NetworkSave()
 }
 
 // saveMirror keeps the address only after the mirror's update.json passes
 // its signature check, so a broken or hostile mirror is never saved.
 func (a *App) saveMirror() {
-	c := a.netDraft.Normalize()
-	a.netErr = ""
+	c := a.network
+	c.MirrorBase = a.netDraft.Peek()
+	c = c.Normalize()
+	a.netErr.Set("")
 	if c.MirrorBase == "" {
 		a.applyNetwork(c)
 		return
 	}
 	if _, err := netcfg.ParseMirror(c.MirrorBase); err != nil {
-		a.netErr = locales.NetworkMirrorInvalid()
+		a.netErr.Set(locales.NetworkMirrorInvalid())
 		return
 	}
-	a.netSaving = true
+	a.netSaving.Set(true)
 	go func() {
 		err := verifyMirror(context.Background(), a.engine.HTTP, c.MirrorBase)
 		a.Post(func() {
-			a.netSaving = false
+			a.netSaving.Set(false)
 			if err != nil {
-				a.netErr = verifyFailure(err)
+				a.netErr.Set(verifyFailure(err))
 				return
 			}
 			a.applyNetwork(c)
@@ -80,16 +75,17 @@ func verifyMirror(ctx context.Context, client *http.Client, base string) error {
 
 func (a *App) applyNetwork(c netcfg.Config) {
 	if err := a.SetNetwork(c); err != nil {
-		a.netErr = err.Error()
+		a.netErr.Set(err.Error())
 		return
 	}
 	if c.MirrorBase != a.network.MirrorBase {
 		// An offer, and its retry, download from where the last check found
 		// them.
-		a.chromeUpdate, a.plusUpdate, a.checked = nil, nil, false
-		a.opErr, a.retry = nil, nil
+		a.forgetUpdates()
+		a.dismissError()
 	}
-	a.network, a.netDraft = c, c
+	a.network = c
+	a.netDraft.Set(c.MirrorBase)
 }
 
 // verifyFailure says why the mirror's manifest could not be used.

@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -75,7 +76,44 @@ func newHarnessIn(t *testing.T, root string, versions ...string) *harness {
 	h.tt = ui.NewTester(h.a.View, 1000, 1000)
 	// A tester draws no window buttons; leave their room as a window does.
 	h.tt.SetTitleBar(ui.TitleBar{Height: 32, Right: 138, Bottom: 32})
+	t.Cleanup(func() { checkReactive(t, h.tt) })
 	return h
+}
+
+// radioGroupAt reports whether the source line at (file:line) makes a
+// ui.RadioGroup. MyGo 1.0.0-beta.6's RadioGroup takes its members once, as
+// it is made, without the disabled ones, so a group whose radios are all
+// disabled then gets an Effect that reads no signal.
+func radioGroupAt(at string) bool {
+	i := strings.LastIndexByte(at, ':')
+	if i < 0 {
+		return false
+	}
+	n, err := strconv.Atoi(at[i+1:])
+	if err != nil {
+		return false
+	}
+	b, err := os.ReadFile(at[:i])
+	if err != nil {
+		return false
+	}
+	lines := strings.Split(string(b), "\n")
+	return n >= 1 && n <= len(lines) && strings.Contains(lines[n-1], "ui.RadioGroup(")
+}
+
+// checkReactive fails the test for signals read once outside any binding,
+// effects that follow nothing, and signals written while a binding ran.
+func checkReactive(t *testing.T, tt *ui.Tester) {
+	t.Helper()
+	if u := tt.Untracked(); len(u) > 0 {
+		t.Errorf("signals read outside a binding: %q", u)
+	}
+	if s := slices.DeleteFunc(slices.Clone(tt.StaticEffects()), radioGroupAt); len(s) > 0 {
+		t.Errorf("effects that follow no signal: %q", s)
+	}
+	if w := tt.OwnedWrites(); len(w) > 0 {
+		t.Errorf("signals written while a binding ran: %q", w)
+	}
 }
 
 func (h *harness) host() Host {
@@ -96,7 +134,7 @@ func (h *harness) host() Host {
 func (h *harness) settle() {
 	h.t.Helper()
 	deadline := time.After(30 * time.Second)
-	for h.a.busy || len(h.posts) > 0 {
+	for h.a.busy.Peek() || len(h.posts) > 0 {
 		select {
 		case fn := <-h.posts:
 			fn()
@@ -165,8 +203,8 @@ func (h *harness) setUp() {
 	h.shot("setup")
 	h.click("Set up")
 	h.settle()
-	if h.a.in == nil {
-		h.t.Fatalf("not installed: %v %v", h.a.openErr, h.a.opErr)
+	if h.a.in.Peek() == nil {
+		h.t.Fatalf("not installed: %v %v", h.a.openErr.Peek(), h.a.opErr.Peek())
 	}
 }
 
@@ -229,7 +267,7 @@ func TestRefreshShowsBackgroundWork(t *testing.T) {
 	h.settle()
 	h.want("Update to 156.0.8078.74")
 
-	if _, err := h.engine.UpdateChrome(context.Background(), h.a.chromeUpdate); err != nil {
+	if _, err := h.engine.UpdateChrome(context.Background(), h.a.chromeUpdate.Peek()); err != nil {
 		t.Fatal(err)
 	}
 	in, err := h.engine.Open()
@@ -248,7 +286,7 @@ func TestUpdateWaitsForChromeToClose(t *testing.T) {
 	h.click("Check for updates")
 	h.settle()
 	h.running = []chromeproc.Process{{PID: 7, Path: `D:\Chrome\App\chrome.exe`}}
-	h.a.running = true
+	h.a.running.Set(true)
 	h.click("Update to 156.0.8078.74")
 	h.settle()
 	h.want("Google Chrome 156.0.8078.48", "156.0.8078.74 will be applied after you close Chrome",
@@ -262,8 +300,8 @@ func TestUpdateWaitsForChromeToClose(t *testing.T) {
 	h.click("Restart")
 	h.settle()
 	h.want("Google Chrome 156.0.8078.74")
-	if h.started == "" || h.a.opErr != nil {
-		t.Errorf("started %q, error %v", h.started, h.a.opErr)
+	if h.started == "" || h.a.opErr.Peek() != nil {
+		t.Errorf("started %q, error %v", h.started, h.a.opErr.Peek())
 	}
 }
 
@@ -272,12 +310,12 @@ func TestUpdateWaitsForChromeToClose(t *testing.T) {
 func TestWaitingChromePlusGoesInWhenChromeCloses(t *testing.T) {
 	h := newHarness(t, "156.0.8078.48")
 	h.setUp()
-	pitstoptest.WriteChromePlus(t, filepath.Join(h.a.in.App(), "version.dll"), "1.18.2")
+	pitstoptest.WriteChromePlus(t, filepath.Join(h.a.in.Peek().App(), "version.dll"), "1.18.2")
 	h.a.reload()
 	h.click("Check for updates")
 	h.settle()
 	h.running = []chromeproc.Process{{PID: 7, Path: `D:\Chrome\App\chrome.exe`}}
-	h.a.running = true
+	h.a.running.Set(true)
 	h.click("Update to 1.18.3")
 	h.settle()
 	h.want("Chrome++ Next 1.18.2", "1.18.3 will be applied after you close Chrome", "Restart and update")
@@ -286,15 +324,15 @@ func TestWaitingChromePlusGoesInWhenChromeCloses(t *testing.T) {
 	h.a.setRunning(false)
 	h.settle()
 	h.want("Chrome++ Next 1.18.3", "Chrome++ Next 1.18.3 is ready")
-	if h.a.opErr != nil {
-		t.Errorf("error %v", h.a.opErr)
+	if h.a.opErr.Peek() != nil {
+		t.Errorf("error %v", h.a.opErr.Peek())
 	}
 }
 
 func TestUpdateWhileChromeRuns(t *testing.T) {
 	h := newHarness(t, "156.0.8078.48")
 	h.setUp()
-	pitstoptest.WriteManagedChromePlus(t, filepath.Join(h.a.in.App(), "version.dll"), "1.19.0")
+	pitstoptest.WriteManagedChromePlus(t, filepath.Join(h.a.in.Peek().App(), "version.dll"), "1.19.0")
 	if err := h.engine.SetPolicy(install.Ask); err != nil {
 		t.Fatal(err)
 	}
@@ -331,13 +369,13 @@ func TestSwitchBackAcrossMilestones(t *testing.T) {
 func TestDeleteKeptVersion(t *testing.T) {
 	h := newHarness(t, "155.0.8059.85")
 	h.setUp()
-	os.WriteFile(filepath.Join(h.a.in.Root, "Data", "Local State"), []byte("{}"), 0o644)
+	os.WriteFile(filepath.Join(h.a.in.Peek().Root, "Data", "Local State"), []byte("{}"), 0o644)
 	h.s.Versions = append(h.s.Versions, "156.0.8078.74")
 	h.click("Check for updates")
 	h.settle()
 	h.click("Update to 156.0.8078.74")
 	h.settle()
-	h.want("Chrome 155.0.8059.85 is kept", mb(h.a.kept.Chrome))
+	h.want("Chrome 155.0.8059.85 is kept", mb(h.a.kept.Peek().Chrome))
 	h.shot("overview-delete")
 
 	h.click("Delete")
@@ -345,12 +383,12 @@ func TestDeleteKeptVersion(t *testing.T) {
 	h.shot("delete-chrome")
 	// The dialog's button comes after the row's, which the dialog covers.
 	cancel, _ := h.tt.Find("Cancel")
-	h.tt.ClickAt(cancel.X+cancel.W+30, cancel.Y+cancel.H/2)
+	h.tt.ClickAt(ui.Point{X: cancel.X + cancel.W + 30, Y: cancel.Y + cancel.H/2})
 	h.frame()
 	h.settle()
 	h.want("Deleted the kept Chrome 155.0.8059.85", locales.RollbackNone())
-	if h.a.kept != (pitstop.KeptSizes{}) {
-		t.Errorf("kept %+v", h.a.kept)
+	if h.a.kept.Peek() != (pitstop.KeptSizes{}) {
+		t.Errorf("kept %+v", h.a.kept.Peek())
 	}
 }
 
@@ -364,8 +402,8 @@ func TestKeepSwitch(t *testing.T) {
 	h.want("Keep earlier versions")
 	h.shot("settings-keep")
 	h.a.setKeep(false)
-	if !h.a.in.State.DiscardReplaced || h.a.chromeUpdate == nil {
-		t.Fatalf("after turning it off: state %+v, update %+v", h.a.in.State, h.a.chromeUpdate)
+	if !h.a.in.Peek().State.DiscardReplaced || h.a.chromeUpdate.Peek() == nil {
+		t.Fatalf("after turning it off: state %+v, update %+v", h.a.in.Peek().State, h.a.chromeUpdate.Peek())
 	}
 	h.click("Overview")
 	h.want("Updates don't keep the version they replace.")
@@ -376,7 +414,7 @@ func TestKeepSwitch(t *testing.T) {
 
 func readINI(t *testing.T, h *harness) *ini.File {
 	t.Helper()
-	f, err := ini.Load(filepath.Join(h.a.in.App(), "chrome++.ini"))
+	f, err := ini.Load(filepath.Join(h.a.in.Peek().App(), "chrome++.ini"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -435,7 +473,7 @@ func TestSaveAsksWhenTheFileChanged(t *testing.T) {
 	h.setUp()
 	h.click("Advanced")
 	h.click("Ignore enterprise policies")
-	path := filepath.Join(h.a.in.App(), "chrome++.ini")
+	path := filepath.Join(h.a.in.Peek().App(), "chrome++.ini")
 	other := ini.Parse(readINI(t, h).Bytes())
 	other.Set("general", "command_line", "--from-elsewhere")
 	if err := other.Save(path); err != nil {
@@ -444,7 +482,7 @@ func TestSaveAsksWhenTheFileChanged(t *testing.T) {
 	h.click("Save")
 	h.want("chrome++.ini changed")
 	h.click("Reload")
-	if v, _ := h.a.draft.Get("general", "command_line"); v != "--from-elsewhere" || h.a.pending() != 0 {
+	if v, _ := h.a.draft.Peek().Get("general", "command_line"); v != "--from-elsewhere" || h.a.pending() != 0 {
 		t.Errorf("after Reload: command_line=%q, %d pending", v, h.a.pending())
 	}
 }
@@ -456,7 +494,7 @@ func TestKeyMapping(t *testing.T) {
 	h.want("No mappings yet.")
 	mappings := func(want ...ini.KeyValue) {
 		t.Helper()
-		if got := h.a.draft.Keys("keymapping"); !slices.Equal(got, want) {
+		if got := h.a.draft.Peek().Keys("keymapping"); !slices.Equal(got, want) {
 			t.Errorf("keymapping = %v, want %v", got, want)
 		}
 	}
@@ -486,7 +524,7 @@ func TestKeyMapping(t *testing.T) {
 	mappings(ini.KeyValue{Key: "F2", Value: "command:34014"})
 	h.want("New tab")
 	if h.a.invalid() {
-		t.Errorf("a valid mapping can't be saved: %v", h.a.draft.Keys("keymapping"))
+		t.Errorf("a valid mapping can't be saved: %v", h.a.draft.Peek().Keys("keymapping"))
 	}
 	h.shot("keyboard")
 	h.click("Save")
@@ -504,14 +542,15 @@ func TestKeyMapping(t *testing.T) {
 func TestCommandNotInTheList(t *testing.T) {
 	h := newHarness(t, "156.0.8078.74")
 	h.setUp()
-	h.a.draft.SetKeys("keymapping", []ini.KeyValue{{Key: "F2", Value: "command:"}})
+	h.a.draft.Peek().SetKeys("keymapping", []ini.KeyValue{{Key: "F2", Value: "command:"}})
+	h.a.draft.Notify()
 	h.click("Keyboard")
 	h.click("Choose a command")
 	h.tt.Type("40250")
 	h.tt.Frame()
 	h.click("Use command 40250")
 	h.want("Command 40250")
-	if v := h.a.draft.Keys("keymapping")[0].Value; v != "command:40250" {
+	if v := h.a.draft.Peek().Keys("keymapping")[0].Value; v != "command:40250" {
 		t.Errorf("target = %q", v)
 	}
 }
@@ -521,7 +560,7 @@ func TestHotkeyRecorder(t *testing.T) {
 	h.setUp()
 	h.click("Keyboard")
 	boss := func() string {
-		v, _ := h.a.draft.Get("general", "boss_key")
+		v, _ := h.a.draft.Peek().Get("general", "boss_key")
 		return v
 	}
 	before := boss()
@@ -534,14 +573,14 @@ func TestHotkeyRecorder(t *testing.T) {
 		t.Errorf("a plain letter was taken: %q", boss())
 	}
 	h.tt.Key(0, ui.KeyEscape)
-	if boss() != before || h.a.recording != "" {
-		t.Errorf("Esc: boss_key %q, recording %q", boss(), h.a.recording)
+	if boss() != before || h.a.recording.Peek() != "" {
+		t.Errorf("Esc: boss_key %q, recording %q", boss(), h.a.recording.Peek())
 	}
 
 	h.click("Boss key")
 	h.tt.Key(ui.Ctrl|ui.Shift, ui.KeyK)
-	if boss() != "Ctrl+Shift+K" || h.a.recording != "" {
-		t.Errorf("boss_key %q, recording %q", boss(), h.a.recording)
+	if boss() != "Ctrl+Shift+K" || h.a.recording.Peek() != "" {
+		t.Errorf("boss_key %q, recording %q", boss(), h.a.recording.Peek())
 	}
 	h.want("Ctrl", "Shift", "K")
 
@@ -569,7 +608,7 @@ func TestHotkeyRecorderTakesTab(t *testing.T) {
 		t.Error("Tab ended the recording")
 	}
 	h.tt.Key(ui.Ctrl, ui.KeyTab)
-	if v, _ := h.a.draft.Get("general", "boss_key"); v != "Ctrl+Tab" {
+	if v, _ := h.a.draft.Peek().Get("general", "boss_key"); v != "Ctrl+Tab" {
 		t.Errorf("boss_key %q", v)
 	}
 }
@@ -589,9 +628,9 @@ func TestHotkeyNotes(t *testing.T) {
 	h.want(locales.HotkeyUsedBy(locales.OptBossKey()), locales.HotkeyUsedBy(locales.OptTranslateKey()))
 	h.shot("hotkey-notes")
 
-	h.a.draft.Set("general", "translate_key", "")
-	h.a.draft.Set("keymapping", "Ctrl+Shift+J", "F12")
-	h.a.draft.Set("general", "boss_key", "J+Shift+Control")
+	h.a.set("general", "translate_key", "")
+	h.a.set("keymapping", "Ctrl+Shift+J", "F12")
+	h.a.set("general", "boss_key", "J+Shift+Control")
 	h.frame()
 	h.want(locales.HotkeyUsedBy(locales.KeymapTitle()))
 }
@@ -615,7 +654,7 @@ func TestHotkeyRecorderKnowsOnlyKeysChromePlusReads(t *testing.T) {
 func TestBossKeyIsChecked(t *testing.T) {
 	h := newHarness(t, "156.0.8078.74")
 	h.setUp()
-	h.a.draft.Set("general", "boss_key", "Ctrl+Foo")
+	h.a.set("general", "boss_key", "Ctrl+Foo")
 	h.click("Keyboard")
 	h.want(locales.InvalidHotkey())
 	if !h.a.invalid() {
@@ -628,7 +667,7 @@ func TestFolderModes(t *testing.T) {
 	h.setUp()
 	h.click("Startup")
 	folder := func() string {
-		v, _ := h.a.draft.Get("general", "data_dir")
+		v, _ := h.a.draft.Peek().Get("general", "data_dir")
 		return v
 	}
 	// The profile folder's row comes first, and h.click takes the first match.
@@ -662,14 +701,14 @@ func TestFolderModes(t *testing.T) {
 func TestFileWithoutByteOrderMarkRefusesNonASCII(t *testing.T) {
 	h := newHarness(t, "156.0.8078.74")
 	h.setUp()
-	h.a.saved = ini.Parse([]byte("[general]\r\ndata_dir=\r\n"))
-	h.a.draft = ini.Parse(h.a.saved.Bytes())
+	h.a.saved.Set(ini.Parse([]byte("[general]\r\ndata_dir=\r\n")))
+	h.a.draft.Set(ini.Parse(h.a.saved.Peek().Bytes()))
 	h.click("Startup")
 	h.picked = `D:\用户数据`
 	h.click("Custom")
 	h.answer()
 	h.want(locales.NonASCII())
-	if v, _ := h.a.draft.Raw("general", "data_dir"); v != "" {
+	if v, _ := h.a.draft.Peek().Raw("general", "data_dir"); v != "" {
 		t.Errorf("data_dir = %q", v)
 	}
 	if h.a.invalid() {
@@ -686,7 +725,7 @@ func TestSwitchList(t *testing.T) {
 	h.setUp()
 	h.click("Startup")
 	value := func() string {
-		v, _ := h.a.draft.Get("general", "command_line")
+		v, _ := h.a.draft.Peek().Get("general", "command_line")
 		return v
 	}
 	h.click("Add a switch")
@@ -723,25 +762,25 @@ func TestSwitchList(t *testing.T) {
 func TestCommandListHidesThePolicysCommand(t *testing.T) {
 	h := newHarness(t, "156.0.8078.74")
 	h.setUp()
-	pitstoptest.WriteManagedChromePlus(t, filepath.Join(h.a.in.App(), "version.dll"), "1.19.0")
+	pitstoptest.WriteManagedChromePlus(t, filepath.Join(h.a.in.Peek().App(), "version.dll"), "1.19.0")
 	if err := h.engine.SetPolicy(install.Ask); err != nil {
 		t.Fatal(err)
 	}
 	h.a.reload()
-	background, _ := h.a.draft.Get("general", "launch_on_startup")
+	background, _ := h.a.draft.Peek().Get("general", "launch_on_startup")
 	h.click("Startup")
 
-	h.picked = filepath.Join(h.a.in.App(), "tools", "my.exe")
+	h.picked = filepath.Join(h.a.in.Peek().App(), "tools", "my.exe")
 	// launch_on_startup comes first.
 	h.click("Add a program")
 	h.answer()
-	value, _ := h.a.draft.Get("general", "launch_on_startup")
+	value, _ := h.a.draft.Peek().Get("general", "launch_on_startup")
 	want := `"%app%\tools\my.exe";` + background
 	if value != want {
 		t.Fatalf("launch_on_startup = %s, want %s", value, want)
 	}
 	h.click("Remove")
-	if value, _ := h.a.draft.Get("general", "launch_on_startup"); value != background {
+	if value, _ := h.a.draft.Peek().Get("general", "launch_on_startup"); value != background {
 		t.Fatalf("after Remove: %s", value)
 	}
 	if h.tt.HasText("Remove") {
@@ -766,7 +805,7 @@ func TestDependentOptions(t *testing.T) {
 	h.tt.Type("Speed Dial")
 	h.tt.Key(0, ui.KeyEnter)
 	h.tt.Frame()
-	if v, _ := h.a.draft.Raw("tabs", "new_tab_disable_name"); !strings.HasSuffix(v, `"Speed Dial"`) {
+	if v, _ := h.a.draft.Peek().Raw("tabs", "new_tab_disable_name"); !strings.HasSuffix(v, `"Speed Dial"`) {
 		t.Errorf("new_tab_disable_name = %s", v)
 	}
 
@@ -802,7 +841,7 @@ func TestStartAndRestartChrome(t *testing.T) {
 	h := newHarness(t, "156.0.8078.74")
 	h.setUp()
 	h.click("Start Chrome")
-	if want := filepath.Join(h.a.in.App(), "chrome.exe"); h.started != want {
+	if want := filepath.Join(h.a.in.Peek().App(), "chrome.exe"); h.started != want {
 		t.Fatalf("started %q, want %q", h.started, want)
 	}
 	h.want("Restart Chrome")
@@ -816,8 +855,8 @@ func TestStartAndRestartChrome(t *testing.T) {
 	h.want("Restart Chrome?")
 	h.click("Restart")
 	h.settle()
-	if h.started == "" || h.a.opErr != nil {
-		t.Errorf("started %q, error %v", h.started, h.a.opErr)
+	if h.started == "" || h.a.opErr.Peek() != nil {
+		t.Errorf("started %q, error %v", h.started, h.a.opErr.Peek())
 	}
 	if h.a.pending() != 1 {
 		t.Errorf("%d edits left after the restart", h.a.pending())
@@ -829,8 +868,8 @@ func TestStartChromeShowsAFailure(t *testing.T) {
 	h.setUp()
 	h.engine.Hooks.Start = func(string) error { return os.ErrNotExist }
 	h.click("Start Chrome")
-	if h.a.running || h.a.opErr == nil {
-		t.Errorf("running %v, error %v", h.a.running, h.a.opErr)
+	if h.a.running.Peek() || h.a.opErr.Peek() == nil {
+		t.Errorf("running %v, error %v", h.a.running.Peek(), h.a.opErr.Peek())
 	}
 }
 
@@ -846,7 +885,7 @@ func moveSetUp(t *testing.T) (*harness, string) {
 		t.Fatal(err)
 	}
 	to := filepath.Join(t.TempDir(), "Profile")
-	h.a.draft.Set("general", "data_dir", to)
+	h.a.set("general", "data_dir", to)
 	h.frame()
 	return h, to
 }
@@ -854,14 +893,14 @@ func moveSetUp(t *testing.T) (*harness, string) {
 func TestSavingANewDataFolderMovesTheData(t *testing.T) {
 	h, to := moveSetUp(t)
 	h.running = []chromeproc.Process{{PID: 1}}
-	h.a.running = true
+	h.a.running.Set(true)
 	h.click("Save")
 	h.want("Move your profile?", "Pitstop closes it first")
 	h.shot("move")
 	h.click("Move")
 	h.settle()
-	if h.a.opErr != nil {
-		t.Fatal(h.a.opErr)
+	if h.a.opErr.Peek() != nil {
+		t.Fatal(h.a.opErr.Peek())
 	}
 	if _, err := os.Stat(filepath.Join(to, "Local State")); err != nil {
 		t.Error(err)
@@ -879,12 +918,12 @@ func TestChromeThatStaysLeavesTheMoveUndone(t *testing.T) {
 	h, to := moveSetUp(t)
 	h.engine.Hooks.Close = func(string) error { return nil }
 	h.running = []chromeproc.Process{{PID: 1}}
-	h.a.running = true
+	h.a.running.Set(true)
 	h.click("Save")
 	h.click("Move")
 	h.settle()
-	if !errors.Is(h.a.opErr, pitstop.ErrChromeRunning) || h.a.retry == nil {
-		t.Errorf("error %v", h.a.opErr)
+	if !errors.Is(h.a.opErr.Peek(), pitstop.ErrChromeRunning) || h.a.retry == nil {
+		t.Errorf("error %v", h.a.opErr.Peek())
 	}
 	if v, _ := readINI(t, h).Get("general", "data_dir"); v == to || h.a.pending() != 1 {
 		t.Errorf("data_dir=%q, %d pending", v, h.a.pending())
@@ -895,7 +934,7 @@ func TestElevatedChromeAsksTheUserToExitIt(t *testing.T) {
 	h, _ := moveSetUp(t)
 	h.engine.Hooks.Close = func(string) error { return chromeproc.ErrElevated }
 	h.running = []chromeproc.Process{{PID: 1}}
-	h.a.running = true
+	h.a.running.Set(true)
 	h.click("Save")
 	h.click("Move")
 	h.settle()
@@ -934,8 +973,8 @@ func TestAFolderInUseIsNotOfferedTheMove(t *testing.T) {
 		t.Fatal(err)
 	}
 	h.click("Save")
-	if h.a.moveOpen || h.a.pending() != 0 {
-		t.Errorf("asked: %v, %d pending", h.a.moveOpen, h.a.pending())
+	if h.a.moveOpen.Peek() || h.a.pending() != 0 {
+		t.Errorf("asked: %v, %d pending", h.a.moveOpen.Peek(), h.a.pending())
 	}
 }
 
@@ -969,12 +1008,12 @@ func TestRawEditor(t *testing.T) {
 	h.setUp()
 	h.click("Advanced")
 	h.click("Edit chrome++.ini as text")
-	text := h.a.raw.Buffer.String()
-	h.a.raw.Buffer.Set(strings.Replace(text, "hover_tab=0", "hover_tab=1", 1))
+	text := h.a.raw.Peek().Buffer.String()
+	h.a.raw.Peek().Buffer.Set(strings.Replace(text, "hover_tab=0", "hover_tab=1", 1))
 	h.tt.Frame()
 	h.shot("raw")
 	h.click("Done")
-	if v, _ := h.a.draft.Get("tabs", "hover_tab"); v != "1" || h.a.pending() != 1 {
+	if v, _ := h.a.draft.Peek().Get("tabs", "hover_tab"); v != "1" || h.a.pending() != 1 {
 		t.Errorf("after editing the text: hover_tab=%q, %d pending", v, h.a.pending())
 	}
 }
@@ -994,14 +1033,14 @@ func TestSidebarLeavesRawEditor(t *testing.T) {
 			before := onDisk(t, h.a.iniPath)
 			h.click("Advanced")
 			h.click("Edit chrome++.ini as text")
-			text := strings.Replace(h.a.raw.Buffer.String(), "hover_tab=0", "hover_tab=1", 1)
-			h.a.raw.Buffer.Set(text)
+			text := strings.Replace(h.a.raw.Peek().Buffer.String(), "hover_tab=0", "hover_tab=1", 1)
+			h.a.raw.Peek().Buffer.Set(text)
 			h.frame()
 			h.click(target.label)
-			if h.a.raw != nil || h.a.page != target.page || h.tt.HasText("Done") {
-				t.Fatalf("editor open: %v; page %q, want %q", h.a.raw != nil, h.a.page, target.page)
+			if h.a.raw.Peek() != nil || h.a.page.Peek() != target.page || h.tt.HasText("Done") {
+				t.Fatalf("editor open: %v; page %q, want %q", h.a.raw.Peek() != nil, h.a.page.Peek(), target.page)
 			}
-			if v, _ := h.a.draft.Get("tabs", "hover_tab"); v != "1" || h.a.pending() != 1 {
+			if v, _ := h.a.draft.Peek().Get("tabs", "hover_tab"); v != "1" || h.a.pending() != 1 {
 				t.Errorf("draft hover_tab=%q, %d pending", v, h.a.pending())
 			}
 			if onDisk(t, h.a.iniPath) != before {
@@ -1009,7 +1048,7 @@ func TestSidebarLeavesRawEditor(t *testing.T) {
 			}
 			h.click("Advanced")
 			h.click("Edit chrome++.ini as text")
-			if h.a.raw.Buffer.String() != text {
+			if h.a.raw.Peek().Buffer.String() != text {
 				t.Error("reopening the editor lost the text")
 			}
 		})
@@ -1027,22 +1066,22 @@ func TestSidebarKeepsRawEditorOnEncodingError(t *testing.T) {
 	h.frame()
 	h.click("Advanced")
 	h.click("Edit chrome++.ini as text")
-	text := h.a.raw.Buffer.String() + "; \u4e2d\u6587\n"
-	h.a.raw.Buffer.Set(text)
+	text := h.a.raw.Peek().Buffer.String() + "; \u4e2d\u6587\n"
+	h.a.raw.Peek().Buffer.Set(text)
 	h.frame()
 	h.click("Settings")
-	if h.a.raw == nil || h.a.page != pageAdvanced || !errors.Is(h.a.rawErr, ini.ErrNonASCII) {
-		t.Fatalf("editor open: %v; page %q; error %v", h.a.raw != nil, h.a.page, h.a.rawErr)
+	if h.a.raw.Peek() == nil || h.a.page.Peek() != pageAdvanced || !errors.Is(h.a.rawErr.Peek(), ini.ErrNonASCII) {
+		t.Fatalf("editor open: %v; page %q; error %v", h.a.raw.Peek() != nil, h.a.page.Peek(), h.a.rawErr.Peek())
 	}
-	h.want(h.a.rawErr.Error(), "Done")
-	if h.a.raw.Buffer.String() != text || onDisk(t, h.a.iniPath) != before || h.a.pending() != 0 {
+	h.want(h.a.rawErr.Peek().Error(), "Done")
+	if h.a.raw.Peek().Buffer.String() != text || onDisk(t, h.a.iniPath) != before || h.a.pending() != 0 {
 		t.Error("failed navigation changed the text, file or draft")
 	}
-	h.a.raw.Buffer.Set(strings.Replace(before, "hover_tab=0", "hover_tab=1", 1))
+	h.a.raw.Peek().Buffer.Set(strings.Replace(before, "hover_tab=0", "hover_tab=1", 1))
 	h.frame()
 	h.click("Settings")
-	if h.a.raw != nil || h.a.page != pageSettings || h.a.rawErr != nil || h.a.pending() != 1 {
-		t.Fatalf("after correction: editor open %v; page %q; error %v; %d pending", h.a.raw != nil, h.a.page, h.a.rawErr, h.a.pending())
+	if h.a.raw.Peek() != nil || h.a.page.Peek() != pageSettings || h.a.rawErr.Peek() != nil || h.a.pending() != 1 {
+		t.Fatalf("after correction: editor open %v; page %q; error %v; %d pending", h.a.raw.Peek() != nil, h.a.page.Peek(), h.a.rawErr.Peek(), h.a.pending())
 	}
 	h.want("Appearance")
 }
@@ -1084,17 +1123,17 @@ func TestCtrlSInTheTextEditorStaysThere(t *testing.T) {
 	h.setUp()
 	h.click("Advanced")
 	h.click("Edit chrome++.ini as text")
-	text := h.a.raw.Buffer.String()
+	text := h.a.raw.Peek().Buffer.String()
 
-	h.a.raw.Buffer.Set(strings.Replace(text, "hover_tab=0", "hover_tab=1", 1))
+	h.a.raw.Peek().Buffer.Set(strings.Replace(text, "hover_tab=0", "hover_tab=1", 1))
 	h.frame()
 	h.tt.Key(ui.Ctrl, ui.KeyS)
-	if v := hoverTab(t, h); h.a.raw == nil || v != "1" {
-		t.Fatalf("editor open: %v; hover_tab=%q", h.a.raw != nil, v)
+	if v := hoverTab(t, h); h.a.raw.Peek() == nil || v != "1" {
+		t.Fatalf("editor open: %v; hover_tab=%q", h.a.raw.Peek() != nil, v)
 	}
-	saved, good := onDisk(t, h.a.iniPath), h.a.raw.Buffer.String()
+	saved, good := onDisk(t, h.a.iniPath), h.a.raw.Peek().Buffer.String()
 
-	h.a.raw.Buffer.Set(strings.Replace(good, "boss_key=", "boss_key=Ctrl+Foo", 1))
+	h.a.raw.Peek().Buffer.Set(strings.Replace(good, "boss_key=", "boss_key=Ctrl+Foo", 1))
 	h.frame()
 	h.tt.Key(ui.Ctrl, ui.KeyS)
 	h.want("Fix the invalid shortcut or key mapping to save.")
@@ -1102,11 +1141,11 @@ func TestCtrlSInTheTextEditorStaysThere(t *testing.T) {
 		t.Error("an invalid mapping was saved")
 	}
 
-	h.a.raw.Buffer.Set(good)
+	h.a.raw.Peek().Buffer.Set(good)
 	h.frame()
 	h.click("Done")
-	if h.a.raw != nil || h.a.pending() != 0 {
-		t.Errorf("after Done: editor open %v, %d pending", h.a.raw != nil, h.a.pending())
+	if h.a.raw.Peek() != nil || h.a.pending() != 0 {
+		t.Errorf("after Done: editor open %v, %d pending", h.a.raw.Peek() != nil, h.a.pending())
 	}
 }
 
@@ -1115,7 +1154,7 @@ func TestCtrlSInTheTextEditorKeepsAFileThatChanged(t *testing.T) {
 	h.setUp()
 	h.click("Advanced")
 	h.click("Edit chrome++.ini as text")
-	h.a.raw.Buffer.Set(strings.Replace(h.a.raw.Buffer.String(), "hover_tab=0", "hover_tab=1", 1))
+	h.a.raw.Peek().Buffer.Set(strings.Replace(h.a.raw.Peek().Buffer.String(), "hover_tab=0", "hover_tab=1", 1))
 	h.frame()
 	other, err := ini.Load(h.a.iniPath)
 	if err != nil {
@@ -1127,8 +1166,8 @@ func TestCtrlSInTheTextEditorKeepsAFileThatChanged(t *testing.T) {
 	}
 	h.tt.Key(ui.Ctrl, ui.KeyS)
 	h.click("Reload")
-	if v := hoverTab(t, h); h.a.raw != nil || v != "2" {
-		t.Errorf("after Reload: editor open %v, hover_tab=%q", h.a.raw != nil, v)
+	if v := hoverTab(t, h); h.a.raw.Peek() != nil || v != "2" {
+		t.Errorf("after Reload: editor open %v, hover_tab=%q", h.a.raw.Peek() != nil, v)
 	}
 }
 
@@ -1139,14 +1178,14 @@ func TestCtrlSInTheTextEditorMovesTheData(t *testing.T) {
 	h.tt.Key(ui.Ctrl, ui.KeyS)
 	h.click("Move")
 	h.settle()
-	if h.a.opErr != nil {
-		t.Fatal(h.a.opErr)
+	if h.a.opErr.Peek() != nil {
+		t.Fatal(h.a.opErr.Peek())
 	}
 	if _, err := os.Stat(filepath.Join(to, "Local State")); err != nil {
 		t.Error(err)
 	}
-	if h.a.raw != nil || h.a.page != pageOverview {
-		t.Errorf("editor open %v, page %q", h.a.raw != nil, h.a.page)
+	if h.a.raw.Peek() != nil || h.a.page.Peek() != pageOverview {
+		t.Errorf("editor open %v, page %q", h.a.raw.Peek() != nil, h.a.page.Peek())
 	}
 }
 
@@ -1158,7 +1197,7 @@ func TestRecordingTakesTheWindowsShortcuts(t *testing.T) {
 	for key, want := range map[ui.Key]string{ui.KeyS: "Ctrl+S", ui.KeyF: "Ctrl+F"} {
 		h.click("Boss key")
 		h.tt.Key(ui.Ctrl, key)
-		if v, _ := h.a.draft.Get("general", "boss_key"); v != want {
+		if v, _ := h.a.draft.Peek().Get("general", "boss_key"); v != want {
 			t.Errorf("boss_key %q, want %q", v, want)
 		}
 	}
@@ -1178,13 +1217,13 @@ func TestCtrlFGoesToTheSearch(t *testing.T) {
 func TestMissingINI(t *testing.T) {
 	h := newHarness(t, "156.0.8078.74")
 	h.setUp()
-	os.Remove(filepath.Join(h.a.in.App(), "chrome++.ini"))
+	os.Remove(filepath.Join(h.a.in.Peek().App(), "chrome++.ini"))
 	h.a.reload()
 	h.click("Startup")
 	h.want("chrome++.ini is missing")
 	h.click("Create chrome++.ini")
 	h.want("Profile folder")
-	if _, err := os.Stat(filepath.Join(h.a.in.App(), "chrome++.ini")); err != nil {
+	if _, err := os.Stat(filepath.Join(h.a.in.Peek().App(), "chrome++.ini")); err != nil {
 		t.Error(err)
 	}
 }
@@ -1218,11 +1257,11 @@ func TestPolicy(t *testing.T) {
 	h.want("Update mode", "Needs Chrome++ Next 1.19.0 or later.")
 	h.shot("settings-old-plus")
 	h.click("Automatically")
-	if h.a.in.State.Policy != install.Off {
-		t.Fatalf("Chrome++ 1.18.3 took policy %q", h.a.in.State.Policy)
+	if h.a.in.Peek().State.Policy != install.Off {
+		t.Fatalf("Chrome++ 1.18.3 took policy %q", h.a.in.Peek().State.Policy)
 	}
 	h.click("Overview")
-	pitstoptest.WriteManagedChromePlus(t, filepath.Join(h.a.in.App(), "version.dll"), "1.19.0")
+	pitstoptest.WriteManagedChromePlus(t, filepath.Join(h.a.in.Peek().App(), "version.dll"), "1.19.0")
 	if err := h.engine.SetPolicy(install.Ask); err != nil {
 		t.Fatal(err)
 	}
@@ -1239,8 +1278,8 @@ func TestPolicy(t *testing.T) {
 	h.want("Update mode", "How often to check")
 	h.shot("settings")
 	h.click("Daily")
-	if h.a.in.State.CheckHours != 24 {
-		t.Fatalf("checks every %d hours", h.a.in.State.CheckHours)
+	if h.a.in.Peek().State.CheckHours != 24 {
+		t.Fatalf("checks every %d hours", h.a.in.Peek().State.CheckHours)
 	}
 	h.click("Only when I check")
 	h.want("1 unsaved change")
@@ -1271,8 +1310,8 @@ func TestSetupChoosesThePolicy(t *testing.T) {
 	h := newHarness(t, "156.0.8078.74")
 	h.want("Update mode", "Only when I check")
 	h.shot("setup-policy")
-	if h.a.setupPolicy != install.Off {
-		t.Fatalf("preselected %q", h.a.setupPolicy)
+	if h.a.setupPolicy.Peek() != install.Off {
+		t.Fatalf("preselected %q", h.a.setupPolicy.Peek())
 	}
 	h.click("Ask before each update")
 	h.click("Set up")
@@ -1287,7 +1326,7 @@ func TestWaitingUpdateCanBeSkipped(t *testing.T) {
 	h.setUp()
 	h.engine.UpdateState(func(s *install.State) { s.Policy, s.Approved = install.Ask, "156.0.8078.74" })
 	h.a.reload()
-	h.a.running = true
+	h.a.running.Set(true)
 	h.tt.Frame()
 	h.want("156.0.8078.74 will be applied after you close Chrome")
 	h.shot("waiting")
@@ -1341,7 +1380,7 @@ func TestBackgroundFailureCanBeDismissed(t *testing.T) {
 func TestBackgroundWorkShowsProgress(t *testing.T) {
 	h := newHarness(t, "156.0.8078.48")
 	h.setUp()
-	h.a.elsewhere = true
+	h.a.elsewhere.Set(true)
 	h.tt.Frame()
 	h.want("Pitstop is updating in the background")
 	h.shot("background-busy")
@@ -1350,7 +1389,7 @@ func TestBackgroundWorkShowsProgress(t *testing.T) {
 func TestWindowRepairsTheOptIn(t *testing.T) {
 	h := newHarness(t, "156.0.8078.74")
 	h.setUp()
-	pitstoptest.WriteManagedChromePlus(t, filepath.Join(h.a.in.App(), "version.dll"), "1.19.0")
+	pitstoptest.WriteManagedChromePlus(t, filepath.Join(h.a.in.Peek().App(), "version.dll"), "1.19.0")
 	h.engine.UpdateState(func(s *install.State) { s.Policy = install.Ask })
 	New(h.engine, "0.1.0", h.host())
 	if v, _ := readINI(t, h).Get("general", "managed_updates"); v != "1" {
@@ -1365,7 +1404,7 @@ func TestPolicyKeepsAChangeMadeElsewhere(t *testing.T) {
 	for _, edited := range []bool{false, true} {
 		h := newHarness(t, "156.0.8078.74")
 		h.setUp()
-		pitstoptest.WriteManagedChromePlus(t, filepath.Join(h.a.in.App(), "version.dll"), "1.19.0")
+		pitstoptest.WriteManagedChromePlus(t, filepath.Join(h.a.in.Peek().App(), "version.dll"), "1.19.0")
 		if err := h.engine.SetPolicy(install.Ask); err != nil {
 			t.Fatal(err)
 		}
@@ -1376,13 +1415,13 @@ func TestPolicyKeepsAChangeMadeElsewhere(t *testing.T) {
 		}
 		other := readINI(t, h)
 		other.Set("general", "command_line", "--from-elsewhere")
-		if err := other.Save(filepath.Join(h.a.in.App(), "chrome++.ini")); err != nil {
+		if err := other.Save(filepath.Join(h.a.in.Peek().App(), "chrome++.ini")); err != nil {
 			t.Fatal(err)
 		}
 		h.click("Settings")
 		h.click("Only when I check")
 		if !edited {
-			if v, _ := h.a.draft.Get("general", "command_line"); v != "--from-elsewhere" || h.a.pending() != 0 {
+			if v, _ := h.a.draft.Peek().Get("general", "command_line"); v != "--from-elsewhere" || h.a.pending() != 0 {
 				t.Errorf("without edits: command_line=%q, %d pending", v, h.a.pending())
 			}
 			continue
@@ -1464,7 +1503,7 @@ func TestSidebarShowsTheMaterial(t *testing.T) {
 func TestPatchedChromeIsLeftAlone(t *testing.T) {
 	h := newHarness(t, "156.0.8078.48")
 	h.setUp()
-	pitstoptest.PatchWithSetDLL(t, h.a.in.App(), "156.0.8078.48")
+	pitstoptest.PatchWithSetDLL(t, h.a.in.Peek().App(), "156.0.8078.48")
 	h.a.reload()
 	h.s.Versions = append(h.s.Versions, "156.0.8078.74")
 	h.click("Check for updates")
@@ -1489,7 +1528,7 @@ func TestLanguageSetting(t *testing.T) {
 	if !slices.Equal(set, []string{"zh-Hans"}) || h.a.Language != "zh-Hans" {
 		t.Errorf("chose %q, the app holds %q", set, h.a.Language)
 	}
-	h.a.query = "语言"
+	h.a.query.Set("语言")
 	h.tt.Advance(time.Millisecond)
 	h.want("Language")
 }

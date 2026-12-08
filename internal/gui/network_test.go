@@ -57,7 +57,7 @@ func TestNetworkSettings(t *testing.T) {
 	}
 
 	// An empty mirror saves at once and means GitHub itself.
-	h.a.netDraft.MirrorBase = ""
+	h.a.netDraft.Set("")
 	h.frame()
 	h.click(locales.NetworkSave())
 	cfg, err = netcfg.Load(h.prefs)
@@ -97,7 +97,7 @@ func (h *harness) focusMirror() {
 	if !ok || f.Bounds.W == 0 {
 		h.t.Fatalf("no mirror field shows: %+v", f)
 	}
-	h.tt.ClickAt(f.Bounds.X+f.Bounds.W/2, f.Bounds.Y+f.Bounds.H/2)
+	h.tt.ClickAt(ui.Point{X: f.Bounds.X + f.Bounds.W/2, Y: f.Bounds.Y + f.Bounds.H/2})
 	h.frame()
 }
 
@@ -125,13 +125,13 @@ func TestErrorCards(t *testing.T) {
 
 	// A missing manifest from the official source is a server error with a
 	// non-empty body that names its host.
-	h.a.opErr = &ghrelease.StatusError{URL: "https://github.com/Bush2021/chrome_plus/update.json", Status: "404 Not Found"}
+	h.a.opErr.Set(&ghrelease.StatusError{URL: "https://github.com/Bush2021/chrome_plus/update.json", Status: "404 Not Found"})
 	h.frame()
 	h.want(locales.ServerTitle(), locales.ServerBody("github.com"))
 
 	// A non-network failure uses the plain error card, never a "download"
 	// one.
-	h.a.opErr = errors.New("installing failed")
+	h.a.opErr.Set(errors.New("installing failed"))
 	h.frame()
 	h.want(locales.ErrorTitle(), "installing failed")
 }
@@ -140,12 +140,12 @@ func TestErrorCards(t *testing.T) {
 func TestMirrorChangeDropsOffers(t *testing.T) {
 	h := newHarness(t, "156.0.8078.74")
 	h.setUp()
-	h.a.plusUpdate = &pitstop.PlusUpdate{}
+	h.a.plusUpdate.Set(&pitstop.PlusUpdate{Release: &ghrelease.Release{Tag: "1.18.4"}})
 	h.a.retry = func() {}
-	h.a.netDraft.MirrorBase = h.s.URL + "/mirror"
+	h.a.netDraft.Set(h.s.URL + "/mirror")
 	h.a.saveMirror()
 	h.answer()
-	if h.a.plusUpdate != nil || h.a.retry != nil || h.a.network.MirrorBase != h.s.URL+"/mirror" {
-		t.Fatalf("offer %v, retry set %v, mirror %q", h.a.plusUpdate, h.a.retry != nil, h.a.network.MirrorBase)
+	if h.a.plusUpdate.Peek() != nil || h.a.retry != nil || h.a.network.MirrorBase != h.s.URL+"/mirror" {
+		t.Fatalf("offer %v, retry set %v, mirror %q", h.a.plusUpdate.Peek(), h.a.retry != nil, h.a.network.MirrorBase)
 	}
 }

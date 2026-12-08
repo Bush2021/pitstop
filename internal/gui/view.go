@@ -10,6 +10,7 @@ import (
 
 	"github.com/Bush2021/mygo-kit"
 	"github.com/egoist/mygo/i18n"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/egoist/mygo/ui/editor"
 
@@ -46,81 +47,143 @@ var (
 	}
 )
 
-func (a *App) View(c *ui.Context) {
-	kit.Apply(c)
-	if a.toast != "" {
-		c.Toast(a.toast)
-		a.toast = ""
-	}
-	if !a.Recording() && c.Shortcut(ui.Cmd, ui.KeyS) {
-		a.saveKey()
-	}
-	kit.Shell(c, func() { a.sidebar(c) }, func() {
-		switch {
-		case a.raw != nil:
-			a.rawView(c)
-		case a.review != nil:
-			a.reviewView(c)
-		default:
-			ui.Column(c.Key(a.page)).Grow(1).MinHeight(0).Transition(kit.PageEnter).Children(func() {
-				kit.NarrowPage(c.Key(a.page+"/"+a.query), func() { a.content(c) })
-			})
-			a.pendingBar(c)
+var (
+	rowText   = s.Of(s.Grow(1), s.MinWidth(0), s.Gap(2))
+	cardTitle = s.Of(s.FontSize(16), s.FontWeight(600))
+	statusRow = s.Of(s.Gap(12), s.Align(s.Center), s.Margin(4, 0, 0))
+	bold      = s.FontWeight(s.Bold)
+	danger    = s.TextColor(s.Palette.Danger)
+	success   = s.TextColor(s.Palette.Success)
+	warning   = s.TextColor(s.Palette.Warning)
+	// fieldError and fieldWarning say what is wrong with a field, below it.
+	fieldError   = s.Of(s.FontSize(12), danger)
+	fieldWarning = s.Of(s.FontSize(12), warning)
+	// changedDot marks a setting the draft changes.
+	changedDot = s.Of(s.Width(6), s.Height(6), s.Radius(3), s.Background(s.Palette.Accent))
+)
+
+func (a *App) View() {
+	kit.Apply()
+	c := ui.Current()
+	seen := a.toast.Peek().n
+	ui.Watch(a.toast.Get, func(t, _ toast) {
+		if t.n != seen {
+			seen = t.n
+			c.Toast(t.text)
 		}
 	})
-	a.dialogs(c)
-	a.referenceDialog(c)
+	ui.Shortcut(ui.Cmd, ui.KeyS, func() {
+		if !a.Recording() {
+			a.saveKey()
+		}
+	})
+	kit.Shell(a.sidebar, func() {
+		ui.Show(func() bool { return a.raw.Get() != nil }, a.rawView, func() {
+			ui.Show(func() bool { return a.review.Get() != nil }, a.reviewView, a.pages)
+		})
+	})
+	a.dialogs()
+	a.referenceDialog()
 }
 
-func (a *App) sidebar(c *ui.Context) {
-	kit.SidebarHeader(c, locales.AppTitle(), a.version)
-	search := ui.SearchField(c.Key("search"), &a.query).Label(locales.SearchPlaceholder()).Margin(0, 10)
+// pages shows the page chosen, or what a search finds.
+func (a *App) pages() {
+	ui.DynamicOn(a.page.Get, func(page string) {
+		ui.Column().Style(s.Grow(1), s.MinHeight(0), kit.PageEnter).Children(func() {
+			ui.DynamicOn(a.query.Get, func(query string) {
+				kit.NarrowPage(func() { a.content(page, query) })
+			})
+		})
+	})
+	a.pendingBar()
+}
+
+func (a *App) sidebar() {
+	kit.SidebarHeader(locales.AppTitle(), a.version)
+	search := ui.SearchField(a.query).Label(locales.SearchPlaceholder()).Style(s.Margin(0, 10))
 	// The text editor and the review find in what they show.
-	if a.raw == nil && a.review == nil && !a.Recording() && c.Shortcut(ui.Cmd, ui.KeyF) {
-		search.Focus()
-	}
-	selected := a.page
-	item := func(n navItem) { kit.NavItem(c, n.id, n.icon, n.label(), n.id == selected, nil) }
-	if ui.Sidebar(c, &selected, func() {
+	ui.Shortcut(ui.Cmd, ui.KeyF, func() {
+		if a.raw.Peek() == nil && a.review.Peek() == nil && !a.Recording() {
+			search.Focus()
+		}
+	})
+	nav := follow(a.page.Get)
+	item := func(n navItem) { kit.NavItem(nav, n.id, n.icon, n.label(), nil) }
+	ui.Sidebar(nav, func() {
 		item(overviewItem)
-		ui.SidebarSection(c, "Chrome++ Next", nil, func() {
+		ui.SidebarSection("Chrome++ Next", nil, func() {
 			for _, n := range plusItems {
 				item(n)
 			}
 		})
-		ui.SidebarSection(c, locales.AppTitle(), nil, func() {
+		ui.SidebarSection(locales.AppTitle(), nil, func() {
 			for _, n := range ownItems {
 				item(n)
 			}
 		})
-	}).Grow(1).Background(ui.Transparent).Label(locales.AppTitle()).Changed() {
-		if a.raw != nil && !a.applyRaw() {
+	}).Style(s.Grow(1), s.Background(s.Transparent)).Label(locales.AppTitle()).OnChange(func() {
+		if a.raw.Peek() != nil && !a.applyRaw() {
+			nav.Set(a.page.Peek())
 			return
 		}
-		a.page, a.query, a.raw = selected, "", nil
-	}
+		a.page.Set(nav.Peek())
+		a.query.Set("")
+		a.raw.Set(nil)
+	})
 }
 
-// sections shows items in panels, one for each run of items of a group,
-// under the group's name if it has one.
-func sections[T any](c *ui.Context, items []T, group func(T) string, row func(T)) {
-	for len(items) > 0 {
-		name := group(items[0])
-		n := 1
-		for n < len(items) && group(items[n]) == name {
-			n++
-		}
-		run := items[:n]
-		items = items[n:]
-		if name != "" {
-			kit.Heading(c.Key("heading/"+name), name)
-		}
-		kit.Panel(c.Key("panel/"+name), func() {
-			for _, item := range run {
-				row(item)
-			}
-		})
+// follow returns a signal holding what compute returns, for a widget that
+// edits a value kept elsewhere: the widget sets the signal as the user
+// edits, and the value sets it again as it changes.
+func follow[T comparable](compute func() T) *ui.Signal[T] {
+	return followFunc(compute, func(a, b T) bool { return a == b })
+}
+
+func followFunc[T any](compute func() T, equal func(a, b T) bool) *ui.Signal[T] {
+	sig := ui.NewSignalFunc(ui.Untrack(compute), equal)
+	ui.WatchFunc(compute, func(v, _ T) { sig.Set(v) }, equal)
+	return sig
+}
+
+// indexes counts from 0 to n, for rows kept by their place.
+func indexes(n int) []int {
+	out := make([]int, n)
+	for i := range out {
+		out[i] = i
 	}
+	return out
+}
+
+// sections shows the items that keys names in panels, one for each run of
+// items of a group, under the group's name if it has one. Rows stay while
+// their keys do.
+func sections(keys func() []string, group func(key string) string, row func(key string)) {
+	shown := ui.NewMemoFunc(keys, slices.Equal)
+	runs := ui.NewMemoFunc(func() []string {
+		var names []string
+		for _, k := range shown.Get() {
+			if g := group(k); len(names) == 0 || names[len(names)-1] != g {
+				names = append(names, g)
+			}
+		}
+		return names
+	}, slices.Equal)
+	ui.For(runs, func(name string) string { return name }, func(name string) {
+		if name != "" {
+			kit.Heading(name)
+		}
+		kit.Panel(func() {
+			ui.For(func() []string {
+				var run []string
+				for _, k := range shown.Get() {
+					if group(k) == name {
+						run = append(run, k)
+					}
+				}
+				return run
+			}, func(k string) string { return k }, row)
+		})
+	})
 }
 
 // groupName is what a heading says over o, "" for none.
@@ -133,47 +196,54 @@ func groupName(o options.Option, msgs locales.Messages) string {
 
 // settingRow is a setting as Windows' Settings show one: what it does on
 // the left, its control on the right, anything long below them.
-func settingRow(c *ui.Context, key any, body func()) ui.Element {
-	return ui.Column(c.Key(key)).Gap(8).Padding(12, 16).Transition(kit.RowMotion).Children(body)
+func settingRow(body func()) ui.Element {
+	return ui.Column().Style(s.Gap(8), s.Padding(12, 16), kit.RowMotion).Children(body)
 }
 
-func rowHead(c *ui.Context, label, help string, control func()) {
-	ui.Row(c).Wrap().Gap(16).AlignItems(ui.Center).Children(func() {
-		text := ui.Column(c).Grow(1).Gap(2).MinWidth(0)
+var (
+	headRow  = s.Of(s.Wrap(true), s.Gap(16), s.Align(s.Center))
+	headText = s.Of(s.Grow(1), s.Gap(2), s.MinWidth(0))
+	// headTextHelp leaves the help this much: a control too wide for it
+	// goes below it.
+	headTextHelp = s.Of(headText, s.Basis(260))
+)
+
+func rowHead(label, help string, control func()) {
+	ui.Row().Style(headRow).Children(func() {
+		text := ui.Column().Style(headText)
 		if help != "" {
-			// A control too wide to leave the help this much goes below it.
-			text.Basis(260)
+			text.Style(headTextHelp)
 		}
 		text.Children(func() {
-			ui.Text(c, label)
+			ui.Text(label)
 			if help != "" {
-				kit.Muted(c, help)
+				kit.Muted(help)
 			}
 		})
 		control()
 	})
 }
 
-func (a *App) content(c *ui.Context) {
-	if strings.TrimSpace(a.query) != "" {
-		a.searchResults(c)
+func (a *App) content(page, query string) {
+	if strings.TrimSpace(query) != "" {
+		a.searchResults(query)
 		return
 	}
-	switch a.page {
+	switch page {
 	case pageOverview:
-		a.overview(c)
+		a.overview()
 	case pageTabs:
-		a.settings(c, locales.PageTabs(), options.Tabs)
+		a.settings(locales.PageTabs(), options.Tabs)
 	case pageKeyboard:
-		a.settings(c, locales.PageKeyboard(), options.Keyboard)
+		a.settings(locales.PageKeyboard(), options.Keyboard)
 	case pageStartup:
-		a.settings(c, locales.PageStartup(), options.Startup)
+		a.settings(locales.PageStartup(), options.Startup)
 	case pageAdvanced:
-		a.settings(c, locales.PageAdvanced(), options.Advanced)
+		a.settings(locales.PageAdvanced(), options.Advanced)
 	case pageSettings:
-		a.ownSettingsPage(c)
+		a.ownSettingsPage()
 	case pageAbout:
-		a.about(c)
+		a.about()
 	}
 }
 
@@ -221,230 +291,276 @@ func savedToast(running bool) string {
 	return locales.SavedToastClosed()
 }
 
-func (a *App) overview(c *ui.Context) {
-	ui.Row(c).Gap(12).AlignItems(ui.Center).Children(func() {
-		kit.Title(c, locales.PageOverview()).Grow(1)
-		if a.in != nil && !a.busy && a.chromeUpdate == nil && a.plusUpdate == nil {
-			var btn ui.Element
-			if a.checked {
-				btn = ui.Button(c, locales.CheckButton())
-			} else {
-				btn = ui.PrimaryButton(c.Key("check"), locales.CheckButton())
-			}
-			if btn.Clicked() {
-				a.check()
-			}
-		}
-	})
-	a.operation(c)
-	if a.in == nil {
-		if a.openErr != nil && !errors.Is(a.openErr, install.ErrNotInstalled) {
-			kit.Card(c, func() {
-				ui.Text(c, locales.ErrorTitle()).Bold()
-				ui.Text(c, a.openErr.Error()).Selectable()
-			})
-		}
-		a.setupCard(c)
-		return
-	}
-	in := a.in
-	chromeReady, plusReady := a.engine.Downloaded(in)
-	kit.Card(c, func() {
-		ui.Row(c).Gap(12).AlignItems(ui.Center).Children(func() {
-			ui.Column(c).Grow(1).MinWidth(0).Gap(2).Children(func() {
-				ui.Text(c, locales.ChromeTitle(in.Chrome)).FontSize(16).FontWeight(600)
-				kit.Muted(c, locales.ChromeDetail(channelLabel(in.State.Channel), in.Arch))
-			})
-			a.startButton(c)
-		})
-		if in.Unsettled {
-			ui.Text(c, locales.StatusUnsettled()).TextColor(c.Theme().Warning).Margin(4, 0, 0)
-		}
-		if in.Staged != "" && (a.chromeUpdate == nil || a.chromeUpdate.Version == in.Staged) {
-			ui.Row(c.Key("staged")).Gap(12).AlignItems(ui.Center).Margin(4, 0, 0).Children(func() {
-				ui.Text(c, locales.StatusStaged(in.Staged)).TextColor(c.Theme().Success).Grow(1)
-				if a.running {
-					a.restartUpdateButton(c)
-				}
-			})
-			return
-		}
-		if v := in.State.Approved; v != "" && install.CompareVersions(v, in.Chrome) > 0 && (a.chromeUpdate == nil || a.chromeUpdate.Version == v) {
-			a.waiting(c, v, chromeReady, a.installApproved)
-			return
-		}
-		a.status(c, a.chromeUpdate != nil, func() {
-			u := a.chromeUpdate
-			ui.Text(c, locales.StatusAvailable(u.Version, mb(u.DownloadSize()))).Grow(1)
-			if ui.PrimaryButton(c.Key("update-chrome"), locales.UpdateButton(u.Version)).Disabled(a.busy).Clicked() {
-				a.updateChrome()
-			}
-		})
-	})
-	kit.Card(c, func() {
-		ui.Column(c).Gap(2).Children(func() {
-			if in.ChromePlus == "" {
-				ui.Text(c, locales.PlusNotInstalled()).FontSize(16).FontWeight(600)
-				return
-			}
-			ui.Text(c, locales.PlusTitle(in.ChromePlus)).FontSize(16).FontWeight(600)
-			if in.Injection == install.SetDLL {
-				kit.Muted(c, locales.PlusSetDLL(in.ChromePlusDLL))
-			} else {
-				kit.Muted(c, locales.PlusVersionDLL())
-			}
-		})
-		if v := in.State.ApprovedPlus; v != "" && (a.plusUpdate == nil || a.plusUpdate.Release.Tag == v) {
-			a.waiting(c, v, plusReady, a.installApprovedPlus)
-			return
-		}
-		a.status(c, a.plusUpdate != nil, func() {
-			u := a.plusUpdate
-			ui.Text(c, locales.StatusAvailable(u.Release.Tag, mb(u.Release.Archive.Size))).Grow(1)
-			label := locales.UpdateButton(u.Release.Tag)
-			if in.ChromePlus == "" {
-				label = locales.InstallPlusButton(u.Release.Tag)
-			}
-			if ui.PrimaryButton(c.Key("update-plus"), label).Disabled(a.busy).Clicked() {
-				a.updateChromePlus()
-			}
-		})
-	})
-	kit.Panel(c.Key("folder"), func() {
-		settingRow(c, "folder", func() {
-			rowHead(c, locales.InstallFolder(), a.engine.Root, func() {
-				if ui.Button(c.Key("open"), locales.OpenButton()).Clicked() {
-					a.OpenFolder(a.engine.Root)
-				}
+func (a *App) overview() {
+	ui.Row().Style(s.Gap(12), s.Align(s.Center)).Children(func() {
+		kit.Title(locales.PageOverview()).Style(s.Grow(1))
+		ui.Show(func() bool {
+			return a.in.Get() != nil && !a.busy.Get() && a.chromeUpdate.Get() == nil && a.plusUpdate.Get() == nil
+		}, func() {
+			ui.Show(a.checked, func() {
+				ui.Button(locales.CheckButton()).OnClick(a.check)
+			}, func() {
+				ui.PrimaryButton(locales.CheckButton()).Key("check").OnClick(a.check)
 			})
 		})
 	})
-	a.keptCard(c)
-	a.activity(c)
+	a.operation()
+	ui.Show(func() bool { return a.in.Get() == nil }, func() {
+		ui.Show(func() bool {
+			err := a.openErr.Get()
+			return err != nil && !errors.Is(err, install.ErrNotInstalled)
+		}, func() {
+			kit.Card(func() {
+				ui.Text(locales.ErrorTitle()).Style(bold)
+				ui.Text(func() string { return errText(a.openErr.Get()) }).Selectable()
+			})
+		})
+		a.setupCard()
+	}, a.installed)
 }
 
-func (a *App) startButton(c *ui.Context) {
-	if a.running {
-		if ui.Button(c.Key("restart"), locales.RestartButton()).Disabled(a.busy || a.elsewhere).Clicked() {
-			a.restartOpen = true
-		}
-		return
+// errText is err's message, "" for none.
+func errText(err error) string {
+	if err == nil {
+		return ""
 	}
-	if ui.Button(c.Key("start"), locales.StartButton()).Disabled(a.busy).Clicked() {
-		a.startChrome()
-	}
+	return err.Error()
 }
 
-func (a *App) status(c *ui.Context, found bool, update func()) {
-	if !a.checked {
+// installed shows the install: what it holds, what is kept and what
+// happened to it.
+func (a *App) installed() {
+	kit.Card(func() {
+		ui.Row().Style(s.Gap(12), s.Align(s.Center)).Children(func() {
+			ui.Column().Style(rowText).Children(func() {
+				ui.Text(func() string { return locales.ChromeTitle(a.inst().Chrome) }).Style(cardTitle)
+				kit.Muted(func() string {
+					in := a.inst()
+					return locales.ChromeDetail(channelLabel(in.State.Channel), in.Arch)
+				})
+			})
+			a.startButton()
+		})
+		ui.Show(func() bool { return a.inst().Unsettled }, func() {
+			ui.Text(locales.StatusUnsettled()).Style(warning, s.Margin(4, 0, 0))
+		})
+		ui.Dynamic(a.chromeStatus)
+	})
+	kit.Card(func() {
+		ui.Dynamic(a.plusStatus)
+	})
+	kit.Panel(func() {
+		settingRow(func() {
+			rowHead(locales.InstallFolder(), a.engine.Root, func() {
+				ui.Button(locales.OpenButton()).Key("open").OnClick(func() { a.OpenFolder(a.engine.Root) })
+			})
+		})
+	})
+	a.keptCard()
+	a.activity()
+}
+
+// inst is the install shown, an empty one in the moment between the
+// install going and the part showing it going too.
+func (a *App) inst() *install.Install {
+	if in := a.in.Get(); in != nil {
+		return in
+	}
+	return &install.Install{}
+}
+
+// chromeStatus says what is up with Chrome's version: an update waiting,
+// found, or none.
+func (a *App) chromeStatus() {
+	in, cu := a.inst(), a.chromeUpdate.Get()
+	if in.Staged != "" && (cu == nil || cu.Version == in.Staged) {
+		ui.Row().Key("staged").Style(statusRow).Children(func() {
+			ui.Text(locales.StatusStaged(in.Staged)).Style(success, s.Grow(1))
+			ui.Show(a.running, a.restartUpdateButton)
+		})
 		return
 	}
-	ui.Row(c).Gap(12).AlignItems(ui.Center).Margin(4, 0, 0).Children(func() {
+	if v := in.State.Approved; v != "" && install.CompareVersions(v, in.Chrome) > 0 && (cu == nil || cu.Version == v) {
+		ready, _ := a.engine.Downloaded(in)
+		a.waiting(v, ready, a.installApproved)
+		return
+	}
+	a.status(cu != nil, func() {
+		ui.Text(locales.StatusAvailable(cu.Version, mb(cu.DownloadSize()))).Style(s.Grow(1))
+		ui.PrimaryButton(locales.UpdateButton(cu.Version)).Key("update-chrome").Disabled(a.busy).OnClick(a.updateChrome)
+	})
+}
+
+func (a *App) plusStatus() {
+	in, pu := a.inst(), a.plusUpdate.Get()
+	ui.Column().Style(s.Gap(2)).Children(func() {
+		if in.ChromePlus == "" {
+			ui.Text(locales.PlusNotInstalled()).Style(cardTitle)
+			return
+		}
+		ui.Text(locales.PlusTitle(in.ChromePlus)).Style(cardTitle)
+		if in.Injection == install.SetDLL {
+			kit.Muted(locales.PlusSetDLL(in.ChromePlusDLL))
+		} else {
+			kit.Muted(locales.PlusVersionDLL())
+		}
+	})
+	if v := in.State.ApprovedPlus; v != "" && (pu == nil || pu.Release.Tag == v) {
+		_, ready := a.engine.Downloaded(in)
+		a.waiting(v, ready, a.installApprovedPlus)
+		return
+	}
+	a.status(pu != nil, func() {
+		ui.Text(locales.StatusAvailable(pu.Release.Tag, mb(pu.Release.Archive.Size))).Style(s.Grow(1))
+		label := locales.UpdateButton(pu.Release.Tag)
+		if in.ChromePlus == "" {
+			label = locales.InstallPlusButton(pu.Release.Tag)
+		}
+		ui.PrimaryButton(label).Key("update-plus").Disabled(a.busy).OnClick(a.updateChromePlus)
+	})
+}
+
+func (a *App) startButton() {
+	ui.Show(a.running, func() {
+		ui.Button(locales.RestartButton()).Key("restart").Disabled(func() bool { return a.busy.Get() || a.elsewhere.Get() }).
+			OnClick(func() { a.restartOpen.Set(true) })
+	}, func() {
+		ui.Button(locales.StartButton()).Key("start").Disabled(a.busy).OnClick(a.startChrome)
+	})
+}
+
+// status shows an update found by the last check, or that there is none.
+// It runs inside a Dynamic, which reads checked.
+func (a *App) status(found bool, update func()) {
+	if !a.checked.Get() {
+		return
+	}
+	ui.Row().Style(statusRow).Children(func() {
 		if found {
 			update()
 			return
 		}
-		ui.Text(c, locales.StatusUpToDate()).TextColor(c.Theme().Success)
+		ui.Text(locales.StatusUpToDate()).Style(success)
 	})
 }
 
-func (a *App) operation(c *ui.Context) {
-	if f := a.failure(); f != nil {
-		kit.Card(c, func() {
-			ui.Row(c).Gap(12).Children(func() {
-				ui.Text(c, locales.BackgroundFailed(f.What)).Bold().TextColor(c.Theme().Danger).Grow(1)
-				kit.Muted(c, i18n.FormatDate(c.Locale(), f.Time.Local(), i18n.DateOptions{Date: i18n.MediumStyle, Time: i18n.ShortStyle}))
+// operation shows the work going on, or how the last work failed.
+func (a *App) operation() {
+	ui.Dynamic(func() {
+		f := a.failure()
+		if f == nil {
+			return
+		}
+		c := ui.Current()
+		kit.Card(func() {
+			ui.Row().Style(s.Gap(12)).Children(func() {
+				ui.Text(locales.BackgroundFailed(f.What)).Style(bold, danger, s.Grow(1))
+				kit.Muted(i18n.FormatDate(c.Locale(), f.Time.Local(), i18n.DateOptions{Date: i18n.MediumStyle, Time: i18n.ShortStyle}))
 			})
 			if body := troubleBody(pitstop.Trouble(f.Trouble), f.Host); body != "" {
-				ui.Text(c, body)
-				kit.Muted(c, f.Error).Selectable()
+				ui.Text(body)
+				kit.Muted(f.Error).Selectable()
 			} else {
-				ui.Text(c, f.Error).Selectable()
+				ui.Text(f.Error).Selectable()
 			}
-			ui.Row(c).Children(func() {
-				if ui.Button(c.Key("dismiss-failure"), locales.DismissButton()).Clicked() {
-					a.dismissFailure()
-				}
+			ui.Row().Children(func() {
+				ui.Button(locales.DismissButton()).Key("dismiss-failure").OnClick(a.dismissFailure)
 			})
 		})
-	}
-	switch {
-	case a.busy:
-		kit.Card(c, func() {
-			ui.Row(c).Gap(12).AlignItems(ui.Center).Children(func() {
-				ui.Text(c, phaseLabel(a.step.Phase)).Bold().Grow(1)
-				if ui.Button(c, locales.CancelButton()).Disabled(a.step.Phase == pitstop.Applying).Clicked() && a.cancel != nil {
+	})
+	ui.Dynamic(func() {
+		err := a.opErr.Get()
+		switch {
+		case a.busy.Get():
+			a.progressCard()
+		case a.elsewhere.Get():
+			kit.Card(func() {
+				ui.Text(locales.BackgroundBusy()).Style(bold)
+				ui.ProgressBar(-1.0).Label(locales.BackgroundBusy())
+			})
+		case errors.Is(err, pitstop.ErrChromeRunning):
+			kit.Card(func() {
+				ui.Text(locales.RunningTitle()).Style(bold)
+				if r, ok := errors.AsType[*pitstop.RunningError](err); ok && r.Elevated {
+					ui.Text(locales.RunningElevatedBody())
+				} else {
+					ui.Text(locales.RunningBody())
+				}
+				ui.Row().Style(s.Gap(8)).Children(func() {
+					ui.PrimaryButton(locales.TryAgainButton()).OnClick(a.tryAgain)
+					ui.Button(locales.DismissButton()).OnClick(a.dismissError)
+				})
+			})
+		case explained(err):
+			kit.Card(func() {
+				trouble, host := pitstop.Explain(err)
+				ui.Text(troubleTitle(trouble)).Style(bold, danger)
+				ui.Text(troubleBody(trouble, host))
+				kit.Muted(err.Error()).Selectable()
+				ui.Row().Style(s.Gap(8)).Children(func() {
+					if a.retry != nil {
+						ui.PrimaryButton(locales.TryAgainButton()).OnClick(a.tryAgain)
+					}
+					ui.Button(locales.DismissButton()).OnClick(a.dismissError)
+				})
+			})
+		case err != nil:
+			kit.Card(func() {
+				ui.Text(locales.ErrorTitle()).Style(bold, danger)
+				msg := err.Error()
+				switch {
+				case errors.Is(err, pitstop.ErrBusy):
+					msg = locales.BusyBody()
+				case errors.Is(err, pitstop.ErrPatched):
+					msg = locales.PatchedBody()
+				}
+				ui.Text(msg).Selectable()
+				ui.Row().Children(func() {
+					ui.Button(locales.DismissButton()).OnClick(a.dismissError)
+				})
+			})
+		}
+	})
+}
+
+func (a *App) progressCard() {
+	kit.Card(func() {
+		phase := func() string { return phaseLabel(a.step.Get().Phase) }
+		ui.Row().Style(s.Gap(12), s.Align(s.Center)).Children(func() {
+			ui.Text(phase).Style(bold, s.Grow(1))
+			ui.Button(locales.CancelButton()).Disabled(func() bool { return a.step.Get().Phase == pitstop.Applying }).OnClick(func() {
+				if a.cancel != nil {
 					a.cancel()
 				}
 			})
-			v := -1.0
-			if a.step.Total > 0 {
-				v = float64(a.step.Done) / float64(a.step.Total)
-			}
-			ui.Progress(c, v).Label(phaseLabel(a.step.Phase))
-			if a.step.Total > 0 {
-				line := locales.ProgressBytes(mb(a.step.Done), mb(a.step.Total))
-				if a.speed > 0 {
-					line = locales.ProgressSpeed(mb(a.step.Done), mb(a.step.Total), mb(int64(a.speed)))
-				}
-				kit.Muted(c, line)
-			}
 		})
-	case a.elsewhere:
-		kit.Card(c, func() {
-			ui.Text(c, locales.BackgroundBusy()).Bold()
-			ui.Progress(c, -1).Label(locales.BackgroundBusy())
-		})
-	case errors.Is(a.opErr, pitstop.ErrChromeRunning):
-		kit.Card(c, func() {
-			ui.Text(c, locales.RunningTitle()).Bold()
-			if r, ok := errors.AsType[*pitstop.RunningError](a.opErr); ok && r.Elevated {
-				ui.Text(c, locales.RunningElevatedBody())
-			} else {
-				ui.Text(c, locales.RunningBody())
+		ui.ProgressBar(func() float64 {
+			if st := a.step.Get(); st.Total > 0 {
+				return float64(st.Done) / float64(st.Total)
 			}
-			ui.Row(c).Gap(8).Children(func() {
-				if ui.PrimaryButton(c, locales.TryAgainButton()).Clicked() && a.retry != nil {
-					a.retry()
+			return -1
+		}).Label(phase)
+		ui.Show(func() bool { return a.step.Get().Total > 0 }, func() {
+			kit.Muted(func() string {
+				st := a.step.Get()
+				if speed := a.speed.Get(); speed > 0 {
+					return locales.ProgressSpeed(mb(st.Done), mb(st.Total), mb(int64(speed)))
 				}
-				if ui.Button(c, locales.DismissButton()).Clicked() {
-					a.opErr, a.retry = nil, nil
-				}
+				return locales.ProgressBytes(mb(st.Done), mb(st.Total))
 			})
 		})
-	case explained(a.opErr):
-		kit.Card(c, func() {
-			trouble, host := pitstop.Explain(a.opErr)
-			ui.Text(c, troubleTitle(trouble)).Bold().TextColor(c.Theme().Danger)
-			ui.Text(c, troubleBody(trouble, host))
-			kit.Muted(c, a.opErr.Error()).Selectable()
-			ui.Row(c).Gap(8).Children(func() {
-				if a.retry != nil && ui.PrimaryButton(c, locales.TryAgainButton()).Clicked() {
-					a.retry()
-				}
-				if ui.Button(c, locales.DismissButton()).Clicked() {
-					a.opErr, a.retry = nil, nil
-				}
-			})
-		})
-	case a.opErr != nil:
-		kit.Card(c, func() {
-			ui.Text(c, locales.ErrorTitle()).Bold().TextColor(c.Theme().Danger)
-			msg := a.opErr.Error()
-			switch {
-			case errors.Is(a.opErr, pitstop.ErrBusy):
-				msg = locales.BusyBody()
-			case errors.Is(a.opErr, pitstop.ErrPatched):
-				msg = locales.PatchedBody()
-			}
-			ui.Text(c, msg).Selectable()
-			ui.Row(c).Children(func() {
-				if ui.Button(c, locales.DismissButton()).Clicked() {
-					a.opErr, a.retry = nil, nil
-				}
-			})
-		})
+	})
+}
+
+func (a *App) tryAgain() {
+	if a.retry != nil {
+		a.retry()
 	}
+}
+
+func (a *App) dismissError() {
+	a.retry = nil
+	a.opErr.Set(nil)
 }
 
 // explained reports whether err is one the user is told about in plain
@@ -478,10 +594,11 @@ func troubleBody(t pitstop.Trouble, host string) string {
 }
 
 func (a *App) failure() *install.Failure {
-	if a.in == nil || a.busy {
+	in := a.in.Get()
+	if in == nil || a.busy.Get() {
 		return nil
 	}
-	return a.in.State.Failure
+	return in.State.Failure
 }
 
 func phaseLabel(p pitstop.Phase) string {
@@ -509,125 +626,117 @@ func phaseLabel(p pitstop.Phase) string {
 }
 
 // restartUpdateButton restarts Chrome, which installs what waits for that.
-func (a *App) restartUpdateButton(c *ui.Context) {
-	if ui.PrimaryButton(c.Key("restart-update"), locales.RestartUpdateButton()).Disabled(a.busy || a.elsewhere).Clicked() {
-		a.restartOpen = true
-	}
+func (a *App) restartUpdateButton() {
+	ui.PrimaryButton(locales.RestartUpdateButton()).Key("restart-update").Disabled(func() bool { return a.busy.Get() || a.elsewhere.Get() }).
+		OnClick(func() { a.restartOpen.Set(true) })
 }
 
 // waiting shows an update that goes in once Chrome closes, which a restart
 // brings about when its download is there. With Chrome closed, whoever was
 // to install it is done or failed, so the user can.
-func (a *App) waiting(c *ui.Context, version string, downloaded bool, apply func()) {
-	ui.Row(c.Key(version)).Gap(12).AlignItems(ui.Center).Margin(4, 0, 0).Children(func() {
-		if a.running {
-			ui.Text(c, locales.StatusWaiting(version)).Grow(1)
+func (a *App) waiting(version string, downloaded bool, apply func()) {
+	ui.Row().Key(version).Style(statusRow).Children(func() {
+		ui.Show(a.running, func() {
+			ui.Text(locales.StatusWaiting(version)).Style(s.Grow(1))
 			if downloaded {
-				a.restartUpdateButton(c)
+				a.restartUpdateButton()
 			}
-		} else {
-			ui.Text(c, locales.StatusNotApplied(version)).Grow(1)
-			if ui.PrimaryButton(c.Key("install"), locales.UpdateNowButton()).Disabled(a.busy || a.elsewhere).Clicked() {
-				apply()
-			}
-		}
-		if ui.Button(c.Key("skip"), locales.SkipVersionButton()).Disabled(a.busy).Clicked() {
+		}, func() {
+			ui.Text(locales.StatusNotApplied(version)).Style(s.Grow(1))
+			ui.PrimaryButton(locales.UpdateNowButton()).Key("install").Disabled(func() bool { return a.busy.Get() || a.elsewhere.Get() }).OnClick(apply)
+		})
+		ui.Button(locales.SkipVersionButton()).Key("skip").Disabled(a.busy).OnClick(func() {
 			a.setState(func(s *install.State) { s.Skip(version) })
-		}
+		})
 	})
 }
 
-func (a *App) setupCard(c *ui.Context) {
-	kit.Card(c, func() {
-		ui.Text(c, locales.SetupTitle()).FontSize(16).Bold()
-		kit.Muted(c, locales.SetupBody(a.engine.Root)).Selectable()
+func (a *App) setupCard() {
+	kit.Card(func() {
+		ui.Text(locales.SetupTitle()).Style(s.FontSize(16), bold)
+		kit.Muted(locales.SetupBody(a.engine.Root)).Selectable()
 		channels := make([]string, len(omaha.Channels))
-		channel := 0
 		for i, ch := range omaha.Channels {
 			channels[i] = channelLabel(ch)
-			if string(ch) == a.setupChannel {
-				channel = i
-			}
 		}
-		rowHead(c, locales.SetupChannel(), "", func() {
-			if kit.Segmented(c, "setup-channel", &channel, channels...).Label(locales.SetupChannel()).Changed() {
-				a.setupChannel = string(omaha.Channels[channel])
-			}
+		rowHead(locales.SetupChannel(), "", func() {
+			kit.Segmented("setup-channel", a.setupChannel, channels...).Label(locales.SetupChannel())
 		})
-		arches := []string{"x64", "x86", "arm64"}
-		arch := max(slices.Index(arches, a.setupArch), 0)
-		rowHead(c, locales.SetupArch(), "", func() {
-			if kit.Segmented(c, "setup-arch", &arch, arches...).Label(locales.SetupArch()).Changed() {
-				a.setupArch = arches[arch]
-			}
+		rowHead(locales.SetupArch(), "", func() {
+			kit.Segmented("setup-arch", a.setupArch, arches...).Label(locales.SetupArch())
 		})
-		rowHead(c, locales.UpdatesPolicy(), locales.UpdatesPolicyHelp(), func() {})
-		policyRadios(c, &a.setupPolicy, false, func(p install.Policy) { a.setupPolicy = p })
-		ui.Row(c).Children(func() {
-			if ui.PrimaryButton(c.Key("setup"), locales.SetupButton()).Disabled(a.busy).Clicked() {
-				a.setup()
+		rowHead(locales.UpdatesPolicy(), locales.UpdatesPolicyHelp(), func() {})
+		policyRadios(a.setupPolicy, false, nil)
+		ui.Row().Children(func() {
+			ui.PrimaryButton(locales.SetupButton()).Key("setup").Disabled(a.busy).OnClick(a.setup)
+		})
+	})
+}
+
+func (a *App) keptCard() {
+	kit.Heading(locales.RollbackTitle())
+	kit.Card(func() {
+		ui.Dynamic(func() {
+			a.in.Get() // what is kept changes as the install does
+			chrome, okChrome := a.engine.ChromeRollback()
+			plus, okPlus := a.engine.ChromePlusRollback()
+			if !okChrome && !okPlus {
+				if a.inst().State.DiscardReplaced {
+					kit.Muted(locales.RollbackOff())
+				} else {
+					kit.Muted(locales.RollbackNone())
+				}
+				return
+			}
+			row := func(label, version, what string, size func() int64) {
+				ui.Row().Key(what).Style(s.Gap(12), s.Align(s.Center)).Children(func() {
+					ui.Text(label).Style(s.Grow(1))
+					ui.Show(func() bool { return size() > 0 }, func() {
+						kit.Muted(func() string { return mb(size()) })
+					})
+					ui.Button(locales.SwitchButton(version)).Disabled(a.busy).OnClick(func() {
+						a.switching.Set(what)
+						a.switchOpen.Set(true)
+					})
+					ui.Button(locales.DeleteButton()).Disabled(a.busy).OnClick(func() {
+						a.deleting.Set(what)
+						a.deleteOpen.Set(true)
+					})
+				})
+			}
+			if okChrome {
+				row(locales.RollbackChrome(chrome), chrome, "chrome", func() int64 { return a.kept.Get().Chrome })
+			}
+			if okPlus {
+				row(locales.RollbackPlus(plus), plus, "chromeplus", func() int64 { return a.kept.Get().Plus })
 			}
 		})
 	})
 }
 
-func (a *App) keptCard(c *ui.Context) {
-	kit.Heading(c, locales.RollbackTitle())
-	chrome, okChrome := a.engine.ChromeRollback()
-	plus, okPlus := a.engine.ChromePlusRollback()
-	kit.Card(c, func() {
-		if !okChrome && !okPlus {
-			if a.in.State.DiscardReplaced {
-				kit.Muted(c, locales.RollbackOff())
-			} else {
-				kit.Muted(c, locales.RollbackNone())
-			}
-			return
-		}
-		row := func(label, version, what string, size int64) {
-			ui.Row(c.Key(what)).Gap(12).AlignItems(ui.Center).Children(func() {
-				ui.Text(c, label).Grow(1)
-				if size > 0 {
-					kit.Muted(c, mb(size))
-				}
-				if ui.Button(c, locales.SwitchButton(version)).Disabled(a.busy).Clicked() {
-					a.switching, a.switchOpen = what, true
-				}
-				if ui.Button(c, locales.DeleteButton()).Disabled(a.busy).Clicked() {
-					a.deleting, a.deleteOpen = what, true
-				}
-			})
-		}
-		if okChrome {
-			row(locales.RollbackChrome(chrome), chrome, "chrome", a.kept.Chrome)
-		}
-		if okPlus {
-			row(locales.RollbackPlus(plus), plus, "chromeplus", a.kept.Plus)
-		}
+func (a *App) activity() {
+	history := func() []install.Event { return a.inst().State.History }
+	ui.Row().Style(s.Gap(12), s.Align(s.End)).Children(func() {
+		kit.Heading(locales.ActivityTitle()).Style(s.Grow(1))
+		ui.Show(func() bool { return len(history()) > 0 }, func() {
+			ui.Button(locales.ActivityClear()).Key("clear-activity").Disabled(a.busy).OnClick(func() { a.clearOpen.Set(true) })
+		})
 	})
-}
-
-func (a *App) activity(c *ui.Context) {
-	ui.Row(c).Gap(12).AlignItems(ui.End).Children(func() {
-		kit.Heading(c, locales.ActivityTitle()).Grow(1)
-		if len(a.in.State.History) > 0 && ui.Button(c.Key("clear-activity"), locales.ActivityClear()).Disabled(a.busy).Clicked() {
-			a.clearOpen = true
-		}
-	})
-	kit.Card(c, func() {
-		if len(a.in.State.History) == 0 {
-			kit.Muted(c, locales.ActivityNone())
-			return
-		}
-		for i, e := range a.in.State.History {
-			if i == 8 {
-				break
+	kit.Card(func() {
+		ui.Dynamic(func() {
+			events := history()
+			if len(events) == 0 {
+				kit.Muted(locales.ActivityNone())
+				return
 			}
-			ui.Row(c.Key(i)).Gap(12).Children(func() {
-				ui.Text(c, describe(e)).Grow(1)
-				kit.Muted(c, i18n.FormatDate(c.Locale(), e.Time.Local(), i18n.DateOptions{Date: i18n.MediumStyle, Time: i18n.ShortStyle}))
-			})
-		}
+			locale := ui.Current().Locale()
+			for i, e := range events[:min(len(events), 8)] {
+				ui.Row().Key(i).Style(s.Gap(12)).Children(func() {
+					ui.Text(describe(e)).Style(s.Grow(1))
+					kit.Muted(i18n.FormatDate(locale, e.Time.Local(), i18n.DateOptions{Date: i18n.MediumStyle, Time: i18n.ShortStyle}))
+				})
+			}
+		})
 	})
 }
 
@@ -656,117 +765,138 @@ func describe(e install.Event) string {
 	return string(e.Kind)
 }
 
-func (a *App) dialogs(c *ui.Context) {
-	if a.switchOpen && a.in != nil {
-		version, current := "", ""
-		if a.switching == "chrome" {
-			version, _ = a.engine.ChromeRollback()
-			current = a.in.Chrome
-		} else {
-			version, _ = a.engine.ChromePlusRollback()
-			current = a.in.ChromePlus
+func (a *App) dialogs() {
+	ui.AlertDialog(a.switchOpen, func() string {
+		version, _ := a.switchVersions()
+		return locales.SwitchTitle(version)
+	}, func() string {
+		version, current := a.switchVersions()
+		if a.switching.Get() == "chrome" && pitstop.Milestone(version) < pitstop.Milestone(current) {
+			return locales.SwitchMilestoneBody(version, current)
 		}
-		body := locales.SwitchBody(current)
-		if a.switching == "chrome" && pitstop.Milestone(version) < pitstop.Milestone(current) {
-			body = locales.SwitchMilestoneBody(version, current)
+		return locales.SwitchBody(current)
+	}, ui.AlertButton{Label: locales.CancelButton()},
+		ui.AlertButton{Label: locales.SwitchConfirm(), OnClick: func() { a.switchTo(a.switching.Peek()) }})
+	ui.AlertDialog(a.deleteOpen, func() string {
+		if a.deleting.Get() == "chrome" {
+			version, _ := a.engine.ChromeRollback()
+			return locales.DeleteTitle("Chrome", version)
 		}
-		if ui.AlertDialog(c, &a.switchOpen, locales.SwitchTitle(version), body, locales.CancelButton(), locales.SwitchConfirm()) == 1 {
-			a.switchTo(a.switching)
-		}
-	}
-	if a.deleteOpen {
-		name, body := "Chrome++ Next", locales.DeleteBody()
 		version, _ := a.engine.ChromePlusRollback()
-		if a.deleting == "chrome" {
-			name = "Chrome"
-			version, _ = a.engine.ChromeRollback()
+		return locales.DeleteTitle("Chrome++ Next", version)
+	}, locales.DeleteBody(), ui.AlertButton{Label: locales.CancelButton()},
+		ui.AlertButton{Label: locales.DeleteButton(), OnClick: func() { a.deleteKept(a.deleting.Peek()) }})
+	ui.AlertDialog(a.restartOpen, locales.RestartTitle(), locales.RestartBody(), ui.AlertButton{Label: locales.CancelButton()},
+		ui.AlertButton{Label: locales.RestartConfirm(), OnClick: a.restartChrome})
+	ui.AlertDialog(a.clearOpen, locales.ActivityClearTitle(), locales.ActivityClearBody(), ui.AlertButton{Label: locales.CancelButton()},
+		ui.AlertButton{Label: locales.ActivityClearConfirm(), OnClick: a.clearActivity})
+	ui.AlertDialog(a.moveOpen, locales.MoveTitle(), func() string {
+		m := a.move.Get()
+		if a.running.Get() {
+			return locales.MoveBodyRunning(m.from, m.to)
 		}
-		if ui.AlertDialog(c, &a.deleteOpen, locales.DeleteTitle(name, version), body, locales.CancelButton(), locales.DeleteButton()) == 1 {
-			a.deleteKept(a.deleting)
-		}
-	}
-	if ui.AlertDialog(c, &a.restartOpen, locales.RestartTitle(), locales.RestartBody(), locales.CancelButton(), locales.RestartConfirm()) == 1 {
-		a.restartChrome()
-	}
-	if ui.AlertDialog(c, &a.clearOpen, locales.ActivityClearTitle(), locales.ActivityClearBody(), locales.CancelButton(), locales.ActivityClearConfirm()) == 1 {
-		a.clearActivity()
-	}
-	if a.moveOpen {
-		body := locales.MoveBody(a.moveFrom, a.moveTo)
-		if a.running {
-			body = locales.MoveBodyRunning(a.moveFrom, a.moveTo)
-		}
-		switch ui.AlertDialog(c, &a.moveOpen, locales.MoveTitle(), body, locales.MoveSkip(), locales.MoveConfirm()) {
-		case 0:
-			a.write()
-		case 1:
-			a.moveData()
-		}
-	}
-	if a.changedOpen {
-		switch ui.AlertDialog(c, &a.changedOpen, locales.ChangedOnDiskTitle(), locales.ChangedOnDiskBody(), locales.ReloadButton(), locales.OverwriteButton()) {
-		case 0:
+		return locales.MoveBody(m.from, m.to)
+	}, ui.AlertButton{Label: locales.MoveSkip(), OnClick: a.write}, ui.AlertButton{Label: locales.MoveConfirm(), OnClick: a.moveData})
+	ui.AlertDialog(a.changedOpen, locales.ChangedOnDiskTitle(), locales.ChangedOnDiskBody(),
+		ui.AlertButton{Label: locales.ReloadButton(), OnClick: func() {
 			a.loadINI()
-			a.raw, a.review = nil, nil
-		case 1:
-			a.save(true)
-		}
-	}
+			a.raw.Set(nil)
+			a.review.Set(nil)
+		}},
+		ui.AlertButton{Label: locales.OverwriteButton(), OnClick: func() { a.save(true) }})
 }
 
-// ready shows why there is nothing to edit, if so.
-func (a *App) ready(c *ui.Context) bool {
+// switchVersions are the version a switch goes to and the one it leaves.
+func (a *App) switchVersions() (version, current string) {
+	in := a.inst()
+	if a.switching.Get() == "chrome" {
+		version, _ = a.engine.ChromeRollback()
+		return version, in.Chrome
+	}
+	version, _ = a.engine.ChromePlusRollback()
+	return version, in.ChromePlus
+}
+
+type readiness int
+
+const (
+	editable readiness = iota
+	noInstall
+	iniError
+	iniMissing
+)
+
+func (a *App) readiness() readiness {
 	switch {
-	case a.in == nil:
-		kit.Card(c, func() { ui.Text(c, locales.NoInstallBody()) })
-		return false
-	case a.iniErr != nil:
-		kit.Card(c, func() { ui.Text(c, a.iniErr.Error()).Selectable() })
-		return false
-	case a.draft == nil:
-		kit.Card(c, func() {
-			ui.Text(c, locales.IniMissingTitle()).Bold()
-			ui.Row(c).Children(func() {
-				if ui.PrimaryButton(c, locales.IniCreateButton()).Clicked() {
-					a.createINI()
-				}
-			})
-		})
-		return false
+	case a.in.Get() == nil:
+		return noInstall
+	case a.iniErr.Get() != nil:
+		return iniError
+	case a.draft.Get() == nil:
+		return iniMissing
 	}
-	return true
+	return editable
 }
 
-func (a *App) settings(c *ui.Context, name string, page options.Page) {
-	kit.Title(c, name)
-	if !a.ready(c) {
-		return
-	}
-	msgs := locales.In(c.Locale())
-	var shown []options.Option
-	for _, o := range options.OnPage(page) {
-		if a.applies(o) {
-			shown = append(shown, o)
+// whenEditable shows content while chrome++.ini can be edited, and why it
+// can't otherwise.
+func (a *App) whenEditable(content func()) {
+	ui.DynamicOn(a.readiness, func(r readiness) {
+		switch r {
+		case noInstall:
+			kit.Card(func() { ui.Text(locales.NoInstallBody()) })
+		case iniError:
+			kit.Card(func() { ui.Text(func() string { return errText(a.iniErr.Get()) }).Selectable() })
+		case iniMissing:
+			kit.Card(func() {
+				ui.Text(locales.IniMissingTitle()).Style(bold)
+				ui.Row().Children(func() {
+					ui.PrimaryButton(locales.IniCreateButton()).OnClick(a.createINI)
+				})
+			})
+		default:
+			content()
 		}
-	}
-	sections(c, shown, func(o options.Option) string { return groupName(o, msgs) }, func(o options.Option) { a.optionRow(c, o) })
-	switch page {
-	case options.Keyboard:
-		a.keymapping(c)
-	case options.Advanced:
-		ui.Row(c).Margin(8, 0, 0).Transition(kit.Flow).Children(func() {
-			if ui.Button(c, locales.RawEditButton()).Clicked() {
-				a.startRaw()
+	})
+}
+
+// optionKey names o among the options.
+func optionKey(o options.Option) string { return o.Section + "/" + o.Key }
+
+func (a *App) settings(name string, page options.Page) {
+	kit.Title(name)
+	a.whenEditable(func() {
+		msgs := locales.In(ui.Current().Locale())
+		byKey := map[string]options.Option{}
+		all := options.OnPage(page)
+		for _, o := range all {
+			byKey[optionKey(o)] = o
+		}
+		sections(func() []string {
+			var keys []string
+			for _, o := range all {
+				if a.applies(o) {
+					keys = append(keys, optionKey(o))
+				}
 			}
-		})
-	}
+			return keys
+		}, func(k string) string { return groupName(byKey[k], msgs) }, func(k string) { a.optionRow(byKey[k]) })
+		switch page {
+		case options.Keyboard:
+			a.keymapping()
+		case options.Advanced:
+			ui.Row().Style(s.Margin(8, 0, 0), kit.Flow).Children(func() {
+				ui.Button(locales.RawEditButton()).OnClick(a.startRaw)
+			})
+		}
+	})
 }
 
 func (a *App) applies(o options.Option) bool {
 	return o.Applies == nil || o.Applies(func(key string) string {
 		for _, p := range options.All {
 			if p.Key == key {
-				raw, present := a.draft.Raw(p.Section, key)
+				raw, present := a.draftRaw(p.Section, key)
 				return p.Effective(raw, present)
 			}
 		}
@@ -774,104 +904,114 @@ func (a *App) applies(o options.Option) bool {
 	})
 }
 
-func (a *App) optionRow(c *ui.Context, o options.Option) {
-	t := c.Theme()
-	msgs := locales.In(c.Locale())
+func (a *App) optionRow(o options.Option) {
+	msgs := locales.In(ui.Current().Locale())
 	label := o.Label(msgs)
-	raw, _ := a.draft.Raw(o.Section, o.Key)
-	before, _ := a.saved.Raw(o.Section, o.Key)
-	id := o.Section + "/" + o.Key
-	errText := a.fieldErr[id]
-	if o.Kind == options.Hotkey && !options.ValidHotkey(ini.Unquote(raw)) {
-		errText = locales.InvalidHotkey()
-	}
-	row := settingRow(c, id, func() {
+	id := optionKey(o)
+	raw := ui.NewMemo(func() string {
+		v, _ := a.draftRaw(o.Section, o.Key)
+		return v
+	})
+	value := ui.NewMemo(func() string { return o.Effective(a.draftRaw(o.Section, o.Key)) })
+	errText := ui.NewMemo(func() string {
+		if o.Kind == options.Hotkey && !options.ValidHotkey(ini.Unquote(raw.Get())) {
+			return locales.InvalidHotkey()
+		}
+		return a.fieldErr.Get()[id]
+	})
+	row := settingRow(func() {
 		// A click on the label works the control, as in a ui.Field.
-		var labelClicked bool
-		ui.Row(c).Gap(16).AlignItems(ui.Center).Children(func() {
-			ui.Column(c).Grow(1).Gap(2).MinWidth(0).Children(func() {
-				ui.Row(c).Gap(6).AlignItems(ui.Center).Children(func() {
-					if raw != before {
-						ui.Box(c).Size(6, 6).Radius(3).Background(t.Accent)
-					}
-					labelClicked = ui.Text(c.Key("label"), label).Clicked()
+		var labelClick func()
+		ui.Row().Style(s.Gap(16), s.Align(s.Center)).Children(func() {
+			ui.Column().Style(s.Grow(1), s.Gap(2), s.MinWidth(0)).Children(func() {
+				ui.Row().Style(s.Gap(6), s.Align(s.Center)).Children(func() {
+					ui.Show(func() bool {
+						before, _ := a.savedRaw(o.Section, o.Key)
+						return raw.Get() != before
+					}, func() { ui.Box().Style(changedDot) })
+					ui.Text(label).Key("label").OnClick(func() {
+						if labelClick != nil {
+							labelClick()
+						}
+					})
 				})
 				if o.Help != nil {
-					kit.Muted(c, o.Help(msgs))
+					kit.Muted(o.Help(msgs))
 				}
-				if errText != "" {
-					ui.Text(c, errText).FontSize(12).TextColor(t.Danger)
-				} else if o.Kind == options.Hotkey {
-					a.hotkeyNote(c, "option/"+o.Key, ini.Unquote(raw))
-				}
+				ui.Show(func() bool { return errText.Get() != "" }, func() {
+					ui.Text(errText).Style(fieldError)
+				}, func() {
+					if o.Kind == options.Hotkey {
+						a.hotkeyNote("option/"+o.Key, func() string { return ini.Unquote(raw.Get()) })
+					}
+				})
 			})
-			a.optionControl(c, o, label, labelClicked)
+			labelClick = a.optionControl(o, label, raw, value)
 		})
-		a.optionBody(c, o, label, labelClicked)
+		if click := a.optionBody(o, label, raw, value); click != nil {
+			labelClick = click
+		}
 	})
 	if o.Applies != nil {
-		row.Padding(12, 16, 12, 40)
+		row.Style(s.Padding(12, 16, 12, 40))
 	}
 }
 
-// optionControl builds what sits at the right of an option's row.
-func (a *App) optionControl(c *ui.Context, o options.Option, label string, labelClicked bool) {
-	msgs := locales.In(c.Locale())
-	raw, present := a.draft.Raw(o.Section, o.Key)
-	value := o.Effective(raw, present)
+// optionControl builds what sits at the right of an option's row, and
+// returns what a click on the option's label does, if anything.
+func (a *App) optionControl(o options.Option, label string, raw, value *ui.Memo[string]) func() {
+	msgs := locales.In(ui.Current().Locale())
 	var ctrl ui.Element
 	switch o.Kind {
 	case options.Switch:
-		on := value == "1"
-		ctrl = ui.Switch(c.Key("control"), &on).Label(label)
-		if labelClicked {
-			on = !on
+		on := follow(func() bool { return value.Get() == "1" })
+		set := func() { a.set(o.Section, o.Key, map[bool]string{true: "1", false: "0"}[on.Peek()]) }
+		ui.Switch(on, "").Key("control").Label(label).OnChange(set)
+		return func() {
+			on.Set(!on.Peek())
+			set()
 		}
-		if ctrl.Changed() || labelClicked {
-			a.set(o.Section, o.Key, map[bool]string{true: "1", false: "0"}[on])
-		}
-		return
 	case options.Select:
 		labels := make([]string, len(o.Choices))
-		chosen := 0
 		for i, ch := range o.Choices {
 			labels[i] = ch.Label(msgs)
-			if ch.Value == value {
-				chosen = i
+		}
+		chosen := follow(func() int {
+			for i, ch := range o.Choices {
+				if ch.Value == value.Get() {
+					return i
+				}
 			}
-		}
-		ctrl = kit.Segmented(c, o.Key, &chosen, labels...).Label(label)
-		if ctrl.Changed() {
-			a.set(o.Section, o.Key, o.Choices[chosen].Value)
-		}
-	case options.Number:
-		n, _ := strconv.Atoi(value)
-		v := float64(n)
-		ui.Row(c).Gap(6).AlignItems(ui.Center).Children(func() {
-			ctrl = ui.NumberInput(c.Key("control"), &v, float64(o.Min), float64(o.Max), 50).Width(140).Label(label)
-			kit.Muted(c, locales.Milliseconds())
+			return 0
 		})
-		if ctrl.Changed() {
-			a.set(o.Section, o.Key, strconv.Itoa(int(v)))
-		}
+		ctrl = kit.Segmented(o.Key, chosen, labels...).Label(label).OnChange(func() {
+			a.set(o.Section, o.Key, o.Choices[chosen.Peek()].Value)
+		})
+	case options.Number:
+		v := follow(func() float64 {
+			n, _ := strconv.Atoi(value.Get())
+			return float64(n)
+		})
+		ui.Row().Style(s.Gap(6), s.Align(s.Center)).Children(func() {
+			ctrl = ui.NumberInput(v, float64(o.Min), float64(o.Max), 50).Key("control").Style(s.Width(140)).Label(label).OnChange(func() {
+				a.set(o.Section, o.Key, strconv.Itoa(int(v.Peek())))
+			})
+			kit.Muted(locales.Milliseconds())
+		})
 	case options.Hotkey:
 		id := "option/" + o.Key
-		v := ini.Unquote(raw)
-		ui.Row(c).Gap(4).AlignItems(ui.Center).Children(func() {
-			if v != "" && kit.IconButton(c, "clear", closeIcon, locales.HotkeyClear(), "").Clicked() {
-				a.set(o.Section, o.Key, "")
-			}
-			a.hotkeyField(c, id, label, v, false, func(s string) { a.set(o.Section, o.Key, s) })
+		v := func() string { return ini.Unquote(raw.Get()) }
+		ui.Row().Style(s.Gap(4), s.Align(s.Center)).Children(func() {
+			ui.Show(func() bool { return v() != "" }, func() {
+				kit.IconButton("clear", closeIcon, locales.HotkeyClear(), "").OnClick(func() { a.set(o.Section, o.Key, "") })
+			})
+			a.hotkeyField(id, label, v, false, func(s string) { a.set(o.Section, o.Key, s) })
 		})
-		if labelClicked {
-			a.startRecording(id)
-		}
-		return
+		return func() { a.startRecording(id) }
 	case options.Folder:
-		mode := folderMode(o, value)
-		ctrl = kit.Segmented(c, o.Key, &mode, locales.FolderPortable(), locales.FolderChrome(), locales.FolderCustom()).Label(label)
-		if ctrl.Changed() {
-			switch mode {
+		mode := follow(func() int { return folderMode(o, value.Get()) })
+		ctrl = kit.Segmented(o.Key, mode, locales.FolderPortable(), locales.FolderChrome(), locales.FolderCustom()).Label(label).OnChange(func() {
+			switch mode.Peek() {
 			case folderPortable:
 				a.set(o.Section, o.Key, o.Default)
 			case folderChrome:
@@ -879,77 +1019,76 @@ func (a *App) optionControl(c *ui.Context, o options.Option, label string, label
 			case folderCustom:
 				a.browseFolder(o)
 			}
-		}
+			// The folder picked, if any, comes later.
+			mode.Set(folderMode(o, value.Peek()))
+		})
 	case options.SwitchList:
-		ctrl = ui.Button(c.Key("control"), locales.AddSwitch())
-		if ctrl.Clicked() {
+		ctrl = ui.Button(locales.AddSwitch()).Key("control").OnClick(func() {
 			a.switchReference(func(v string) {
-				raw, _ := a.draft.Raw(o.Section, o.Key)
-				a.set(o.Section, o.Key, options.JoinSwitches(append(options.SplitSwitches(raw), v)))
+				raw, _ := a.draftRaw(o.Section, o.Key)
 				if strings.Contains(v, "=") {
 					a.focusLine = o.Key
 				}
+				a.set(o.Section, o.Key, options.JoinSwitches(append(options.SplitSwitches(raw), v)))
 			})
-		}
+		})
 	case options.CommandList:
-		ui.Row(c).Gap(8).Children(func() {
-			if ui.Button(c.Key("program"), locales.AddProgram()).Clicked() {
+		ui.Row().Style(s.Gap(8)).Children(func() {
+			ui.Button(locales.AddProgram()).Key("program").OnClick(func() {
 				a.browse(func() string { return a.PickProgram(locales.ProgramPick(), locales.ProgramFilter()) }, func(path string) {
-					a.addCommand(o, `"`+options.InstallPath(a.in.App(), path)+`"`)
+					a.addCommand(o, `"`+options.InstallPath(a.in.Peek().App(), path)+`"`)
 				})
-			}
-			ctrl = ui.Button(c.Key("control"), locales.AddCommand())
-			if ctrl.Clicked() {
-				a.adding, a.focusLine = o.Key, o.Key
-			}
+			})
+			ctrl = ui.Button(locales.AddCommand()).Key("control").OnClick(func() {
+				a.focusLine = o.Key
+				a.adding.Set(o.Key)
+			})
 		})
 	default:
-		return
+		return nil
 	}
-	if labelClicked {
-		ctrl.Focus()
-	}
+	return func() { ctrl.Focus() }
 }
 
-// optionBody builds what an option shows below its label.
-func (a *App) optionBody(c *ui.Context, o options.Option, label string, labelClicked bool) {
-	raw, present := a.draft.Raw(o.Section, o.Key)
+// optionBody builds what an option shows below its label, and returns what
+// a click on the option's label does, if it takes the click.
+func (a *App) optionBody(o options.Option, label string, raw, value *ui.Memo[string]) func() {
 	switch o.Kind {
 	case options.Folder:
-		mode := folderMode(o, o.Effective(raw, present))
-		if mode == folderCustom {
-			ui.Row(c.Key("path")).Gap(8).AlignItems(ui.Center).Transition(kit.RowMotion).Children(func() {
-				v := raw
-				if ui.TextInput(c.Key("field"), &v).Grow(1).MinWidth(0).Label(label).Changed() {
-					a.set(o.Section, o.Key, v)
-				}
-				if ui.Button(c.Key("browse"), locales.FolderBrowse()).Clicked() {
-					a.browseFolder(o)
-				}
+		mode := func() int { return folderMode(o, value.Get()) }
+		ui.Show(func() bool { return mode() == folderCustom }, func() {
+			ui.Row().Key("path").Style(s.Gap(8), s.Align(s.Center), kit.RowMotion).Children(func() {
+				v := follow(raw.Get)
+				ui.TextInput(v).Key("field").Style(s.Grow(1), s.MinWidth(0)).Label(label).OnChange(func() {
+					a.set(o.Section, o.Key, v.Peek())
+				})
+				ui.Button(locales.FolderBrowse()).Key("browse").OnClick(func() { a.browseFolder(o) })
+			})
+		})
+		if o.Key == "data_dir" {
+			ui.Show(func() bool { return mode() != folderPortable }, func() {
+				ui.Text(locales.OptDataDirNote()).Key("note").Style(fieldWarning, kit.RowMotion)
 			})
 		}
-		if o.Key == "data_dir" && mode != folderPortable {
-			ui.Text(c.Key("note"), locales.OptDataDirNote()).FontSize(12).TextColor(c.Theme().Warning).Transition(kit.RowMotion)
-		}
 	case options.NameList:
-		names := options.SplitNames(raw)
-		field := ui.TokenField(c.Key("names"), &names, nil).Label(label).Placeholder(locales.AddTitle())
-		if labelClicked {
-			field.Focus()
-		}
-		if field.Changed() {
-			a.set(o.Section, o.Key, options.JoinNames(names))
-		}
+		names := followFunc(func() []string { return options.SplitNames(raw.Get()) }, slices.Equal)
+		field := ui.TokenField(names, []string(nil)).Label(label).Placeholder(locales.AddTitle())
+		field.Key("names").OnChange(func() { a.set(o.Section, o.Key, options.JoinNames(names.Peek())) })
+		return field.Focus
 	case options.SwitchList:
-		a.lines(c, o.Key, label, "", options.SplitSwitches(raw), func(list []string) {
+		a.lines(o.Key, label, "", func() []string { return options.SplitSwitches(raw.Get()) }, func(list []string) {
 			a.set(o.Section, o.Key, options.JoinSwitches(list))
 		})
 	case options.CommandList:
-		shown, hidden := a.commands(raw)
-		a.lines(c, o.Key, label, locales.CommandPlaceholder(), shown, func(list []string) {
+		a.lines(o.Key, label, locales.CommandPlaceholder(), func() []string {
+			shown, _ := a.commands(raw.Get())
+			return shown
+		}, func(list []string) {
+			_, hidden := a.commands(raw.Peek())
 			a.set(o.Section, o.Key, options.JoinCommands(append(list, hidden...)))
 		})
 	}
+	return nil
 }
 
 // commands splits a launch_on_* value into the user's commands and
@@ -966,7 +1105,7 @@ func (a *App) commands(raw string) (shown, hidden []string) {
 }
 
 func (a *App) addCommand(o options.Option, cmd string) {
-	raw, _ := a.draft.Raw(o.Section, o.Key)
+	raw, _ := a.draftRaw(o.Section, o.Key)
 	shown, hidden := a.commands(raw)
 	a.set(o.Section, o.Key, options.JoinCommands(append(append(shown, cmd), hidden...)))
 }
@@ -990,32 +1129,42 @@ func folderMode(o options.Option, value string) int {
 
 func (a *App) browseFolder(o options.Option) {
 	a.browse(func() string { return a.PickFolder(locales.FolderPick(), a.engine.Root) }, func(path string) {
-		a.set(o.Section, o.Key, options.InstallPath(a.in.App(), path))
+		a.set(o.Section, o.Key, options.InstallPath(a.in.Peek().App(), path))
 	})
 }
 
-func (a *App) keymapping(c *ui.Context) {
-	kit.Heading(c, locales.KeymapTitle())
-	kvs := a.draft.Keys("keymapping")
-	saved := len(kvs)
-	if a.adding == mappingRow {
-		kvs = append(kvs, ini.KeyValue{})
-	}
-	kit.Card(c, func() {
-		if len(kvs) == 0 {
-			kit.Muted(c, locales.KeymapNone())
+func (a *App) keymapping() {
+	kit.Heading(locales.KeymapTitle())
+	kvs := ui.NewMemoFunc(func() []ini.KeyValue {
+		f := a.draft.Get()
+		if f == nil {
+			return nil
 		}
-		for i, kv := range kvs {
-			a.mapping(c, i, kv)
+		kvs := f.Keys("keymapping")
+		if a.adding.Get() == mappingRow {
+			kvs = append(kvs, ini.KeyValue{})
 		}
-		if e := a.fieldErr["keymapping"]; e != "" {
-			ui.Text(c, e).FontSize(12).TextColor(c.Theme().Danger)
-		}
-		ui.Row(c.Key("add-row")).Transition(kit.Flow).Children(func() {
-			if ui.Button(c.Key("add"), locales.KeymapAdd()).Disabled(a.adding == mappingRow).Clicked() {
-				a.adding = mappingRow
+		return kvs
+	}, slices.Equal)
+	kit.Card(func() {
+		ui.Show(func() bool { return len(kvs.Get()) == 0 }, func() { kit.Muted(locales.KeymapNone()) })
+		ui.For(func() []int { return indexes(len(kvs.Get())) }, func(i int) int { return i }, func(i int) {
+			a.mapping(i, func() ini.KeyValue {
+				if kvs := kvs.Get(); i < len(kvs) {
+					return kvs[i]
+				}
+				return ini.KeyValue{}
+			})
+		})
+		ui.Show(func() bool { return a.fieldErr.Get()["keymapping"] != "" }, func() {
+			ui.Text(func() string { return a.fieldErr.Get()["keymapping"] }).Style(fieldError)
+		})
+		ui.Row().Key("add-row").Style(kit.Flow).Children(func() {
+			ui.Button(locales.KeymapAdd()).Key("add").Disabled(func() bool { return a.adding.Get() == mappingRow }).OnClick(func() {
+				saved := len(a.draft.Peek().Keys("keymapping"))
+				a.adding.Set(mappingRow)
 				a.startRecording(sourceField(saved))
-			}
+			})
 		})
 	})
 }
@@ -1025,16 +1174,16 @@ func sourceField(i int) string { return fmt.Sprintf("keymapping/%d/source", i) }
 func targetField(i int) string { return fmt.Sprintf("keymapping/%d/target", i) }
 
 func (a *App) writeMappings(kvs []ini.KeyValue) {
-	a.fieldErr["keymapping"] = editError(a.draft.SetKeys("keymapping", kvs))
+	a.setFieldErr("keymapping", editError(a.draft.Peek().SetKeys("keymapping", kvs)))
+	a.draft.Notify()
 }
 
 // mapping is a row of [keymapping]. A new row, not in the draft yet, is
 // only its source field, and pressing a shortcut there adds it.
-func (a *App) mapping(c *ui.Context, i int, kv ini.KeyValue) {
-	t := c.Theme()
-	msgs := locales.In(c.Locale())
+func (a *App) mapping(i int, kv func() ini.KeyValue) {
+	msgs := locales.In(ui.Current().Locale())
 	setSource := func(v string) {
-		kvs := a.draft.Keys("keymapping")
+		kvs := a.draft.Peek().Keys("keymapping")
 		if i == len(kvs) {
 			a.writeMappings(append(kvs, ini.KeyValue{Key: v}))
 			a.startRecording(targetField(i))
@@ -1044,57 +1193,61 @@ func (a *App) mapping(c *ui.Context, i int, kv ini.KeyValue) {
 		a.writeMappings(kvs)
 	}
 	setTarget := func(v string) {
-		kvs := a.draft.Keys("keymapping")
+		kvs := a.draft.Peek().Keys("keymapping")
 		kvs[i].Value = v
 		a.writeMappings(kvs)
 	}
 	chooseCommand := func() {
 		a.commandReference(func(id string) { setTarget("command:" + id) })
 	}
-	ui.Column(c.Key(i)).Gap(4).Transition(kit.RowMotion).Children(func() {
-		ui.Row(c).Wrap().Gap(8).AlignItems(ui.Center).Children(func() {
-			a.hotkeyField(c, sourceField(i), locales.KeymapSource(), kv.Key, false, setSource)
-			if kv == (ini.KeyValue{}) {
-				return
-			}
-			ui.Text(c, "→").TextColor(t.TextMuted)
-			command := strings.HasPrefix(kv.Value, "command:")
-			kind := 0
-			if command {
-				kind = 1
-			}
-			if kit.Segmented(c, fmt.Sprintf("keymapping/%d/kind", i), &kind, locales.KeymapKindShortcut(), locales.KeymapKindCommand()).Label(locales.KeymapTarget()).Changed() {
-				if kind == 1 {
-					setTarget("command:")
-					chooseCommand()
-				} else {
-					setTarget("")
-					a.startRecording(targetField(i))
-				}
-			}
-			if command {
-				if ui.Button(c.Key("command"), commandLabel(kv.Value, msgs)).Tooltip(kv.Value).Clicked() {
-					chooseCommand()
-				}
-			} else {
-				a.hotkeyField(c, targetField(i), locales.KeymapTarget(), kv.Value, true, setTarget)
-			}
-			ui.Box(c).Grow(1)
-			if kit.IconButton(c, "remove", trashIcon, locales.ListRemove(), "").Clicked() {
-				a.writeMappings(slices.Delete(a.draft.Keys("keymapping"), i, i+1))
+	ui.Column().Style(s.Gap(4), kit.RowMotion).Children(func() {
+		ui.Row().Style(s.Wrap(true), s.Gap(8), s.Align(s.Center)).Children(func() {
+			a.hotkeyField(sourceField(i), locales.KeymapSource(), func() string { return kv().Key }, false, setSource)
+			ui.Show(func() bool { return kv() != (ini.KeyValue{}) }, func() {
+				ui.Text("→").Style(s.TextColor(s.Palette.TextMuted))
+				command := func() bool { return strings.HasPrefix(kv().Value, "command:") }
+				kind := follow(func() int {
+					if command() {
+						return 1
+					}
+					return 0
+				})
+				kit.Segmented(fmt.Sprintf("keymapping/%d/kind", i), kind, locales.KeymapKindShortcut(), locales.KeymapKindCommand()).
+					Label(locales.KeymapTarget()).OnChange(func() {
+					if kind.Peek() == 1 {
+						setTarget("command:")
+						chooseCommand()
+					} else {
+						setTarget("")
+						a.startRecording(targetField(i))
+					}
+				})
+				ui.Show(command, func() {
+					ui.Button(func() string { return commandLabel(kv().Value, msgs) }).Key("command").
+						Tooltip(func() string { return kv().Value }).OnClick(chooseCommand)
+				}, func() {
+					a.hotkeyField(targetField(i), locales.KeymapTarget(), func() string { return kv().Value }, true, setTarget)
+				})
+				ui.Box().Style(s.Grow(1))
+				kit.IconButton("remove", trashIcon, locales.ListRemove(), "").OnClick(func() {
+					a.writeMappings(slices.Delete(a.draft.Peek().Keys("keymapping"), i, i+1))
+				})
+			})
+		})
+		ui.Dynamic(func() {
+			kv := kv()
+			switch {
+			case kv == (ini.KeyValue{}):
+			case !validSource(kv.Key):
+				ui.Text(locales.InvalidHotkey()).Style(fieldError)
+			case kv.Value == "" || kv.Value == "command:":
+				kit.Muted(locales.InvalidTarget())
+			case !options.ValidTarget(kv.Value):
+				ui.Text(locales.InvalidTarget()).Style(fieldError)
+			default:
+				a.hotkeyNote(sourceField(i), func() string { return kv.Key })
 			}
 		})
-		switch {
-		case kv == (ini.KeyValue{}):
-		case !validSource(kv.Key):
-			ui.Text(c, locales.InvalidHotkey()).FontSize(12).TextColor(t.Danger)
-		case kv.Value == "" || kv.Value == "command:":
-			kit.Muted(c, locales.InvalidTarget())
-		case !options.ValidTarget(kv.Value):
-			ui.Text(c, locales.InvalidTarget()).FontSize(12).TextColor(t.Danger)
-		default:
-			a.hotkeyNote(c, sourceField(i), kv.Key)
-		}
 	})
 }
 
@@ -1113,168 +1266,195 @@ func commandLabel(target string, msgs locales.Messages) string {
 // holds what a search and a heading read.
 type ownSetting struct {
 	options.Option
-	row func(*ui.Context)
+	// shows reports whether the setting applies to the install, nil while
+	// there is none; nil means it always does.
+	shows func(in *install.Install) bool
+	row   func()
 }
 
 func (a *App) ownSettings() []ownSetting {
-	list := []ownSetting{
-		{options.Option{Key: "language", Label: locales.Messages.LanguageLabel}, a.languageRow},
-		{options.Option{Key: "theme", Label: locales.Messages.ThemeLabel}, a.themeRow},
-	}
 	updates := locales.Messages.GroupUpdates
-	mirror := ownSetting{options.Option{Key: "network-mirror", Group: updates, Label: locales.Messages.NetworkMirrorAddress, Help: locales.Messages.NetworkMirrorHelp}, a.mirrorRow}
-	if a.in == nil {
-		return append(list, mirror)
+	installed := func(in *install.Install) bool { return in != nil }
+	return []ownSetting{
+		{options.Option{Key: "language", Label: locales.Messages.LanguageLabel}, nil, a.languageRow},
+		{options.Option{Key: "theme", Label: locales.Messages.ThemeLabel}, nil, a.themeRow},
+		{options.Option{Key: "channel", Group: updates, Label: locales.Messages.UpdatesChannel, Help: locales.Messages.UpdatesChannelHelp}, installed, a.channelRow},
+		{options.Option{Key: "policy", Group: updates, Label: locales.Messages.UpdatesPolicy, Help: locales.Messages.UpdatesPolicyHelp}, installed, a.policyRow},
+		{options.Option{Key: "interval", Group: updates, Label: locales.Messages.UpdatesInterval}, func(in *install.Install) bool {
+			return in != nil && in.State.Policy != install.Off
+		}, a.intervalRow},
+		{options.Option{Key: "keep", Group: updates, Label: locales.Messages.UpdatesKeep, Help: locales.Messages.UpdatesKeepHelp}, installed, a.keepRow},
+		{options.Option{Key: "diff", Group: updates, Label: locales.Messages.UpdatesDiff, Help: locales.Messages.UpdatesDiffHelp}, installed, a.diffRow},
+		{options.Option{Key: "host", Group: updates, Label: locales.Messages.UpdatesHost}, installed, a.hostRow},
+		{options.Option{Key: "network-mirror", Group: updates, Label: locales.Messages.NetworkMirrorAddress, Help: locales.Messages.NetworkMirrorHelp}, nil, a.mirrorRow},
 	}
-	list = append(list, ownSetting{options.Option{Key: "channel", Group: updates, Label: locales.Messages.UpdatesChannel, Help: locales.Messages.UpdatesChannelHelp}, a.channelRow})
-	list = append(list, ownSetting{options.Option{Key: "policy", Group: updates, Label: locales.Messages.UpdatesPolicy, Help: locales.Messages.UpdatesPolicyHelp}, a.policyRow})
-	if a.in.State.Policy != install.Off {
-		list = append(list, ownSetting{options.Option{Key: "interval", Group: updates, Label: locales.Messages.UpdatesInterval}, a.intervalRow})
-	}
-	list = append(list, ownSetting{options.Option{Key: "keep", Group: updates, Label: locales.Messages.UpdatesKeep, Help: locales.Messages.UpdatesKeepHelp}, a.keepRow})
-	list = append(list, ownSetting{options.Option{Key: "diff", Group: updates, Label: locales.Messages.UpdatesDiff, Help: locales.Messages.UpdatesDiffHelp}, a.diffRow})
-	list = append(list, ownSetting{options.Option{Key: "host", Group: updates, Label: locales.Messages.UpdatesHost}, a.hostRow})
-	return append(list, mirror)
 }
 
-func (a *App) ownSettingsPage(c *ui.Context) {
-	kit.Title(c, locales.PageSettings())
-	msgs := locales.In(c.Locale())
-	sections(c, a.ownSettings(), func(s ownSetting) string { return groupName(s.Option, msgs) }, func(s ownSetting) { s.row(c) })
+// ownKeys names the settings in list that apply to the install.
+func (a *App) ownKeys(list []ownSetting) []string {
+	in := a.in.Get()
+	var keys []string
+	for _, s := range list {
+		if s.shows == nil || s.shows(in) {
+			keys = append(keys, s.Key)
+		}
+	}
+	return keys
 }
 
-func (a *App) languageRow(c *ui.Context) {
+func ownByKey(list []ownSetting) map[string]ownSetting {
+	m := map[string]ownSetting{}
+	for _, s := range list {
+		m[s.Key] = s
+	}
+	return m
+}
+
+func (a *App) ownSettingsPage() {
+	kit.Title(locales.PageSettings())
+	msgs := locales.In(ui.Current().Locale())
+	list := a.ownSettings()
+	byKey := ownByKey(list)
+	sections(func() []string { return a.ownKeys(list) }, func(k string) string { return groupName(byKey[k].Option, msgs) },
+		func(k string) { byKey[k].row() })
+}
+
+func (a *App) languageRow() {
 	tags := append([]string{""}, locales.Catalog.Languages()...)
 	labels := make([]string, len(tags))
-	chosen := 0
 	for i, tag := range tags {
 		labels[i] = locales.LanguageSystem()
 		if tag != "" {
 			labels[i] = i18n.Autonym(tag)
 		}
-		if tag == a.Language {
-			chosen = i
-		}
 	}
+	chosen := ui.NewSignal(max(slices.Index(tags, a.Language), 0))
 	label := locales.LanguageLabel()
-	settingRow(c, "language", func() {
-		rowHead(c, label, "", func() {
-			if kit.Segmented(c, "language", &chosen, labels...).Label(label).Changed() {
-				a.Language = tags[chosen]
+	settingRow(func() {
+		rowHead(label, "", func() {
+			kit.Segmented("language", chosen, labels...).Label(label).OnChange(func() {
+				a.Language = tags[chosen.Peek()]
 				a.SetLanguage(a.Language)
-			}
+			})
 		})
 	})
 }
 
-func (a *App) themeRow(c *ui.Context) {
+func (a *App) themeRow() {
 	names := []string{"", ThemeLight, ThemeDark}
-	chosen := max(slices.Index(names, a.Theme), 0)
+	chosen := ui.NewSignal(max(slices.Index(names, a.Theme), 0))
 	label := locales.ThemeLabel()
-	settingRow(c, "theme", func() {
-		rowHead(c, label, "", func() {
-			if kit.Segmented(c, "theme", &chosen, locales.ThemeSystem(), locales.ThemeLight(), locales.ThemeDark()).Label(label).Changed() {
-				a.Theme = names[chosen]
+	settingRow(func() {
+		rowHead(label, "", func() {
+			kit.Segmented("theme", chosen, locales.ThemeSystem(), locales.ThemeLight(), locales.ThemeDark()).Label(label).OnChange(func() {
+				a.Theme = names[chosen.Peek()]
 				a.SetTheme(a.Theme)
-			}
+			})
 		})
 	})
 }
 
-func (a *App) keepRow(c *ui.Context) {
+func (a *App) keepRow() {
 	label := locales.UpdatesKeep()
-	settingRow(c, "keep", func() {
-		rowHead(c, label, locales.UpdatesKeepHelp(), func() {
-			on := !a.in.State.DiscardReplaced
-			if ui.Switch(c.Key("control"), &on).Label(label).Disabled(a.busy).Changed() {
-				a.setKeep(on)
-			}
+	settingRow(func() {
+		rowHead(label, locales.UpdatesKeepHelp(), func() {
+			on := follow(func() bool { return !a.state().DiscardReplaced })
+			ui.Switch(on, "").Key("control").Label(label).Disabled(a.busy).OnChange(func() { a.setKeep(on.Peek()) })
 		})
 	})
 }
 
 // diffRow drops the updates found so far: a check with the kept package
 // can offer a differential update instead.
-func (a *App) diffRow(c *ui.Context) {
+func (a *App) diffRow() {
 	label := locales.UpdatesDiff()
-	settingRow(c, "diff", func() {
-		rowHead(c, label, locales.UpdatesDiffHelp(), func() {
-			on := a.in.State.DiffUpdates
-			if ui.Switch(c.Key("control"), &on).Label(label).Disabled(a.busy).Changed() {
-				a.setState(func(s *install.State) { s.DiffUpdates = on })
-			}
+	settingRow(func() {
+		rowHead(label, locales.UpdatesDiffHelp(), func() {
+			on := follow(func() bool { return a.state().DiffUpdates })
+			ui.Switch(on, "").Key("control").Label(label).Disabled(a.busy).OnChange(func() {
+				v := on.Peek()
+				a.setState(func(s *install.State) { s.DiffUpdates = v })
+			})
 		})
 	})
 }
 
-func (a *App) hostRow(c *ui.Context) {
+func (a *App) hostRow() {
 	hosts := append([]string{""}, install.DownloadHosts...)
 	labels := append([]string{locales.HostAutomatic()}, install.DownloadHosts...)
-	chosen := max(slices.Index(hosts, a.in.State.DownloadHost), 0)
+	chosen := follow(func() int { return max(slices.Index(hosts, a.state().DownloadHost), 0) })
 	label := locales.UpdatesHost()
-	settingRow(c, "host", func() {
-		rowHead(c, label, "", func() {
-			if kit.Segmented(c, "host", &chosen, labels...).Label(label).Changed() {
-				a.setState(func(s *install.State) { s.DownloadHost = hosts[chosen] })
-			}
+	settingRow(func() {
+		rowHead(label, "", func() {
+			kit.Segmented("host", chosen, labels...).Label(label).OnChange(func() {
+				host := hosts[chosen.Peek()]
+				a.setState(func(s *install.State) { s.DownloadHost = host })
+			})
 		})
 	})
 }
 
-func (a *App) channelRow(c *ui.Context) {
+func (a *App) channelRow() {
 	labels := make([]string, len(omaha.Channels))
-	chosen := 0
 	for i, ch := range omaha.Channels {
 		labels[i] = channelLabel(ch)
-		if ch == a.in.State.Channel {
-			chosen = i
-		}
 	}
+	chosen := follow(func() int { return max(slices.Index(omaha.Channels, a.state().Channel), 0) })
 	label := locales.UpdatesChannel()
-	settingRow(c, "channel", func() {
-		rowHead(c, label, locales.UpdatesChannelHelp(), func() {
-			if kit.Segmented(c, "channel", &chosen, labels...).Label(label).Changed() {
-				ch := omaha.Channels[chosen]
+	settingRow(func() {
+		rowHead(label, locales.UpdatesChannelHelp(), func() {
+			kit.Segmented("channel", chosen, labels...).Label(label).OnChange(func() {
+				ch := omaha.Channels[chosen.Peek()]
 				a.setState(func(s *install.State) {
 					s.Channel = ch
 					s.Approved = ""
 				})
-			}
+			})
 		})
 	})
 }
 
-func (a *App) policyRow(c *ui.Context) {
+func (a *App) policyRow() {
 	label := locales.UpdatesPolicy()
-	settingRow(c, "policy", func() {
-		rowHead(c, label, locales.UpdatesPolicyHelp(), func() {})
-		if !a.in.ManagesUpdates {
-			ui.Text(c, locales.UpdatesPolicyNeedsPlus()).TextColor(c.Theme().Warning)
-		}
-		chosen := a.in.State.Policy
-		policyRadios(c, &chosen, !a.in.ManagesUpdates, a.setPolicy)
+	managed := func() bool { return a.inst().ManagesUpdates }
+	settingRow(func() {
+		rowHead(label, locales.UpdatesPolicyHelp(), func() {})
+		ui.Show(func() bool { return !managed() }, func() {
+			ui.Text(locales.UpdatesPolicyNeedsPlus()).Style(warning)
+		})
+		chosen := follow(func() install.Policy { return a.state().Policy })
+		policyRadios(chosen, func() bool { return !managed() }, func(p install.Policy) {
+			a.setPolicy(p)
+			// A policy that failed to apply shows the one in force.
+			chosen.Set(a.state().Policy)
+		})
 	})
 }
 
-func policyRadios(c *ui.Context, chosen *install.Policy, disabled bool, changed func(install.Policy)) {
-	ui.RadioGroup(c.Key("control"), func() {
+// policyRadios chooses an update policy into chosen; changed, unless nil,
+// runs as the user chooses one.
+func policyRadios[V ui.BoolValue](chosen *ui.Signal[install.Policy], disabled V, changed func(install.Policy)) {
+	ui.RadioGroup(func() {
 		for _, p := range install.Policies {
-			if ui.Radio(c.Key(p), chosen, p, policyLabel(p)).Disabled(disabled).Changed() {
-				changed(p)
+			r := ui.Radio(chosen, p, policyLabel(p)).Disabled(disabled)
+			if changed != nil {
+				r.OnChange(func() { changed(p) })
 			}
 		}
-	}).Gap(6).Label(locales.UpdatesPolicy())
+	}).Key("control").Style(s.Gap(6)).Label(locales.UpdatesPolicy())
 }
 
-func (a *App) intervalRow(c *ui.Context) {
+func (a *App) intervalRow() {
 	labels := []string{locales.IntervalHourly(), locales.IntervalThreeHours(), locales.IntervalDaily()}
-	chosen := max(slices.Index(install.CheckHours, cmp.Or(a.in.State.CheckHours, install.DefaultCheckHours)), 0)
+	chosen := follow(func() int {
+		return max(slices.Index(install.CheckHours, cmp.Or(a.state().CheckHours, install.DefaultCheckHours)), 0)
+	})
 	label := locales.UpdatesInterval()
-	settingRow(c, "interval", func() {
-		rowHead(c, label, "", func() {
-			if kit.Segmented(c, "interval", &chosen, labels...).Label(label).Changed() {
-				a.setCheckHours(install.CheckHours[chosen])
-			}
+	settingRow(func() {
+		rowHead(label, "", func() {
+			kit.Segmented("interval", chosen, labels...).Label(label).OnChange(func() {
+				a.setCheckHours(install.CheckHours[chosen.Peek()])
+			})
 		})
 	})
 }
@@ -1289,122 +1469,104 @@ func searchLangs() []locales.Messages {
 	return langs
 }
 
-func (a *App) searchResults(c *ui.Context) {
-	kit.Title(c, locales.SearchResults(a.query))
+func (a *App) searchResults(query string) {
+	kit.Title(locales.SearchResults(query))
 	langs := searchLangs()
-	var own []ownSetting
-	for _, s := range a.ownSettings() {
-		if s.Matches(a.query, langs...) {
-			own = append(own, s)
+	list := a.ownSettings()
+	var matching []ownSetting
+	for _, s := range list {
+		if s.Matches(query, langs...) {
+			matching = append(matching, s)
 		}
 	}
+	byKey := ownByKey(matching)
+	own := ui.NewMemoFunc(func() []string { return a.ownKeys(matching) }, slices.Equal)
 	var found []options.Option
 	for _, o := range options.All {
-		if o.Matches(a.query, langs...) {
+		if o.Matches(query, langs...) {
 			found = append(found, o)
 		}
 	}
-	if len(own) > 0 {
-		kit.Panel(c.Key("own"), func() {
-			for _, s := range own {
-				s.row(c)
+	ui.Show(func() bool { return len(own.Get()) > 0 }, func() {
+		kit.Panel(func() {
+			ui.For(own, func(k string) string { return k }, func(k string) { byKey[k].row() })
+		})
+	})
+	if len(found) == 0 {
+		ui.Show(func() bool { return len(own.Get()) == 0 }, func() { kit.Muted(locales.SearchNone(query)) })
+		return
+	}
+	a.whenEditable(func() {
+		kit.Panel(func() {
+			for _, o := range found {
+				a.optionRow(o)
 			}
 		})
-	}
-	if len(found) == 0 {
-		if len(own) == 0 {
-			kit.Muted(c, locales.SearchNone(a.query))
-		}
-		return
-	}
-	if !a.ready(c) {
-		return
-	}
-	kit.Panel(c.Key("options"), func() {
-		for _, o := range found {
-			a.optionRow(c, o)
-		}
 	})
 }
 
-func (a *App) pendingBar(c *ui.Context) {
-	n := a.pending()
-	if n == 0 {
-		return
-	}
-	t := c.Theme()
-	ui.Column(c.Key("pending")).Background(t.Surface).Transition(kit.RowMotion).Children(func() {
-		ui.Divider(c)
-		ui.Column(c).Padding(12, kit.PageSide).AlignItems(ui.Center).Children(func() {
-			ui.Row(c).Gap(12).AlignItems(ui.Center).FillWidth().MaxWidth(kit.ContentWidth).Children(func() {
-				ui.Column(c).Grow(1).MinWidth(0).Gap(2).Children(func() {
-					ui.Text(c, locales.PendingCount(n)).FontWeight(600)
-					kit.Muted(c, locales.PendingHint())
+func (a *App) pendingBar() {
+	n := ui.NewMemo(a.pending)
+	ui.Show(func() bool { return n.Get() > 0 }, func() {
+		ui.Column().Key("pending").Style(s.Background(s.Palette.Surface), kit.RowMotion).Children(func() {
+			ui.Divider()
+			ui.Column().Style(s.Padding(12, kit.PageSide), s.Align(s.Center)).Children(func() {
+				ui.Row().Style(s.Gap(12), s.Align(s.Center), s.Width(s.Fill), s.MaxWidth(kit.ContentWidth)).Children(func() {
+					ui.Column().Style(rowText).Children(func() {
+						ui.Text(func() string { return locales.PendingCount(n.Get()) }).Style(s.FontWeight(600))
+						kit.Muted(locales.PendingHint())
+					})
+					ui.Button(locales.ReviewButton()).OnClick(a.startReview)
+					ui.Button(locales.DiscardButton()).Disabled(a.busy).OnClick(a.discard)
+					ui.PrimaryButton(locales.SaveButton()).Key("save").Tooltip("Ctrl+S").
+						Disabled(func() bool { return a.invalid() || a.busy.Get() }).OnClick(func() { a.save(false) })
 				})
-				if ui.Button(c, locales.ReviewButton()).Clicked() {
-					a.startReview()
-				}
-				if ui.Button(c, locales.DiscardButton()).Disabled(a.busy).Clicked() {
-					a.discard()
-				}
-				if ui.PrimaryButton(c.Key("save"), locales.SaveButton()).Tooltip("Ctrl+S").Disabled(a.invalid() || a.busy).Clicked() {
-					a.save(false)
-				}
 			})
 		})
 	})
 }
 
-func (a *App) reviewView(c *ui.Context) {
-	ui.Column(c).Padding(kit.Top(c), kit.PageSide, 8).Gap(4).Children(func() {
-		kit.Title(c, locales.ReviewTitle())
-		kit.Muted(c, locales.ReviewDetail(a.iniPath, a.draft.Encoding().String())).Selectable()
+func (a *App) reviewView() {
+	ui.Column().Style(kit.TopPadding(kit.PageSide, 8, kit.PageSide), s.Gap(4)).Children(func() {
+		kit.Title(locales.ReviewTitle())
+		kit.Muted(locales.ReviewDetail(a.iniPath, a.draft.Peek().Encoding().String())).Selectable()
 	})
-	editor.DiffView(c, a.review).Grow(1).FillWidth()
-	ui.Row(c).Gap(12).Padding(12, 32).Justify(ui.End).Children(func() {
-		if ui.Button(c, locales.BackButton()).Clicked() {
-			a.review = nil
-		}
-		if ui.PrimaryButton(c.Key("save"), locales.SaveButton()).Tooltip("Ctrl+S").Disabled(a.invalid()).Clicked() {
-			a.save(false)
-		}
+	editor.DiffView(a.review.Peek()).Style(s.Grow(1), s.Width(s.Fill))
+	ui.Row().Style(s.Gap(12), s.Padding(12, 32), s.Justify(s.End)).Children(func() {
+		ui.Button(locales.BackButton()).OnClick(func() { a.review.Set(nil) })
+		ui.PrimaryButton(locales.SaveButton()).Key("save").Tooltip("Ctrl+S").Disabled(a.invalid).OnClick(func() { a.save(false) })
 	})
 }
 
-func (a *App) rawView(c *ui.Context) {
-	raw := a.raw // Done ends the editing in this frame
-	ui.Row(c).Padding(kit.Top(c), kit.PageSide, 8).Gap(12).AlignItems(ui.Center).Children(func() {
-		ui.Column(c).Grow(1).Children(func() {
-			kit.Title(c, locales.RawTitle())
-			kit.Muted(c, a.iniPath).Selectable()
+func (a *App) rawView() {
+	ui.Row().Style(kit.TopPadding(kit.PageSide, 8, kit.PageSide), s.Gap(12), s.Align(s.Center)).Children(func() {
+		ui.Column().Style(s.Grow(1)).Children(func() {
+			kit.Title(locales.RawTitle())
+			kit.Muted(a.iniPath).Selectable()
 		})
-		if ui.PrimaryButton(c.Key("done"), locales.DoneButton()).Clicked() {
-			a.endRaw()
-		}
+		ui.PrimaryButton(locales.DoneButton()).Key("done").OnClick(a.endRaw)
 	})
-	if a.rawErr != nil {
-		ui.Text(c, a.rawErr.Error()).TextColor(c.Theme().Danger).Padding(0, 32)
-	}
-	editor.View(c, raw).Grow(1).FillWidth()
+	ui.Show(func() bool { return a.rawErr.Get() != nil }, func() {
+		ui.Text(func() string { return errText(a.rawErr.Get()) }).Style(danger, s.Padding(0, 32))
+	})
+	editor.View(a.raw.Peek()).Style(s.Grow(1), s.Width(s.Fill))
 }
 
-func (a *App) about(c *ui.Context) {
-	kit.Title(c, locales.PageAbout())
-	ui.Row(c).Gap(16).AlignItems(ui.Center).Padding(8, 0, 12).Children(func() {
-		ui.Image(c, appIcon).Size(64, 64).Shrink(0)
-		ui.Column(c).Gap(2).MinWidth(0).Children(func() {
-			ui.Text(c, locales.AppTitle()).FontSize(20).FontWeight(600)
-			ui.Text(c, locales.AboutBody())
-			kit.Muted(c, locales.AboutVersion(a.version)).Selectable()
-			if ui.Button(c.Key("self-update"), locales.CheckButton()).Disabled(a.busy).Clicked() {
-				a.CheckForUpdates()
-			}
+func (a *App) about() {
+	kit.Title(locales.PageAbout())
+	ui.Row().Style(s.Gap(16), s.Align(s.Center), s.Padding(8, 0, 12)).Children(func() {
+		ui.Image(appIcon).Style(s.Width(64), s.Height(64), s.NoShrink(true))
+		ui.Column().Style(s.Gap(2), s.MinWidth(0)).Children(func() {
+			ui.Text(locales.AppTitle()).Style(s.FontSize(20), s.FontWeight(600))
+			ui.Text(locales.AboutBody())
+			kit.Muted(locales.AboutVersion(a.version)).Selectable()
+			ui.Button(locales.CheckButton()).Key("self-update").Disabled(a.busy).OnClick(func() { a.CheckForUpdates() })
 		})
 	})
-	kit.Panel(c.Key("links"), func() {
+	kit.Panel(func() {
 		project := func(name, url string) {
-			settingRow(c, name, func() {
-				rowHead(c, name, "", func() { kit.Link(c, "GitHub", url) })
+			settingRow(func() {
+				rowHead(name, "", func() { kit.Link("GitHub", url) })
 			})
 		}
 		project(locales.AppTitle(), "https://github.com/Bush2021/pitstop")

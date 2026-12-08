@@ -37,7 +37,9 @@ func In(locale string) Messages { return Messages{locale} }
 
 // AppTitle says "Pitstop"
 // in the language the app shows.
-func AppTitle() string { return In(i18n.Locale()).AppTitle() }
+func AppTitle() string {
+	return i18n.Say(func(l string) string { return In(l).AppTitle() })
+}
 
 // AppTitle says "Pitstop"
 // in the language of msgs.
@@ -47,7 +49,9 @@ func (msgs Messages) AppTitle() string {
 
 // SearchPlaceholder says "Find a setting"
 // in the language the app shows.
-func SearchPlaceholder() string { return In(i18n.Locale()).SearchPlaceholder() }
+func SearchPlaceholder() string {
+	return i18n.Say(func(l string) string { return In(l).SearchPlaceholder() })
+}
 
 // SearchPlaceholder says "Find a setting"
 // in the language of msgs.
@@ -57,7 +61,9 @@ func (msgs Messages) SearchPlaceholder() string {
 
 // SearchResults says "Results for “{query}”"
 // in the language the app shows.
-func SearchResults(query string) string { return In(i18n.Locale()).SearchResults(query) }
+func SearchResults(query string) string {
+	return i18n.Say(func(l string) string { return In(l).SearchResults(query) })
+}
 
 // SearchResults says "Results for “{query}”"
 // in the language of msgs.
@@ -67,7 +73,9 @@ func (msgs Messages) SearchResults(query string) string {
 
 // SearchNone says "No setting matches “{query}”."
 // in the language the app shows.
-func SearchNone(query string) string { return In(i18n.Locale()).SearchNone(query) }
+func SearchNone(query string) string {
+	return i18n.Say(func(l string) string { return In(l).SearchNone(query) })
+}
 
 // SearchNone says "No setting matches “{query}”."
 // in the language of msgs.
@@ -77,7 +85,9 @@ func (msgs Messages) SearchNone(query string) string {
 
 // PageOverview says "Overview"
 // in the language the app shows.
-func PageOverview() string { return In(i18n.Locale()).PageOverview() }
+func PageOverview() string {
+	return i18n.Say(func(l string) string { return In(l).PageOverview() })
+}
 
 // PageOverview says "Overview"
 // in the language of msgs.
@@ -87,7 +97,9 @@ func (msgs Messages) PageOverview() string {
 
 // PageTabs says "Tabs & mouse"
 // in the language the app shows.
-func PageTabs() string { return In(i18n.Locale()).PageTabs() }
+func PageTabs() string {
+	return i18n.Say(func(l string) string { return In(l).PageTabs() })
+}
 
 // PageTabs says "Tabs & mouse"
 // in the language of msgs.
@@ -97,7 +109,9 @@ func (msgs Messages) PageTabs() string {
 
 // PageKeyboard says "Keyboard"
 // in the language the app shows.
-func PageKeyboard() string { return In(i18n.Locale()).PageKeyboard() }
+func PageKeyboard() string {
+	return i18n.Say(func(l string) string { return In(l).PageKeyboard() })
+}
 
 // PageKeyboard says "Keyboard"
 // in the language of msgs.
@@ -107,7 +121,9 @@ func (msgs Messages) PageKeyboard() string {
 
 // PageStartup says "Startup"
 // in the language the app shows.
-func PageStartup() string { return In(i18n.Locale()).PageStartup() }
+func PageStartup() string {
+	return i18n.Say(func(l string) string { return In(l).PageStartup() })
+}
 
 // PageStartup says "Startup"
 // in the language of msgs.
@@ -117,7 +133,9 @@ func (msgs Messages) PageStartup() string {
 
 // PageAdvanced says "Advanced"
 // in the language the app shows.
-func PageAdvanced() string { return In(i18n.Locale()).PageAdvanced() }
+func PageAdvanced() string {
+	return i18n.Say(func(l string) string { return In(l).PageAdvanced() })
+}
 
 // PageAdvanced says "Advanced"
 // in the language of msgs.
@@ -127,7 +145,9 @@ func (msgs Messages) PageAdvanced() string {
 
 // PageSettings says "Settings"
 // in the language the app shows.
-func PageSettings() string { return In(i18n.Locale()).PageSettings() }
+func PageSettings() string {
+	return i18n.Say(func(l string) string { return In(l).PageSettings() })
+}
 
 // PageSettings says "Settings"
 // in the language of msgs.
@@ -137,7 +157,9 @@ func (msgs Messages) PageSettings() string {
 
 // PageAbout says "About"
 // in the language the app shows.
-func PageAbout() string { return In(i18n.Locale()).PageAbout() }
+func PageAbout() string {
+	return i18n.Say(func(l string) string { return In(l).PageAbout() })
+}
 
 // PageAbout says "About"
 // in the language of msgs.
@@ -147,7 +169,9 @@ func (msgs Messages) PageAbout() string {
 
 // ChannelStable says "Stable"
 // in the language the app shows.
-func ChannelStable() string { return In(i18n.Locale()).ChannelStable() }
+func ChannelStable() string {
+	return i18n.Say(func(l string) string { return In(l).ChannelStable() })
+}
 
 // ChannelStable says "Stable"
 // in the language of msgs.
@@ -157,7 +181,9 @@ func (msgs Messages) ChannelStable() string {
 
 // ChannelBeta says "Beta"
 // in the language the app shows.
-func ChannelBeta() string { return In(i18n.Locale()).ChannelBeta() }
+func ChannelBeta() string {
+	return i18n.Say(func(l string) string { return In(l).ChannelBeta() })
+}
 
 // ChannelBeta says "Beta"
 // in the language of msgs.
@@ -167,7 +193,9 @@ func (msgs Messages) ChannelBeta() string {
 
 // ChannelDev says "Dev"
 // in the language the app shows.
-func ChannelDev() string { return In(i18n.Locale()).ChannelDev() }
+func ChannelDev() string {
+	return i18n.Say(func(l string) string { return In(l).ChannelDev() })
+}
 
 // ChannelDev says "Dev"
 // in the language of msgs.
@@ -177,7 +205,9 @@ func (msgs Messages) ChannelDev() string {
 
 // ChannelCanary says "Canary"
 // in the language the app shows.
-func ChannelCanary() string { return In(i18n.Locale()).ChannelCanary() }
+func ChannelCanary() string {
+	return i18n.Say(func(l string) string { return In(l).ChannelCanary() })
+}
 
 // ChannelCanary says "Canary"
 // in the language of msgs.
@@ -187,7 +217,9 @@ func (msgs Messages) ChannelCanary() string {
 
 // SetupTitle says "No portable Chrome here"
 // in the language the app shows.
-func SetupTitle() string { return In(i18n.Locale()).SetupTitle() }
+func SetupTitle() string {
+	return i18n.Say(func(l string) string { return In(l).SetupTitle() })
+}
 
 // SetupTitle says "No portable Chrome here"
 // in the language of msgs.
@@ -197,7 +229,9 @@ func (msgs Messages) SetupTitle() string {
 
 // SetupBody says "{folder}. A Data folder already there stays as it is."
 // in the language the app shows.
-func SetupBody(folder string) string { return In(i18n.Locale()).SetupBody(folder) }
+func SetupBody(folder string) string {
+	return i18n.Say(func(l string) string { return In(l).SetupBody(folder) })
+}
 
 // SetupBody says "{folder}. A Data folder already there stays as it is."
 // in the language of msgs.
@@ -207,7 +241,9 @@ func (msgs Messages) SetupBody(folder string) string {
 
 // SetupChannel says "Channel"
 // in the language the app shows.
-func SetupChannel() string { return In(i18n.Locale()).SetupChannel() }
+func SetupChannel() string {
+	return i18n.Say(func(l string) string { return In(l).SetupChannel() })
+}
 
 // SetupChannel says "Channel"
 // in the language of msgs.
@@ -217,7 +253,9 @@ func (msgs Messages) SetupChannel() string {
 
 // SetupArch says "Architecture"
 // in the language the app shows.
-func SetupArch() string { return In(i18n.Locale()).SetupArch() }
+func SetupArch() string {
+	return i18n.Say(func(l string) string { return In(l).SetupArch() })
+}
 
 // SetupArch says "Architecture"
 // in the language of msgs.
@@ -227,7 +265,9 @@ func (msgs Messages) SetupArch() string {
 
 // SetupButton says "Set up"
 // in the language the app shows.
-func SetupButton() string { return In(i18n.Locale()).SetupButton() }
+func SetupButton() string {
+	return i18n.Say(func(l string) string { return In(l).SetupButton() })
+}
 
 // SetupButton says "Set up"
 // in the language of msgs.
@@ -237,7 +277,9 @@ func (msgs Messages) SetupButton() string {
 
 // ChromeTitle says "Google Chrome {version}"
 // in the language the app shows.
-func ChromeTitle(version string) string { return In(i18n.Locale()).ChromeTitle(version) }
+func ChromeTitle(version string) string {
+	return i18n.Say(func(l string) string { return In(l).ChromeTitle(version) })
+}
 
 // ChromeTitle says "Google Chrome {version}"
 // in the language of msgs.
@@ -248,7 +290,7 @@ func (msgs Messages) ChromeTitle(version string) string {
 // ChromeDetail says "{channel} · {arch}"
 // in the language the app shows.
 func ChromeDetail(channel string, arch string) string {
-	return In(i18n.Locale()).ChromeDetail(channel, arch)
+	return i18n.Say(func(l string) string { return In(l).ChromeDetail(channel, arch) })
 }
 
 // ChromeDetail says "{channel} · {arch}"
@@ -259,7 +301,9 @@ func (msgs Messages) ChromeDetail(channel string, arch string) string {
 
 // PlusTitle says "Chrome++ Next {version}"
 // in the language the app shows.
-func PlusTitle(version string) string { return In(i18n.Locale()).PlusTitle(version) }
+func PlusTitle(version string) string {
+	return i18n.Say(func(l string) string { return In(l).PlusTitle(version) })
+}
 
 // PlusTitle says "Chrome++ Next {version}"
 // in the language of msgs.
@@ -269,7 +313,9 @@ func (msgs Messages) PlusTitle(version string) string {
 
 // PlusNotInstalled says "Chrome++ Next is not set up"
 // in the language the app shows.
-func PlusNotInstalled() string { return In(i18n.Locale()).PlusNotInstalled() }
+func PlusNotInstalled() string {
+	return i18n.Say(func(l string) string { return In(l).PlusNotInstalled() })
+}
 
 // PlusNotInstalled says "Chrome++ Next is not set up"
 // in the language of msgs.
@@ -279,7 +325,9 @@ func (msgs Messages) PlusNotInstalled() string {
 
 // PlusVersionDLL says "Loaded as version.dll"
 // in the language the app shows.
-func PlusVersionDLL() string { return In(i18n.Locale()).PlusVersionDLL() }
+func PlusVersionDLL() string {
+	return i18n.Say(func(l string) string { return In(l).PlusVersionDLL() })
+}
 
 // PlusVersionDLL says "Loaded as version.dll"
 // in the language of msgs.
@@ -289,7 +337,9 @@ func (msgs Messages) PlusVersionDLL() string {
 
 // PlusSetDLL says "Loaded by chrome.exe through setdll, as {dll}"
 // in the language the app shows.
-func PlusSetDLL(dll string) string { return In(i18n.Locale()).PlusSetDLL(dll) }
+func PlusSetDLL(dll string) string {
+	return i18n.Say(func(l string) string { return In(l).PlusSetDLL(dll) })
+}
 
 // PlusSetDLL says "Loaded by chrome.exe through setdll, as {dll}"
 // in the language of msgs.
@@ -299,7 +349,9 @@ func (msgs Messages) PlusSetDLL(dll string) string {
 
 // StatusUpToDate says "Up to date"
 // in the language the app shows.
-func StatusUpToDate() string { return In(i18n.Locale()).StatusUpToDate() }
+func StatusUpToDate() string {
+	return i18n.Say(func(l string) string { return In(l).StatusUpToDate() })
+}
 
 // StatusUpToDate says "Up to date"
 // in the language of msgs.
@@ -310,7 +362,7 @@ func (msgs Messages) StatusUpToDate() string {
 // StatusAvailable says "{version} is available ({size})"
 // in the language the app shows.
 func StatusAvailable(version string, size string) string {
-	return In(i18n.Locale()).StatusAvailable(version, size)
+	return i18n.Say(func(l string) string { return In(l).StatusAvailable(version, size) })
 }
 
 // StatusAvailable says "{version} is available ({size})"
@@ -321,7 +373,9 @@ func (msgs Messages) StatusAvailable(version string, size string) string {
 
 // StatusStaged says "{version} is ready and goes in when Chrome restarts"
 // in the language the app shows.
-func StatusStaged(version string) string { return In(i18n.Locale()).StatusStaged(version) }
+func StatusStaged(version string) string {
+	return i18n.Say(func(l string) string { return In(l).StatusStaged(version) })
+}
 
 // StatusStaged says "{version} is ready and goes in when Chrome restarts"
 // in the language of msgs.
@@ -331,7 +385,9 @@ func (msgs Messages) StatusStaged(version string) string {
 
 // StatusUnsettled says "Pitstop hasn't finished putting away the replaced version. It keeps trying."
 // in the language the app shows.
-func StatusUnsettled() string { return In(i18n.Locale()).StatusUnsettled() }
+func StatusUnsettled() string {
+	return i18n.Say(func(l string) string { return In(l).StatusUnsettled() })
+}
 
 // StatusUnsettled says "Pitstop hasn't finished putting away the replaced version. It keeps trying."
 // in the language of msgs.
@@ -341,7 +397,9 @@ func (msgs Messages) StatusUnsettled() string {
 
 // StatusWaiting says "{version} will be applied after you close Chrome"
 // in the language the app shows.
-func StatusWaiting(version string) string { return In(i18n.Locale()).StatusWaiting(version) }
+func StatusWaiting(version string) string {
+	return i18n.Say(func(l string) string { return In(l).StatusWaiting(version) })
+}
 
 // StatusWaiting says "{version} will be applied after you close Chrome"
 // in the language of msgs.
@@ -351,7 +409,9 @@ func (msgs Messages) StatusWaiting(version string) string {
 
 // StatusNotApplied says "{version} isn't applied yet"
 // in the language the app shows.
-func StatusNotApplied(version string) string { return In(i18n.Locale()).StatusNotApplied(version) }
+func StatusNotApplied(version string) string {
+	return i18n.Say(func(l string) string { return In(l).StatusNotApplied(version) })
+}
 
 // StatusNotApplied says "{version} isn't applied yet"
 // in the language of msgs.
@@ -361,7 +421,9 @@ func (msgs Messages) StatusNotApplied(version string) string {
 
 // CheckButton says "Check for updates"
 // in the language the app shows.
-func CheckButton() string { return In(i18n.Locale()).CheckButton() }
+func CheckButton() string {
+	return i18n.Say(func(l string) string { return In(l).CheckButton() })
+}
 
 // CheckButton says "Check for updates"
 // in the language of msgs.
@@ -371,7 +433,9 @@ func (msgs Messages) CheckButton() string {
 
 // UpdateButton says "Update to {version}"
 // in the language the app shows.
-func UpdateButton(version string) string { return In(i18n.Locale()).UpdateButton(version) }
+func UpdateButton(version string) string {
+	return i18n.Say(func(l string) string { return In(l).UpdateButton(version) })
+}
 
 // UpdateButton says "Update to {version}"
 // in the language of msgs.
@@ -381,7 +445,9 @@ func (msgs Messages) UpdateButton(version string) string {
 
 // InstallPlusButton says "Set up Chrome++ Next {version}"
 // in the language the app shows.
-func InstallPlusButton(version string) string { return In(i18n.Locale()).InstallPlusButton(version) }
+func InstallPlusButton(version string) string {
+	return i18n.Say(func(l string) string { return In(l).InstallPlusButton(version) })
+}
 
 // InstallPlusButton says "Set up Chrome++ Next {version}"
 // in the language of msgs.
@@ -391,7 +457,9 @@ func (msgs Messages) InstallPlusButton(version string) string {
 
 // PhaseCheck says "Checking for updates"
 // in the language the app shows.
-func PhaseCheck() string { return In(i18n.Locale()).PhaseCheck() }
+func PhaseCheck() string {
+	return i18n.Say(func(l string) string { return In(l).PhaseCheck() })
+}
 
 // PhaseCheck says "Checking for updates"
 // in the language of msgs.
@@ -401,7 +469,9 @@ func (msgs Messages) PhaseCheck() string {
 
 // PhaseDownload says "Downloading"
 // in the language the app shows.
-func PhaseDownload() string { return In(i18n.Locale()).PhaseDownload() }
+func PhaseDownload() string {
+	return i18n.Say(func(l string) string { return In(l).PhaseDownload() })
+}
 
 // PhaseDownload says "Downloading"
 // in the language of msgs.
@@ -411,7 +481,9 @@ func (msgs Messages) PhaseDownload() string {
 
 // PhaseDecode says "Decompressing the download"
 // in the language the app shows.
-func PhaseDecode() string { return In(i18n.Locale()).PhaseDecode() }
+func PhaseDecode() string {
+	return i18n.Say(func(l string) string { return In(l).PhaseDecode() })
+}
 
 // PhaseDecode says "Decompressing the download"
 // in the language of msgs.
@@ -421,7 +493,9 @@ func (msgs Messages) PhaseDecode() string {
 
 // PhaseUnpack says "Extracting Chrome's files"
 // in the language the app shows.
-func PhaseUnpack() string { return In(i18n.Locale()).PhaseUnpack() }
+func PhaseUnpack() string {
+	return i18n.Say(func(l string) string { return In(l).PhaseUnpack() })
+}
 
 // PhaseUnpack says "Extracting Chrome's files"
 // in the language of msgs.
@@ -431,7 +505,9 @@ func (msgs Messages) PhaseUnpack() string {
 
 // PhaseVerify says "Checking signatures"
 // in the language the app shows.
-func PhaseVerify() string { return In(i18n.Locale()).PhaseVerify() }
+func PhaseVerify() string {
+	return i18n.Say(func(l string) string { return In(l).PhaseVerify() })
+}
 
 // PhaseVerify says "Checking signatures"
 // in the language of msgs.
@@ -441,7 +517,9 @@ func (msgs Messages) PhaseVerify() string {
 
 // PhaseDiff says "Applying the differential update"
 // in the language the app shows.
-func PhaseDiff() string { return In(i18n.Locale()).PhaseDiff() }
+func PhaseDiff() string {
+	return i18n.Say(func(l string) string { return In(l).PhaseDiff() })
+}
 
 // PhaseDiff says "Applying the differential update"
 // in the language of msgs.
@@ -451,7 +529,9 @@ func (msgs Messages) PhaseDiff() string {
 
 // PhaseApply says "Applying changes"
 // in the language the app shows.
-func PhaseApply() string { return In(i18n.Locale()).PhaseApply() }
+func PhaseApply() string {
+	return i18n.Say(func(l string) string { return In(l).PhaseApply() })
+}
 
 // PhaseApply says "Applying changes"
 // in the language of msgs.
@@ -462,7 +542,7 @@ func (msgs Messages) PhaseApply() string {
 // ProgressBytes says "{done} of {total}"
 // in the language the app shows.
 func ProgressBytes(done string, total string) string {
-	return In(i18n.Locale()).ProgressBytes(done, total)
+	return i18n.Say(func(l string) string { return In(l).ProgressBytes(done, total) })
 }
 
 // ProgressBytes says "{done} of {total}"
@@ -474,7 +554,7 @@ func (msgs Messages) ProgressBytes(done string, total string) string {
 // ProgressSpeed says "{done} of {total} · {speed}/s"
 // in the language the app shows.
 func ProgressSpeed(done string, total string, speed string) string {
-	return In(i18n.Locale()).ProgressSpeed(done, total, speed)
+	return i18n.Say(func(l string) string { return In(l).ProgressSpeed(done, total, speed) })
 }
 
 // ProgressSpeed says "{done} of {total} · {speed}/s"
@@ -485,7 +565,9 @@ func (msgs Messages) ProgressSpeed(done string, total string, speed string) stri
 
 // CancelButton says "Cancel"
 // in the language the app shows.
-func CancelButton() string { return In(i18n.Locale()).CancelButton() }
+func CancelButton() string {
+	return i18n.Say(func(l string) string { return In(l).CancelButton() })
+}
 
 // CancelButton says "Cancel"
 // in the language of msgs.
@@ -495,7 +577,9 @@ func (msgs Messages) CancelButton() string {
 
 // RunningTitle says "Close Chrome to finish"
 // in the language the app shows.
-func RunningTitle() string { return In(i18n.Locale()).RunningTitle() }
+func RunningTitle() string {
+	return i18n.Say(func(l string) string { return In(l).RunningTitle() })
+}
 
 // RunningTitle says "Close Chrome to finish"
 // in the language of msgs.
@@ -505,7 +589,9 @@ func (msgs Messages) RunningTitle() string {
 
 // RunningBody says "Close every Chrome window using this portable folder, then select Try again."
 // in the language the app shows.
-func RunningBody() string { return In(i18n.Locale()).RunningBody() }
+func RunningBody() string {
+	return i18n.Say(func(l string) string { return In(l).RunningBody() })
+}
 
 // RunningBody says "Close every Chrome window using this portable folder, then select Try again."
 // in the language of msgs.
@@ -515,7 +601,9 @@ func (msgs Messages) RunningBody() string {
 
 // RunningElevatedBody says "Chrome is running as administrator, so Pitstop can't close it. Exit Chrome yourself, then select Try again."
 // in the language the app shows.
-func RunningElevatedBody() string { return In(i18n.Locale()).RunningElevatedBody() }
+func RunningElevatedBody() string {
+	return i18n.Say(func(l string) string { return In(l).RunningElevatedBody() })
+}
 
 // RunningElevatedBody says "Chrome is running as administrator, so Pitstop can't close it. Exit Chrome yourself, then select Try again."
 // in the language of msgs.
@@ -525,7 +613,9 @@ func (msgs Messages) RunningElevatedBody() string {
 
 // TryAgainButton says "Try again"
 // in the language the app shows.
-func TryAgainButton() string { return In(i18n.Locale()).TryAgainButton() }
+func TryAgainButton() string {
+	return i18n.Say(func(l string) string { return In(l).TryAgainButton() })
+}
 
 // TryAgainButton says "Try again"
 // in the language of msgs.
@@ -535,7 +625,9 @@ func (msgs Messages) TryAgainButton() string {
 
 // ErrorTitle says "That didn't work"
 // in the language the app shows.
-func ErrorTitle() string { return In(i18n.Locale()).ErrorTitle() }
+func ErrorTitle() string {
+	return i18n.Say(func(l string) string { return In(l).ErrorTitle() })
+}
 
 // ErrorTitle says "That didn't work"
 // in the language of msgs.
@@ -545,7 +637,9 @@ func (msgs Messages) ErrorTitle() string {
 
 // BusyBody says "Another copy of Pitstop is changing this portable folder. Try again once it's done."
 // in the language the app shows.
-func BusyBody() string { return In(i18n.Locale()).BusyBody() }
+func BusyBody() string {
+	return i18n.Say(func(l string) string { return In(l).BusyBody() })
+}
 
 // BusyBody says "Another copy of Pitstop is changing this portable folder. Try again once it's done."
 // in the language of msgs.
@@ -555,7 +649,9 @@ func (msgs Messages) BusyBody() string {
 
 // PatchedBody says "This chrome.exe was patched with setdll to load Chrome++ Next. A new chrome.exe would lose the patch, so Pitstop won'…"
 // in the language the app shows.
-func PatchedBody() string { return In(i18n.Locale()).PatchedBody() }
+func PatchedBody() string {
+	return i18n.Say(func(l string) string { return In(l).PatchedBody() })
+}
 
 // PatchedBody says "This chrome.exe was patched with setdll to load Chrome++ Next. A new chrome.exe would lose the patch, so Pitstop won'…"
 // in the language of msgs.
@@ -565,7 +661,9 @@ func (msgs Messages) PatchedBody() string {
 
 // NetworkTitle says "Couldn't connect"
 // in the language the app shows.
-func NetworkTitle() string { return In(i18n.Locale()).NetworkTitle() }
+func NetworkTitle() string {
+	return i18n.Say(func(l string) string { return In(l).NetworkTitle() })
+}
 
 // NetworkTitle says "Couldn't connect"
 // in the language of msgs.
@@ -575,7 +673,9 @@ func (msgs Messages) NetworkTitle() string {
 
 // NetworkBody says "Pitstop couldn't reach {host}. Check your network connection and try again."
 // in the language the app shows.
-func NetworkBody(host string) string { return In(i18n.Locale()).NetworkBody(host) }
+func NetworkBody(host string) string {
+	return i18n.Say(func(l string) string { return In(l).NetworkBody(host) })
+}
 
 // NetworkBody says "Pitstop couldn't reach {host}. Check your network connection and try again."
 // in the language of msgs.
@@ -585,7 +685,9 @@ func (msgs Messages) NetworkBody(host string) string {
 
 // NetworkBodyNoHost says "The network connection dropped during the download. Check your network connection and try again."
 // in the language the app shows.
-func NetworkBodyNoHost() string { return In(i18n.Locale()).NetworkBodyNoHost() }
+func NetworkBodyNoHost() string {
+	return i18n.Say(func(l string) string { return In(l).NetworkBodyNoHost() })
+}
 
 // NetworkBodyNoHost says "The network connection dropped during the download. Check your network connection and try again."
 // in the language of msgs.
@@ -595,7 +697,9 @@ func (msgs Messages) NetworkBodyNoHost() string {
 
 // ServerTitle says "The server had a problem"
 // in the language the app shows.
-func ServerTitle() string { return In(i18n.Locale()).ServerTitle() }
+func ServerTitle() string {
+	return i18n.Say(func(l string) string { return In(l).ServerTitle() })
+}
 
 // ServerTitle says "The server had a problem"
 // in the language of msgs.
@@ -605,7 +709,9 @@ func (msgs Messages) ServerTitle() string {
 
 // ServerBody says "{host} couldn't answer right now. Try again later."
 // in the language the app shows.
-func ServerBody(host string) string { return In(i18n.Locale()).ServerBody(host) }
+func ServerBody(host string) string {
+	return i18n.Say(func(l string) string { return In(l).ServerBody(host) })
+}
 
 // ServerBody says "{host} couldn't answer right now. Try again later."
 // in the language of msgs.
@@ -615,7 +721,9 @@ func (msgs Messages) ServerBody(host string) string {
 
 // ServerBodyNoHost says "The update server couldn't answer right now. Try again later."
 // in the language the app shows.
-func ServerBodyNoHost() string { return In(i18n.Locale()).ServerBodyNoHost() }
+func ServerBodyNoHost() string {
+	return i18n.Say(func(l string) string { return In(l).ServerBodyNoHost() })
+}
 
 // ServerBodyNoHost says "The update server couldn't answer right now. Try again later."
 // in the language of msgs.
@@ -625,7 +733,9 @@ func (msgs Messages) ServerBodyNoHost() string {
 
 // DismissButton says "Dismiss"
 // in the language the app shows.
-func DismissButton() string { return In(i18n.Locale()).DismissButton() }
+func DismissButton() string {
+	return i18n.Say(func(l string) string { return In(l).DismissButton() })
+}
 
 // DismissButton says "Dismiss"
 // in the language of msgs.
@@ -635,7 +745,9 @@ func (msgs Messages) DismissButton() string {
 
 // UpdateNowButton says "Update now"
 // in the language the app shows.
-func UpdateNowButton() string { return In(i18n.Locale()).UpdateNowButton() }
+func UpdateNowButton() string {
+	return i18n.Say(func(l string) string { return In(l).UpdateNowButton() })
+}
 
 // UpdateNowButton says "Update now"
 // in the language of msgs.
@@ -645,7 +757,9 @@ func (msgs Messages) UpdateNowButton() string {
 
 // RestartUpdateButton says "Restart and update"
 // in the language the app shows.
-func RestartUpdateButton() string { return In(i18n.Locale()).RestartUpdateButton() }
+func RestartUpdateButton() string {
+	return i18n.Say(func(l string) string { return In(l).RestartUpdateButton() })
+}
 
 // RestartUpdateButton says "Restart and update"
 // in the language of msgs.
@@ -655,7 +769,9 @@ func (msgs Messages) RestartUpdateButton() string {
 
 // BackgroundBusy says "Pitstop is updating in the background"
 // in the language the app shows.
-func BackgroundBusy() string { return In(i18n.Locale()).BackgroundBusy() }
+func BackgroundBusy() string {
+	return i18n.Say(func(l string) string { return In(l).BackgroundBusy() })
+}
 
 // BackgroundBusy says "Pitstop is updating in the background"
 // in the language of msgs.
@@ -665,7 +781,9 @@ func (msgs Messages) BackgroundBusy() string {
 
 // BackgroundFailed says "Pitstop couldn't update {what}"
 // in the language the app shows.
-func BackgroundFailed(what string) string { return In(i18n.Locale()).BackgroundFailed(what) }
+func BackgroundFailed(what string) string {
+	return i18n.Say(func(l string) string { return In(l).BackgroundFailed(what) })
+}
 
 // BackgroundFailed says "Pitstop couldn't update {what}"
 // in the language of msgs.
@@ -675,7 +793,9 @@ func (msgs Messages) BackgroundFailed(what string) string {
 
 // RollbackTitle says "Earlier versions"
 // in the language the app shows.
-func RollbackTitle() string { return In(i18n.Locale()).RollbackTitle() }
+func RollbackTitle() string {
+	return i18n.Say(func(l string) string { return In(l).RollbackTitle() })
+}
 
 // RollbackTitle says "Earlier versions"
 // in the language of msgs.
@@ -685,7 +805,9 @@ func (msgs Messages) RollbackTitle() string {
 
 // RollbackNone says "None yet."
 // in the language the app shows.
-func RollbackNone() string { return In(i18n.Locale()).RollbackNone() }
+func RollbackNone() string {
+	return i18n.Say(func(l string) string { return In(l).RollbackNone() })
+}
 
 // RollbackNone says "None yet."
 // in the language of msgs.
@@ -695,7 +817,9 @@ func (msgs Messages) RollbackNone() string {
 
 // RollbackOff says "Updates don't keep the version they replace."
 // in the language the app shows.
-func RollbackOff() string { return In(i18n.Locale()).RollbackOff() }
+func RollbackOff() string {
+	return i18n.Say(func(l string) string { return In(l).RollbackOff() })
+}
 
 // RollbackOff says "Updates don't keep the version they replace."
 // in the language of msgs.
@@ -705,7 +829,9 @@ func (msgs Messages) RollbackOff() string {
 
 // RollbackChrome says "Chrome {version} is kept"
 // in the language the app shows.
-func RollbackChrome(version string) string { return In(i18n.Locale()).RollbackChrome(version) }
+func RollbackChrome(version string) string {
+	return i18n.Say(func(l string) string { return In(l).RollbackChrome(version) })
+}
 
 // RollbackChrome says "Chrome {version} is kept"
 // in the language of msgs.
@@ -715,7 +841,9 @@ func (msgs Messages) RollbackChrome(version string) string {
 
 // RollbackPlus says "Chrome++ Next {version} is kept"
 // in the language the app shows.
-func RollbackPlus(version string) string { return In(i18n.Locale()).RollbackPlus(version) }
+func RollbackPlus(version string) string {
+	return i18n.Say(func(l string) string { return In(l).RollbackPlus(version) })
+}
 
 // RollbackPlus says "Chrome++ Next {version} is kept"
 // in the language of msgs.
@@ -725,7 +853,9 @@ func (msgs Messages) RollbackPlus(version string) string {
 
 // SwitchButton says "Switch to {version}"
 // in the language the app shows.
-func SwitchButton(version string) string { return In(i18n.Locale()).SwitchButton(version) }
+func SwitchButton(version string) string {
+	return i18n.Say(func(l string) string { return In(l).SwitchButton(version) })
+}
 
 // SwitchButton says "Switch to {version}"
 // in the language of msgs.
@@ -735,7 +865,9 @@ func (msgs Messages) SwitchButton(version string) string {
 
 // SwitchTitle says "Switch to {version}?"
 // in the language the app shows.
-func SwitchTitle(version string) string { return In(i18n.Locale()).SwitchTitle(version) }
+func SwitchTitle(version string) string {
+	return i18n.Say(func(l string) string { return In(l).SwitchTitle(version) })
+}
 
 // SwitchTitle says "Switch to {version}?"
 // in the language of msgs.
@@ -745,7 +877,9 @@ func (msgs Messages) SwitchTitle(version string) string {
 
 // SwitchBody says "{current} is kept in its place, so you can switch back."
 // in the language the app shows.
-func SwitchBody(current string) string { return In(i18n.Locale()).SwitchBody(current) }
+func SwitchBody(current string) string {
+	return i18n.Say(func(l string) string { return In(l).SwitchBody(current) })
+}
 
 // SwitchBody says "{current} is kept in its place, so you can switch back."
 // in the language of msgs.
@@ -756,7 +890,7 @@ func (msgs Messages) SwitchBody(current string) string {
 // SwitchMilestoneBody says "Chrome {version} is an earlier milestone than {current}. Chrome doesn't convert a profile back, so data such as Histo…"
 // in the language the app shows.
 func SwitchMilestoneBody(version string, current string) string {
-	return In(i18n.Locale()).SwitchMilestoneBody(version, current)
+	return i18n.Say(func(l string) string { return In(l).SwitchMilestoneBody(version, current) })
 }
 
 // SwitchMilestoneBody says "Chrome {version} is an earlier milestone than {current}. Chrome doesn't convert a profile back, so data such as Histo…"
@@ -767,7 +901,9 @@ func (msgs Messages) SwitchMilestoneBody(version string, current string) string 
 
 // SwitchConfirm says "Switch"
 // in the language the app shows.
-func SwitchConfirm() string { return In(i18n.Locale()).SwitchConfirm() }
+func SwitchConfirm() string {
+	return i18n.Say(func(l string) string { return In(l).SwitchConfirm() })
+}
 
 // SwitchConfirm says "Switch"
 // in the language of msgs.
@@ -777,7 +913,9 @@ func (msgs Messages) SwitchConfirm() string {
 
 // DeleteButton says "Delete"
 // in the language the app shows.
-func DeleteButton() string { return In(i18n.Locale()).DeleteButton() }
+func DeleteButton() string {
+	return i18n.Say(func(l string) string { return In(l).DeleteButton() })
+}
 
 // DeleteButton says "Delete"
 // in the language of msgs.
@@ -788,7 +926,7 @@ func (msgs Messages) DeleteButton() string {
 // DeleteTitle says "Delete {name} {version}?"
 // in the language the app shows.
 func DeleteTitle(name string, version string) string {
-	return In(i18n.Locale()).DeleteTitle(name, version)
+	return i18n.Say(func(l string) string { return In(l).DeleteTitle(name, version) })
 }
 
 // DeleteTitle says "Delete {name} {version}?"
@@ -799,7 +937,9 @@ func (msgs Messages) DeleteTitle(name string, version string) string {
 
 // DeleteBody says "You won't be able to switch back to this version."
 // in the language the app shows.
-func DeleteBody() string { return In(i18n.Locale()).DeleteBody() }
+func DeleteBody() string {
+	return i18n.Say(func(l string) string { return In(l).DeleteBody() })
+}
 
 // DeleteBody says "You won't be able to switch back to this version."
 // in the language of msgs.
@@ -810,7 +950,7 @@ func (msgs Messages) DeleteBody() string {
 // DoneInstalled says "{name} {version} is ready"
 // in the language the app shows.
 func DoneInstalled(name string, version string) string {
-	return In(i18n.Locale()).DoneInstalled(name, version)
+	return i18n.Say(func(l string) string { return In(l).DoneInstalled(name, version) })
 }
 
 // DoneInstalled says "{name} {version} is ready"
@@ -821,7 +961,9 @@ func (msgs Messages) DoneInstalled(name string, version string) string {
 
 // DoneStaged says "Google Chrome {version} goes in when Chrome restarts"
 // in the language the app shows.
-func DoneStaged(version string) string { return In(i18n.Locale()).DoneStaged(version) }
+func DoneStaged(version string) string {
+	return i18n.Say(func(l string) string { return In(l).DoneStaged(version) })
+}
 
 // DoneStaged says "Google Chrome {version} goes in when Chrome restarts"
 // in the language of msgs.
@@ -832,7 +974,7 @@ func (msgs Messages) DoneStaged(version string) string {
 // DonePending says "{name} {version} goes in after you close Chrome"
 // in the language the app shows.
 func DonePending(name string, version string) string {
-	return In(i18n.Locale()).DonePending(name, version)
+	return i18n.Say(func(l string) string { return In(l).DonePending(name, version) })
 }
 
 // DonePending says "{name} {version} goes in after you close Chrome"
@@ -843,7 +985,9 @@ func (msgs Messages) DonePending(name string, version string) string {
 
 // ActivityTitle says "Recent activity"
 // in the language the app shows.
-func ActivityTitle() string { return In(i18n.Locale()).ActivityTitle() }
+func ActivityTitle() string {
+	return i18n.Say(func(l string) string { return In(l).ActivityTitle() })
+}
 
 // ActivityTitle says "Recent activity"
 // in the language of msgs.
@@ -853,7 +997,9 @@ func (msgs Messages) ActivityTitle() string {
 
 // ActivityNone says "Nothing yet."
 // in the language the app shows.
-func ActivityNone() string { return In(i18n.Locale()).ActivityNone() }
+func ActivityNone() string {
+	return i18n.Say(func(l string) string { return In(l).ActivityNone() })
+}
 
 // ActivityNone says "Nothing yet."
 // in the language of msgs.
@@ -863,7 +1009,9 @@ func (msgs Messages) ActivityNone() string {
 
 // ActivityClear says "Clear"
 // in the language the app shows.
-func ActivityClear() string { return In(i18n.Locale()).ActivityClear() }
+func ActivityClear() string {
+	return i18n.Say(func(l string) string { return In(l).ActivityClear() })
+}
 
 // ActivityClear says "Clear"
 // in the language of msgs.
@@ -873,7 +1021,9 @@ func (msgs Messages) ActivityClear() string {
 
 // ActivityClearTitle says "Clear recent activity?"
 // in the language the app shows.
-func ActivityClearTitle() string { return In(i18n.Locale()).ActivityClearTitle() }
+func ActivityClearTitle() string {
+	return i18n.Say(func(l string) string { return In(l).ActivityClearTitle() })
+}
 
 // ActivityClearTitle says "Clear recent activity?"
 // in the language of msgs.
@@ -883,7 +1033,9 @@ func (msgs Messages) ActivityClearTitle() string {
 
 // ActivityClearBody says "All activity records go, including the older ones not shown here. You can't get them back."
 // in the language the app shows.
-func ActivityClearBody() string { return In(i18n.Locale()).ActivityClearBody() }
+func ActivityClearBody() string {
+	return i18n.Say(func(l string) string { return In(l).ActivityClearBody() })
+}
 
 // ActivityClearBody says "All activity records go, including the older ones not shown here. You can't get them back."
 // in the language of msgs.
@@ -893,7 +1045,9 @@ func (msgs Messages) ActivityClearBody() string {
 
 // ActivityClearConfirm says "Clear all"
 // in the language the app shows.
-func ActivityClearConfirm() string { return In(i18n.Locale()).ActivityClearConfirm() }
+func ActivityClearConfirm() string {
+	return i18n.Say(func(l string) string { return In(l).ActivityClearConfirm() })
+}
 
 // ActivityClearConfirm says "Clear all"
 // in the language of msgs.
@@ -903,7 +1057,9 @@ func (msgs Messages) ActivityClearConfirm() string {
 
 // EventInstalled says "Set up Chrome {to}"
 // in the language the app shows.
-func EventInstalled(to string) string { return In(i18n.Locale()).EventInstalled(to) }
+func EventInstalled(to string) string {
+	return i18n.Say(func(l string) string { return In(l).EventInstalled(to) })
+}
 
 // EventInstalled says "Set up Chrome {to}"
 // in the language of msgs.
@@ -914,7 +1070,7 @@ func (msgs Messages) EventInstalled(to string) string {
 // EventChromeUpdated says "Updated Chrome {from} to {to}"
 // in the language the app shows.
 func EventChromeUpdated(from string, to string) string {
-	return In(i18n.Locale()).EventChromeUpdated(from, to)
+	return i18n.Say(func(l string) string { return In(l).EventChromeUpdated(from, to) })
 }
 
 // EventChromeUpdated says "Updated Chrome {from} to {to}"
@@ -926,7 +1082,7 @@ func (msgs Messages) EventChromeUpdated(from string, to string) string {
 // EventChromeSwitched says "Switched Chrome {from} to {to}"
 // in the language the app shows.
 func EventChromeSwitched(from string, to string) string {
-	return In(i18n.Locale()).EventChromeSwitched(from, to)
+	return i18n.Say(func(l string) string { return In(l).EventChromeSwitched(from, to) })
 }
 
 // EventChromeSwitched says "Switched Chrome {from} to {to}"
@@ -937,7 +1093,9 @@ func (msgs Messages) EventChromeSwitched(from string, to string) string {
 
 // EventPlusInstalled says "Set up Chrome++ Next {to}"
 // in the language the app shows.
-func EventPlusInstalled(to string) string { return In(i18n.Locale()).EventPlusInstalled(to) }
+func EventPlusInstalled(to string) string {
+	return i18n.Say(func(l string) string { return In(l).EventPlusInstalled(to) })
+}
 
 // EventPlusInstalled says "Set up Chrome++ Next {to}"
 // in the language of msgs.
@@ -948,7 +1106,7 @@ func (msgs Messages) EventPlusInstalled(to string) string {
 // EventPlusUpdated says "Updated Chrome++ Next {from} to {to}"
 // in the language the app shows.
 func EventPlusUpdated(from string, to string) string {
-	return In(i18n.Locale()).EventPlusUpdated(from, to)
+	return i18n.Say(func(l string) string { return In(l).EventPlusUpdated(from, to) })
 }
 
 // EventPlusUpdated says "Updated Chrome++ Next {from} to {to}"
@@ -960,7 +1118,7 @@ func (msgs Messages) EventPlusUpdated(from string, to string) string {
 // EventPlusSwitched says "Switched Chrome++ Next {from} to {to}"
 // in the language the app shows.
 func EventPlusSwitched(from string, to string) string {
-	return In(i18n.Locale()).EventPlusSwitched(from, to)
+	return i18n.Say(func(l string) string { return In(l).EventPlusSwitched(from, to) })
 }
 
 // EventPlusSwitched says "Switched Chrome++ Next {from} to {to}"
@@ -971,7 +1129,9 @@ func (msgs Messages) EventPlusSwitched(from string, to string) string {
 
 // EventKeptDeleted says "Deleted the kept {what}"
 // in the language the app shows.
-func EventKeptDeleted(what string) string { return In(i18n.Locale()).EventKeptDeleted(what) }
+func EventKeptDeleted(what string) string {
+	return i18n.Say(func(l string) string { return In(l).EventKeptDeleted(what) })
+}
 
 // EventKeptDeleted says "Deleted the kept {what}"
 // in the language of msgs.
@@ -981,7 +1141,9 @@ func (msgs Messages) EventKeptDeleted(what string) string {
 
 // EventSettingsSaved says "Saved chrome++.ini"
 // in the language the app shows.
-func EventSettingsSaved() string { return In(i18n.Locale()).EventSettingsSaved() }
+func EventSettingsSaved() string {
+	return i18n.Say(func(l string) string { return In(l).EventSettingsSaved() })
+}
 
 // EventSettingsSaved says "Saved chrome++.ini"
 // in the language of msgs.
@@ -991,7 +1153,9 @@ func (msgs Messages) EventSettingsSaved() string {
 
 // EventRecovered says "Finished a change that was interrupted: {what}"
 // in the language the app shows.
-func EventRecovered(what string) string { return In(i18n.Locale()).EventRecovered(what) }
+func EventRecovered(what string) string {
+	return i18n.Say(func(l string) string { return In(l).EventRecovered(what) })
+}
 
 // EventRecovered says "Finished a change that was interrupted: {what}"
 // in the language of msgs.
@@ -1001,7 +1165,9 @@ func (msgs Messages) EventRecovered(what string) string {
 
 // GroupUpdates says "Updates"
 // in the language the app shows.
-func GroupUpdates() string { return In(i18n.Locale()).GroupUpdates() }
+func GroupUpdates() string {
+	return i18n.Say(func(l string) string { return In(l).GroupUpdates() })
+}
 
 // GroupUpdates says "Updates"
 // in the language of msgs.
@@ -1011,7 +1177,9 @@ func (msgs Messages) GroupUpdates() string {
 
 // UpdatesChannel says "Chrome channel"
 // in the language the app shows.
-func UpdatesChannel() string { return In(i18n.Locale()).UpdatesChannel() }
+func UpdatesChannel() string {
+	return i18n.Say(func(l string) string { return In(l).UpdatesChannel() })
+}
 
 // UpdatesChannel says "Chrome channel"
 // in the language of msgs.
@@ -1021,7 +1189,9 @@ func (msgs Messages) UpdatesChannel() string {
 
 // UpdatesChannelHelp says "Moving to a more stable channel doesn't downgrade Chrome. Updates resume once that channel catches up."
 // in the language the app shows.
-func UpdatesChannelHelp() string { return In(i18n.Locale()).UpdatesChannelHelp() }
+func UpdatesChannelHelp() string {
+	return i18n.Say(func(l string) string { return In(l).UpdatesChannelHelp() })
+}
 
 // UpdatesChannelHelp says "Moving to a more stable channel doesn't downgrade Chrome. Updates resume once that channel catches up."
 // in the language of msgs.
@@ -1031,7 +1201,9 @@ func (msgs Messages) UpdatesChannelHelp() string {
 
 // UpdatesKeep says "Keep earlier versions"
 // in the language the app shows.
-func UpdatesKeep() string { return In(i18n.Locale()).UpdatesKeep() }
+func UpdatesKeep() string {
+	return i18n.Say(func(l string) string { return In(l).UpdatesKeep() })
+}
 
 // UpdatesKeep says "Keep earlier versions"
 // in the language of msgs.
@@ -1041,7 +1213,9 @@ func (msgs Messages) UpdatesKeep() string {
 
 // UpdatesKeepHelp says "When this is off, the next update deletes the kept versions."
 // in the language the app shows.
-func UpdatesKeepHelp() string { return In(i18n.Locale()).UpdatesKeepHelp() }
+func UpdatesKeepHelp() string {
+	return i18n.Say(func(l string) string { return In(l).UpdatesKeepHelp() })
+}
 
 // UpdatesKeepHelp says "When this is off, the next update deletes the kept versions."
 // in the language of msgs.
@@ -1051,7 +1225,9 @@ func (msgs Messages) UpdatesKeepHelp() string {
 
 // UpdatesDiff says "Use differential Chrome updates"
 // in the language the app shows.
-func UpdatesDiff() string { return In(i18n.Locale()).UpdatesDiff() }
+func UpdatesDiff() string {
+	return i18n.Say(func(l string) string { return In(l).UpdatesDiff() })
+}
 
 // UpdatesDiff says "Use differential Chrome updates"
 // in the language of msgs.
@@ -1061,7 +1237,9 @@ func (msgs Messages) UpdatesDiff() string {
 
 // UpdatesDiffHelp says "Keeps the last Chrome package, about 500 MB. Turning this off deletes it."
 // in the language the app shows.
-func UpdatesDiffHelp() string { return In(i18n.Locale()).UpdatesDiffHelp() }
+func UpdatesDiffHelp() string {
+	return i18n.Say(func(l string) string { return In(l).UpdatesDiffHelp() })
+}
 
 // UpdatesDiffHelp says "Keeps the last Chrome package, about 500 MB. Turning this off deletes it."
 // in the language of msgs.
@@ -1071,7 +1249,9 @@ func (msgs Messages) UpdatesDiffHelp() string {
 
 // UpdatesHost says "Preferred download server"
 // in the language the app shows.
-func UpdatesHost() string { return In(i18n.Locale()).UpdatesHost() }
+func UpdatesHost() string {
+	return i18n.Say(func(l string) string { return In(l).UpdatesHost() })
+}
 
 // UpdatesHost says "Preferred download server"
 // in the language of msgs.
@@ -1081,7 +1261,9 @@ func (msgs Messages) UpdatesHost() string {
 
 // HostAutomatic says "Automatic"
 // in the language the app shows.
-func HostAutomatic() string { return In(i18n.Locale()).HostAutomatic() }
+func HostAutomatic() string {
+	return i18n.Say(func(l string) string { return In(l).HostAutomatic() })
+}
 
 // HostAutomatic says "Automatic"
 // in the language of msgs.
@@ -1091,7 +1273,9 @@ func (msgs Messages) HostAutomatic() string {
 
 // NetworkMirrorAddress says "GitHub mirror"
 // in the language the app shows.
-func NetworkMirrorAddress() string { return In(i18n.Locale()).NetworkMirrorAddress() }
+func NetworkMirrorAddress() string {
+	return i18n.Say(func(l string) string { return In(l).NetworkMirrorAddress() })
+}
 
 // NetworkMirrorAddress says "GitHub mirror"
 // in the language of msgs.
@@ -1101,7 +1285,9 @@ func (msgs Messages) NetworkMirrorAddress() string {
 
 // NetworkMirrorPlaceholder says "https://gh-proxy.org/https://github.com"
 // in the language the app shows.
-func NetworkMirrorPlaceholder() string { return In(i18n.Locale()).NetworkMirrorPlaceholder() }
+func NetworkMirrorPlaceholder() string {
+	return i18n.Say(func(l string) string { return In(l).NetworkMirrorPlaceholder() })
+}
 
 // NetworkMirrorPlaceholder says "https://gh-proxy.org/https://github.com"
 // in the language of msgs.
@@ -1111,7 +1297,9 @@ func (msgs Messages) NetworkMirrorPlaceholder() string {
 
 // NetworkMirrorHelp says "Chrome++ Next and Pitstop updates download from this address in place of https://github.com. Leave it empty to use Gi…"
 // in the language the app shows.
-func NetworkMirrorHelp() string { return In(i18n.Locale()).NetworkMirrorHelp() }
+func NetworkMirrorHelp() string {
+	return i18n.Say(func(l string) string { return In(l).NetworkMirrorHelp() })
+}
 
 // NetworkMirrorHelp says "Chrome++ Next and Pitstop updates download from this address in place of https://github.com. Leave it empty to use Gi…"
 // in the language of msgs.
@@ -1121,7 +1309,9 @@ func (msgs Messages) NetworkMirrorHelp() string {
 
 // NetworkSave says "Save"
 // in the language the app shows.
-func NetworkSave() string { return In(i18n.Locale()).NetworkSave() }
+func NetworkSave() string {
+	return i18n.Say(func(l string) string { return In(l).NetworkSave() })
+}
 
 // NetworkSave says "Save"
 // in the language of msgs.
@@ -1131,7 +1321,9 @@ func (msgs Messages) NetworkSave() string {
 
 // NetworkSaving says "Saving…"
 // in the language the app shows.
-func NetworkSaving() string { return In(i18n.Locale()).NetworkSaving() }
+func NetworkSaving() string {
+	return i18n.Say(func(l string) string { return In(l).NetworkSaving() })
+}
 
 // NetworkSaving says "Saving…"
 // in the language of msgs.
@@ -1141,7 +1333,9 @@ func (msgs Messages) NetworkSaving() string {
 
 // NetworkVerifyFailed says "Couldn't get the update information through this mirror."
 // in the language the app shows.
-func NetworkVerifyFailed() string { return In(i18n.Locale()).NetworkVerifyFailed() }
+func NetworkVerifyFailed() string {
+	return i18n.Say(func(l string) string { return In(l).NetworkVerifyFailed() })
+}
 
 // NetworkVerifyFailed says "Couldn't get the update information through this mirror."
 // in the language of msgs.
@@ -1151,7 +1345,9 @@ func (msgs Messages) NetworkVerifyFailed() string {
 
 // NetworkMirrorSignatureMissing says "This mirror's update information has no signature, so it can't be used."
 // in the language the app shows.
-func NetworkMirrorSignatureMissing() string { return In(i18n.Locale()).NetworkMirrorSignatureMissing() }
+func NetworkMirrorSignatureMissing() string {
+	return i18n.Say(func(l string) string { return In(l).NetworkMirrorSignatureMissing() })
+}
 
 // NetworkMirrorSignatureMissing says "This mirror's update information has no signature, so it can't be used."
 // in the language of msgs.
@@ -1161,7 +1357,9 @@ func (msgs Messages) NetworkMirrorSignatureMissing() string {
 
 // NetworkMirrorSignatureInvalid says "This mirror's update information doesn't match its signature. It may have been altered."
 // in the language the app shows.
-func NetworkMirrorSignatureInvalid() string { return In(i18n.Locale()).NetworkMirrorSignatureInvalid() }
+func NetworkMirrorSignatureInvalid() string {
+	return i18n.Say(func(l string) string { return In(l).NetworkMirrorSignatureInvalid() })
+}
 
 // NetworkMirrorSignatureInvalid says "This mirror's update information doesn't match its signature. It may have been altered."
 // in the language of msgs.
@@ -1171,7 +1369,9 @@ func (msgs Messages) NetworkMirrorSignatureInvalid() string {
 
 // NetworkMirrorInvalid says "Enter an address that starts with https://, such as https://gh-proxy.org/https://github.com."
 // in the language the app shows.
-func NetworkMirrorInvalid() string { return In(i18n.Locale()).NetworkMirrorInvalid() }
+func NetworkMirrorInvalid() string {
+	return i18n.Say(func(l string) string { return In(l).NetworkMirrorInvalid() })
+}
 
 // NetworkMirrorInvalid says "Enter an address that starts with https://, such as https://gh-proxy.org/https://github.com."
 // in the language of msgs.
@@ -1181,7 +1381,9 @@ func (msgs Messages) NetworkMirrorInvalid() string {
 
 // UpdatesPolicy says "Update mode"
 // in the language the app shows.
-func UpdatesPolicy() string { return In(i18n.Locale()).UpdatesPolicy() }
+func UpdatesPolicy() string {
+	return i18n.Say(func(l string) string { return In(l).UpdatesPolicy() })
+}
 
 // UpdatesPolicy says "Update mode"
 // in the language of msgs.
@@ -1191,7 +1393,9 @@ func (msgs Messages) UpdatesPolicy() string {
 
 // UpdatesPolicyHelp says "Automatically and Ask before each update change chrome++.ini so that Chrome++ Next starts Pitstop with Chrome."
 // in the language the app shows.
-func UpdatesPolicyHelp() string { return In(i18n.Locale()).UpdatesPolicyHelp() }
+func UpdatesPolicyHelp() string {
+	return i18n.Say(func(l string) string { return In(l).UpdatesPolicyHelp() })
+}
 
 // UpdatesPolicyHelp says "Automatically and Ask before each update change chrome++.ini so that Chrome++ Next starts Pitstop with Chrome."
 // in the language of msgs.
@@ -1201,7 +1405,9 @@ func (msgs Messages) UpdatesPolicyHelp() string {
 
 // UpdatesPolicyNeedsPlus says "Needs Chrome++ Next 1.19.0 or later."
 // in the language the app shows.
-func UpdatesPolicyNeedsPlus() string { return In(i18n.Locale()).UpdatesPolicyNeedsPlus() }
+func UpdatesPolicyNeedsPlus() string {
+	return i18n.Say(func(l string) string { return In(l).UpdatesPolicyNeedsPlus() })
+}
 
 // UpdatesPolicyNeedsPlus says "Needs Chrome++ Next 1.19.0 or later."
 // in the language of msgs.
@@ -1211,7 +1417,9 @@ func (msgs Messages) UpdatesPolicyNeedsPlus() string {
 
 // UpdatesInterval says "How often to check"
 // in the language the app shows.
-func UpdatesInterval() string { return In(i18n.Locale()).UpdatesInterval() }
+func UpdatesInterval() string {
+	return i18n.Say(func(l string) string { return In(l).UpdatesInterval() })
+}
 
 // UpdatesInterval says "How often to check"
 // in the language of msgs.
@@ -1221,7 +1429,9 @@ func (msgs Messages) UpdatesInterval() string {
 
 // IntervalHourly says "Hourly"
 // in the language the app shows.
-func IntervalHourly() string { return In(i18n.Locale()).IntervalHourly() }
+func IntervalHourly() string {
+	return i18n.Say(func(l string) string { return In(l).IntervalHourly() })
+}
 
 // IntervalHourly says "Hourly"
 // in the language of msgs.
@@ -1231,7 +1441,9 @@ func (msgs Messages) IntervalHourly() string {
 
 // IntervalThreeHours says "Every 3 hours"
 // in the language the app shows.
-func IntervalThreeHours() string { return In(i18n.Locale()).IntervalThreeHours() }
+func IntervalThreeHours() string {
+	return i18n.Say(func(l string) string { return In(l).IntervalThreeHours() })
+}
 
 // IntervalThreeHours says "Every 3 hours"
 // in the language of msgs.
@@ -1241,7 +1453,9 @@ func (msgs Messages) IntervalThreeHours() string {
 
 // IntervalDaily says "Daily"
 // in the language the app shows.
-func IntervalDaily() string { return In(i18n.Locale()).IntervalDaily() }
+func IntervalDaily() string {
+	return i18n.Say(func(l string) string { return In(l).IntervalDaily() })
+}
 
 // IntervalDaily says "Daily"
 // in the language of msgs.
@@ -1251,7 +1465,9 @@ func (msgs Messages) IntervalDaily() string {
 
 // PolicyAutomatic says "Automatically"
 // in the language the app shows.
-func PolicyAutomatic() string { return In(i18n.Locale()).PolicyAutomatic() }
+func PolicyAutomatic() string {
+	return i18n.Say(func(l string) string { return In(l).PolicyAutomatic() })
+}
 
 // PolicyAutomatic says "Automatically"
 // in the language of msgs.
@@ -1261,7 +1477,9 @@ func (msgs Messages) PolicyAutomatic() string {
 
 // PolicyAsk says "Ask before each update"
 // in the language the app shows.
-func PolicyAsk() string { return In(i18n.Locale()).PolicyAsk() }
+func PolicyAsk() string {
+	return i18n.Say(func(l string) string { return In(l).PolicyAsk() })
+}
 
 // PolicyAsk says "Ask before each update"
 // in the language of msgs.
@@ -1271,7 +1489,9 @@ func (msgs Messages) PolicyAsk() string {
 
 // PolicyOff says "Only when I check"
 // in the language the app shows.
-func PolicyOff() string { return In(i18n.Locale()).PolicyOff() }
+func PolicyOff() string {
+	return i18n.Say(func(l string) string { return In(l).PolicyOff() })
+}
 
 // PolicyOff says "Only when I check"
 // in the language of msgs.
@@ -1281,7 +1501,9 @@ func (msgs Messages) PolicyOff() string {
 
 // AskTitle says "{name} {version} is available"
 // in the language the app shows.
-func AskTitle(name string, version string) string { return In(i18n.Locale()).AskTitle(name, version) }
+func AskTitle(name string, version string) string {
+	return i18n.Say(func(l string) string { return In(l).AskTitle(name, version) })
+}
 
 // AskTitle says "{name} {version} is available"
 // in the language of msgs.
@@ -1291,7 +1513,9 @@ func (msgs Messages) AskTitle(name string, version string) string {
 
 // AskBody says "Click to choose when to update, or to skip it."
 // in the language the app shows.
-func AskBody() string { return In(i18n.Locale()).AskBody() }
+func AskBody() string {
+	return i18n.Say(func(l string) string { return In(l).AskBody() })
+}
 
 // AskBody says "Click to choose when to update, or to skip it."
 // in the language of msgs.
@@ -1301,7 +1525,9 @@ func (msgs Messages) AskBody() string {
 
 // AskDetail says "Restart Chrome to update now, or update the next time Chrome closes."
 // in the language the app shows.
-func AskDetail() string { return In(i18n.Locale()).AskDetail() }
+func AskDetail() string {
+	return i18n.Say(func(l string) string { return In(l).AskDetail() })
+}
 
 // AskDetail says "Restart Chrome to update now, or update the next time Chrome closes."
 // in the language of msgs.
@@ -1311,7 +1537,9 @@ func (msgs Messages) AskDetail() string {
 
 // LaterButton says "Later"
 // in the language the app shows.
-func LaterButton() string { return In(i18n.Locale()).LaterButton() }
+func LaterButton() string {
+	return i18n.Say(func(l string) string { return In(l).LaterButton() })
+}
 
 // LaterButton says "Later"
 // in the language of msgs.
@@ -1321,7 +1549,9 @@ func (msgs Messages) LaterButton() string {
 
 // SkipVersionButton says "Skip this version"
 // in the language the app shows.
-func SkipVersionButton() string { return In(i18n.Locale()).SkipVersionButton() }
+func SkipVersionButton() string {
+	return i18n.Say(func(l string) string { return In(l).SkipVersionButton() })
+}
 
 // SkipVersionButton says "Skip this version"
 // in the language of msgs.
@@ -1332,7 +1562,7 @@ func (msgs Messages) SkipVersionButton() string {
 // ApprovedBody says "Pitstop will update {name} to {version} after you close Chrome."
 // in the language the app shows.
 func ApprovedBody(name string, version string) string {
-	return In(i18n.Locale()).ApprovedBody(name, version)
+	return i18n.Say(func(l string) string { return In(l).ApprovedBody(name, version) })
 }
 
 // ApprovedBody says "Pitstop will update {name} to {version} after you close Chrome."
@@ -1343,7 +1573,9 @@ func (msgs Messages) ApprovedBody(name string, version string) string {
 
 // InstalledTitle says "{what} is ready"
 // in the language the app shows.
-func InstalledTitle(what string) string { return In(i18n.Locale()).InstalledTitle(what) }
+func InstalledTitle(what string) string {
+	return i18n.Say(func(l string) string { return In(l).InstalledTitle(what) })
+}
 
 // InstalledTitle says "{what} is ready"
 // in the language of msgs.
@@ -1353,7 +1585,9 @@ func (msgs Messages) InstalledTitle(what string) string {
 
 // InstalledBody says "Click to start Chrome, or to open Pitstop, where you can switch back."
 // in the language the app shows.
-func InstalledBody() string { return In(i18n.Locale()).InstalledBody() }
+func InstalledBody() string {
+	return i18n.Say(func(l string) string { return In(l).InstalledBody() })
+}
 
 // InstalledBody says "Click to start Chrome, or to open Pitstop, where you can switch back."
 // in the language of msgs.
@@ -1363,7 +1597,9 @@ func (msgs Messages) InstalledBody() string {
 
 // OpenPitstopButton says "Open Pitstop"
 // in the language the app shows.
-func OpenPitstopButton() string { return In(i18n.Locale()).OpenPitstopButton() }
+func OpenPitstopButton() string {
+	return i18n.Say(func(l string) string { return In(l).OpenPitstopButton() })
+}
 
 // OpenPitstopButton says "Open Pitstop"
 // in the language of msgs.
@@ -1373,7 +1609,9 @@ func (msgs Messages) OpenPitstopButton() string {
 
 // NoInstallBody says "Set up Chrome on the Overview page first."
 // in the language the app shows.
-func NoInstallBody() string { return In(i18n.Locale()).NoInstallBody() }
+func NoInstallBody() string {
+	return i18n.Say(func(l string) string { return In(l).NoInstallBody() })
+}
 
 // NoInstallBody says "Set up Chrome on the Overview page first."
 // in the language of msgs.
@@ -1383,7 +1621,9 @@ func (msgs Messages) NoInstallBody() string {
 
 // IniMissingTitle says "chrome++.ini is missing"
 // in the language the app shows.
-func IniMissingTitle() string { return In(i18n.Locale()).IniMissingTitle() }
+func IniMissingTitle() string {
+	return i18n.Say(func(l string) string { return In(l).IniMissingTitle() })
+}
 
 // IniMissingTitle says "chrome++.ini is missing"
 // in the language of msgs.
@@ -1393,7 +1633,9 @@ func (msgs Messages) IniMissingTitle() string {
 
 // IniCreateButton says "Create chrome++.ini"
 // in the language the app shows.
-func IniCreateButton() string { return In(i18n.Locale()).IniCreateButton() }
+func IniCreateButton() string {
+	return i18n.Say(func(l string) string { return In(l).IniCreateButton() })
+}
 
 // IniCreateButton says "Create chrome++.ini"
 // in the language of msgs.
@@ -1403,7 +1645,9 @@ func (msgs Messages) IniCreateButton() string {
 
 // PendingCount says "{count, plural, one {# unsaved change} other {# unsaved changes}}"
 // in the language the app shows.
-func PendingCount(count int) string { return In(i18n.Locale()).PendingCount(count) }
+func PendingCount(count int) string {
+	return i18n.Say(func(l string) string { return In(l).PendingCount(count) })
+}
 
 // PendingCount says "{count, plural, one {# unsaved change} other {# unsaved changes}}"
 // in the language of msgs.
@@ -1413,7 +1657,9 @@ func (msgs Messages) PendingCount(count int) string {
 
 // PendingHint says "Applies when Chrome restarts"
 // in the language the app shows.
-func PendingHint() string { return In(i18n.Locale()).PendingHint() }
+func PendingHint() string {
+	return i18n.Say(func(l string) string { return In(l).PendingHint() })
+}
 
 // PendingHint says "Applies when Chrome restarts"
 // in the language of msgs.
@@ -1423,7 +1669,9 @@ func (msgs Messages) PendingHint() string {
 
 // ReviewButton says "Review"
 // in the language the app shows.
-func ReviewButton() string { return In(i18n.Locale()).ReviewButton() }
+func ReviewButton() string {
+	return i18n.Say(func(l string) string { return In(l).ReviewButton() })
+}
 
 // ReviewButton says "Review"
 // in the language of msgs.
@@ -1433,7 +1681,9 @@ func (msgs Messages) ReviewButton() string {
 
 // DiscardButton says "Discard"
 // in the language the app shows.
-func DiscardButton() string { return In(i18n.Locale()).DiscardButton() }
+func DiscardButton() string {
+	return i18n.Say(func(l string) string { return In(l).DiscardButton() })
+}
 
 // DiscardButton says "Discard"
 // in the language of msgs.
@@ -1443,7 +1693,9 @@ func (msgs Messages) DiscardButton() string {
 
 // SaveButton says "Save"
 // in the language the app shows.
-func SaveButton() string { return In(i18n.Locale()).SaveButton() }
+func SaveButton() string {
+	return i18n.Say(func(l string) string { return In(l).SaveButton() })
+}
 
 // SaveButton says "Save"
 // in the language of msgs.
@@ -1453,7 +1705,9 @@ func (msgs Messages) SaveButton() string {
 
 // ReviewTitle says "Review changes to chrome++.ini"
 // in the language the app shows.
-func ReviewTitle() string { return In(i18n.Locale()).ReviewTitle() }
+func ReviewTitle() string {
+	return i18n.Say(func(l string) string { return In(l).ReviewTitle() })
+}
 
 // ReviewTitle says "Review changes to chrome++.ini"
 // in the language of msgs.
@@ -1464,7 +1718,7 @@ func (msgs Messages) ReviewTitle() string {
 // ReviewDetail says "{path} · {encoding}"
 // in the language the app shows.
 func ReviewDetail(path string, encoding string) string {
-	return In(i18n.Locale()).ReviewDetail(path, encoding)
+	return i18n.Say(func(l string) string { return In(l).ReviewDetail(path, encoding) })
 }
 
 // ReviewDetail says "{path} · {encoding}"
@@ -1475,7 +1729,9 @@ func (msgs Messages) ReviewDetail(path string, encoding string) string {
 
 // BackButton says "Back"
 // in the language the app shows.
-func BackButton() string { return In(i18n.Locale()).BackButton() }
+func BackButton() string {
+	return i18n.Say(func(l string) string { return In(l).BackButton() })
+}
 
 // BackButton says "Back"
 // in the language of msgs.
@@ -1485,7 +1741,9 @@ func (msgs Messages) BackButton() string {
 
 // SavedToast says "Saved. Restart Chrome to apply."
 // in the language the app shows.
-func SavedToast() string { return In(i18n.Locale()).SavedToast() }
+func SavedToast() string {
+	return i18n.Say(func(l string) string { return In(l).SavedToast() })
+}
 
 // SavedToast says "Saved. Restart Chrome to apply."
 // in the language of msgs.
@@ -1495,7 +1753,9 @@ func (msgs Messages) SavedToast() string {
 
 // SavedToastClosed says "Saved."
 // in the language the app shows.
-func SavedToastClosed() string { return In(i18n.Locale()).SavedToastClosed() }
+func SavedToastClosed() string {
+	return i18n.Say(func(l string) string { return In(l).SavedToastClosed() })
+}
 
 // SavedToastClosed says "Saved."
 // in the language of msgs.
@@ -1505,7 +1765,9 @@ func (msgs Messages) SavedToastClosed() string {
 
 // ChangedOnDiskTitle says "chrome++.ini changed"
 // in the language the app shows.
-func ChangedOnDiskTitle() string { return In(i18n.Locale()).ChangedOnDiskTitle() }
+func ChangedOnDiskTitle() string {
+	return i18n.Say(func(l string) string { return In(l).ChangedOnDiskTitle() })
+}
 
 // ChangedOnDiskTitle says "chrome++.ini changed"
 // in the language of msgs.
@@ -1515,7 +1777,9 @@ func (msgs Messages) ChangedOnDiskTitle() string {
 
 // ChangedOnDiskBody says "Another program changed the file after Pitstop read it. Saving replaces those changes."
 // in the language the app shows.
-func ChangedOnDiskBody() string { return In(i18n.Locale()).ChangedOnDiskBody() }
+func ChangedOnDiskBody() string {
+	return i18n.Say(func(l string) string { return In(l).ChangedOnDiskBody() })
+}
 
 // ChangedOnDiskBody says "Another program changed the file after Pitstop read it. Saving replaces those changes."
 // in the language of msgs.
@@ -1525,7 +1789,9 @@ func (msgs Messages) ChangedOnDiskBody() string {
 
 // ReloadButton says "Reload"
 // in the language the app shows.
-func ReloadButton() string { return In(i18n.Locale()).ReloadButton() }
+func ReloadButton() string {
+	return i18n.Say(func(l string) string { return In(l).ReloadButton() })
+}
 
 // ReloadButton says "Reload"
 // in the language of msgs.
@@ -1535,7 +1801,9 @@ func (msgs Messages) ReloadButton() string {
 
 // OverwriteButton says "Save anyway"
 // in the language the app shows.
-func OverwriteButton() string { return In(i18n.Locale()).OverwriteButton() }
+func OverwriteButton() string {
+	return i18n.Say(func(l string) string { return In(l).OverwriteButton() })
+}
 
 // OverwriteButton says "Save anyway"
 // in the language of msgs.
@@ -1545,7 +1813,9 @@ func (msgs Messages) OverwriteButton() string {
 
 // RawEditButton says "Edit chrome++.ini as text"
 // in the language the app shows.
-func RawEditButton() string { return In(i18n.Locale()).RawEditButton() }
+func RawEditButton() string {
+	return i18n.Say(func(l string) string { return In(l).RawEditButton() })
+}
 
 // RawEditButton says "Edit chrome++.ini as text"
 // in the language of msgs.
@@ -1555,7 +1825,9 @@ func (msgs Messages) RawEditButton() string {
 
 // RawTitle says "chrome++.ini"
 // in the language the app shows.
-func RawTitle() string { return In(i18n.Locale()).RawTitle() }
+func RawTitle() string {
+	return i18n.Say(func(l string) string { return In(l).RawTitle() })
+}
 
 // RawTitle says "chrome++.ini"
 // in the language of msgs.
@@ -1565,7 +1837,9 @@ func (msgs Messages) RawTitle() string {
 
 // DoneButton says "Done"
 // in the language the app shows.
-func DoneButton() string { return In(i18n.Locale()).DoneButton() }
+func DoneButton() string {
+	return i18n.Say(func(l string) string { return In(l).DoneButton() })
+}
 
 // DoneButton says "Done"
 // in the language of msgs.
@@ -1575,7 +1849,9 @@ func (msgs Messages) DoneButton() string {
 
 // RawInvalid says "Fix the invalid shortcut or key mapping to save."
 // in the language the app shows.
-func RawInvalid() string { return In(i18n.Locale()).RawInvalid() }
+func RawInvalid() string {
+	return i18n.Say(func(l string) string { return In(l).RawInvalid() })
+}
 
 // RawInvalid says "Fix the invalid shortcut or key mapping to save."
 // in the language of msgs.
@@ -1585,7 +1861,9 @@ func (msgs Messages) RawInvalid() string {
 
 // InvalidHotkey says "Chrome++ Next can't read this shortcut. Set it again."
 // in the language the app shows.
-func InvalidHotkey() string { return In(i18n.Locale()).InvalidHotkey() }
+func InvalidHotkey() string {
+	return i18n.Say(func(l string) string { return In(l).InvalidHotkey() })
+}
 
 // InvalidHotkey says "Chrome++ Next can't read this shortcut. Set it again."
 // in the language of msgs.
@@ -1595,7 +1873,9 @@ func (msgs Messages) InvalidHotkey() string {
 
 // InvalidTarget says "Press a shortcut or choose a command."
 // in the language the app shows.
-func InvalidTarget() string { return In(i18n.Locale()).InvalidTarget() }
+func InvalidTarget() string {
+	return i18n.Say(func(l string) string { return In(l).InvalidTarget() })
+}
 
 // InvalidTarget says "Press a shortcut or choose a command."
 // in the language of msgs.
@@ -1605,7 +1885,9 @@ func (msgs Messages) InvalidTarget() string {
 
 // NonASCII says "This chrome++.ini has no byte order mark, so it can hold only ASCII characters."
 // in the language the app shows.
-func NonASCII() string { return In(i18n.Locale()).NonASCII() }
+func NonASCII() string {
+	return i18n.Say(func(l string) string { return In(l).NonASCII() })
+}
 
 // NonASCII says "This chrome++.ini has no byte order mark, so it can hold only ASCII characters."
 // in the language of msgs.
@@ -1615,7 +1897,9 @@ func (msgs Messages) NonASCII() string {
 
 // GroupClosing says "Closing tabs"
 // in the language the app shows.
-func GroupClosing() string { return In(i18n.Locale()).GroupClosing() }
+func GroupClosing() string {
+	return i18n.Say(func(l string) string { return In(l).GroupClosing() })
+}
 
 // GroupClosing says "Closing tabs"
 // in the language of msgs.
@@ -1625,7 +1909,9 @@ func (msgs Messages) GroupClosing() string {
 
 // GroupSwitching says "Switching tabs"
 // in the language the app shows.
-func GroupSwitching() string { return In(i18n.Locale()).GroupSwitching() }
+func GroupSwitching() string {
+	return i18n.Say(func(l string) string { return In(l).GroupSwitching() })
+}
 
 // GroupSwitching says "Switching tabs"
 // in the language of msgs.
@@ -1635,7 +1921,9 @@ func (msgs Messages) GroupSwitching() string {
 
 // GroupOpening says "Opening pages"
 // in the language the app shows.
-func GroupOpening() string { return In(i18n.Locale()).GroupOpening() }
+func GroupOpening() string {
+	return i18n.Say(func(l string) string { return In(l).GroupOpening() })
+}
 
 // GroupOpening says "Opening pages"
 // in the language of msgs.
@@ -1645,7 +1933,9 @@ func (msgs Messages) GroupOpening() string {
 
 // GroupFolders says "Folders"
 // in the language the app shows.
-func GroupFolders() string { return In(i18n.Locale()).GroupFolders() }
+func GroupFolders() string {
+	return i18n.Say(func(l string) string { return In(l).GroupFolders() })
+}
 
 // GroupFolders says "Folders"
 // in the language of msgs.
@@ -1655,7 +1945,9 @@ func (msgs Messages) GroupFolders() string {
 
 // GroupPrograms says "Command line and programs"
 // in the language the app shows.
-func GroupPrograms() string { return In(i18n.Locale()).GroupPrograms() }
+func GroupPrograms() string {
+	return i18n.Say(func(l string) string { return In(l).GroupPrograms() })
+}
 
 // GroupPrograms says "Command line and programs"
 // in the language of msgs.
@@ -1665,7 +1957,9 @@ func (msgs Messages) GroupPrograms() string {
 
 // OptDataDir says "Profile folder"
 // in the language the app shows.
-func OptDataDir() string { return In(i18n.Locale()).OptDataDir() }
+func OptDataDir() string {
+	return i18n.Say(func(l string) string { return In(l).OptDataDir() })
+}
 
 // OptDataDir says "Profile folder"
 // in the language of msgs.
@@ -1675,7 +1969,9 @@ func (msgs Messages) OptDataDir() string {
 
 // OptDataDirNote says "Chrome uses the profile it finds in this folder."
 // in the language the app shows.
-func OptDataDirNote() string { return In(i18n.Locale()).OptDataDirNote() }
+func OptDataDirNote() string {
+	return i18n.Say(func(l string) string { return In(l).OptDataDirNote() })
+}
 
 // OptDataDirNote says "Chrome uses the profile it finds in this folder."
 // in the language of msgs.
@@ -1685,7 +1981,9 @@ func (msgs Messages) OptDataDirNote() string {
 
 // OptCacheDir says "Cache folder"
 // in the language the app shows.
-func OptCacheDir() string { return In(i18n.Locale()).OptCacheDir() }
+func OptCacheDir() string {
+	return i18n.Say(func(l string) string { return In(l).OptCacheDir() })
+}
 
 // OptCacheDir says "Cache folder"
 // in the language of msgs.
@@ -1695,7 +1993,9 @@ func (msgs Messages) OptCacheDir() string {
 
 // FolderPortable says "Portable"
 // in the language the app shows.
-func FolderPortable() string { return In(i18n.Locale()).FolderPortable() }
+func FolderPortable() string {
+	return i18n.Say(func(l string) string { return In(l).FolderPortable() })
+}
 
 // FolderPortable says "Portable"
 // in the language of msgs.
@@ -1705,7 +2005,9 @@ func (msgs Messages) FolderPortable() string {
 
 // FolderChrome says "Chrome's default"
 // in the language the app shows.
-func FolderChrome() string { return In(i18n.Locale()).FolderChrome() }
+func FolderChrome() string {
+	return i18n.Say(func(l string) string { return In(l).FolderChrome() })
+}
 
 // FolderChrome says "Chrome's default"
 // in the language of msgs.
@@ -1715,7 +2017,9 @@ func (msgs Messages) FolderChrome() string {
 
 // FolderCustom says "Custom"
 // in the language the app shows.
-func FolderCustom() string { return In(i18n.Locale()).FolderCustom() }
+func FolderCustom() string {
+	return i18n.Say(func(l string) string { return In(l).FolderCustom() })
+}
 
 // FolderCustom says "Custom"
 // in the language of msgs.
@@ -1725,7 +2029,9 @@ func (msgs Messages) FolderCustom() string {
 
 // FolderBrowse says "Browse"
 // in the language the app shows.
-func FolderBrowse() string { return In(i18n.Locale()).FolderBrowse() }
+func FolderBrowse() string {
+	return i18n.Say(func(l string) string { return In(l).FolderBrowse() })
+}
 
 // FolderBrowse says "Browse"
 // in the language of msgs.
@@ -1735,7 +2041,9 @@ func (msgs Messages) FolderBrowse() string {
 
 // FolderPick says "Choose a folder"
 // in the language the app shows.
-func FolderPick() string { return In(i18n.Locale()).FolderPick() }
+func FolderPick() string {
+	return i18n.Say(func(l string) string { return In(l).FolderPick() })
+}
 
 // FolderPick says "Choose a folder"
 // in the language of msgs.
@@ -1745,7 +2053,9 @@ func (msgs Messages) FolderPick() string {
 
 // OptCommandLine says "Command-line switches"
 // in the language the app shows.
-func OptCommandLine() string { return In(i18n.Locale()).OptCommandLine() }
+func OptCommandLine() string {
+	return i18n.Say(func(l string) string { return In(l).OptCommandLine() })
+}
 
 // OptCommandLine says "Command-line switches"
 // in the language of msgs.
@@ -1755,7 +2065,9 @@ func (msgs Messages) OptCommandLine() string {
 
 // OptLaunchOnStartup says "Run when Chrome starts"
 // in the language the app shows.
-func OptLaunchOnStartup() string { return In(i18n.Locale()).OptLaunchOnStartup() }
+func OptLaunchOnStartup() string {
+	return i18n.Say(func(l string) string { return In(l).OptLaunchOnStartup() })
+}
 
 // OptLaunchOnStartup says "Run when Chrome starts"
 // in the language of msgs.
@@ -1765,7 +2077,9 @@ func (msgs Messages) OptLaunchOnStartup() string {
 
 // OptLaunchOnExit says "Run when Chrome exits"
 // in the language the app shows.
-func OptLaunchOnExit() string { return In(i18n.Locale()).OptLaunchOnExit() }
+func OptLaunchOnExit() string {
+	return i18n.Say(func(l string) string { return In(l).OptLaunchOnExit() })
+}
 
 // OptLaunchOnExit says "Run when Chrome exits"
 // in the language of msgs.
@@ -1775,7 +2089,9 @@ func (msgs Messages) OptLaunchOnExit() string {
 
 // OptRunHelp says "Each line runs through cmd. %app% is the App folder."
 // in the language the app shows.
-func OptRunHelp() string { return In(i18n.Locale()).OptRunHelp() }
+func OptRunHelp() string {
+	return i18n.Say(func(l string) string { return In(l).OptRunHelp() })
+}
 
 // OptRunHelp says "Each line runs through cmd. %app% is the App folder."
 // in the language of msgs.
@@ -1785,7 +2101,9 @@ func (msgs Messages) OptRunHelp() string {
 
 // ListRemove says "Remove"
 // in the language the app shows.
-func ListRemove() string { return In(i18n.Locale()).ListRemove() }
+func ListRemove() string {
+	return i18n.Say(func(l string) string { return In(l).ListRemove() })
+}
 
 // ListRemove says "Remove"
 // in the language of msgs.
@@ -1795,7 +2113,9 @@ func (msgs Messages) ListRemove() string {
 
 // AddProgram says "Add a program"
 // in the language the app shows.
-func AddProgram() string { return In(i18n.Locale()).AddProgram() }
+func AddProgram() string {
+	return i18n.Say(func(l string) string { return In(l).AddProgram() })
+}
 
 // AddProgram says "Add a program"
 // in the language of msgs.
@@ -1805,7 +2125,9 @@ func (msgs Messages) AddProgram() string {
 
 // AddCommand says "Add a command"
 // in the language the app shows.
-func AddCommand() string { return In(i18n.Locale()).AddCommand() }
+func AddCommand() string {
+	return i18n.Say(func(l string) string { return In(l).AddCommand() })
+}
 
 // AddCommand says "Add a command"
 // in the language of msgs.
@@ -1815,7 +2137,9 @@ func (msgs Messages) AddCommand() string {
 
 // AddSwitch says "Add a switch"
 // in the language the app shows.
-func AddSwitch() string { return In(i18n.Locale()).AddSwitch() }
+func AddSwitch() string {
+	return i18n.Say(func(l string) string { return In(l).AddSwitch() })
+}
 
 // AddSwitch says "Add a switch"
 // in the language of msgs.
@@ -1825,7 +2149,9 @@ func (msgs Messages) AddSwitch() string {
 
 // CommandPlaceholder says "A program or a command"
 // in the language the app shows.
-func CommandPlaceholder() string { return In(i18n.Locale()).CommandPlaceholder() }
+func CommandPlaceholder() string {
+	return i18n.Say(func(l string) string { return In(l).CommandPlaceholder() })
+}
 
 // CommandPlaceholder says "A program or a command"
 // in the language of msgs.
@@ -1835,7 +2161,9 @@ func (msgs Messages) CommandPlaceholder() string {
 
 // ProgramPick says "Choose a program"
 // in the language the app shows.
-func ProgramPick() string { return In(i18n.Locale()).ProgramPick() }
+func ProgramPick() string {
+	return i18n.Say(func(l string) string { return In(l).ProgramPick() })
+}
 
 // ProgramPick says "Choose a program"
 // in the language of msgs.
@@ -1845,7 +2173,9 @@ func (msgs Messages) ProgramPick() string {
 
 // ProgramFilter says "Programs"
 // in the language the app shows.
-func ProgramFilter() string { return In(i18n.Locale()).ProgramFilter() }
+func ProgramFilter() string {
+	return i18n.Say(func(l string) string { return In(l).ProgramFilter() })
+}
 
 // ProgramFilter says "Programs"
 // in the language of msgs.
@@ -1855,7 +2185,9 @@ func (msgs Messages) ProgramFilter() string {
 
 // OptBossKey says "Boss key"
 // in the language the app shows.
-func OptBossKey() string { return In(i18n.Locale()).OptBossKey() }
+func OptBossKey() string {
+	return i18n.Say(func(l string) string { return In(l).OptBossKey() })
+}
 
 // OptBossKey says "Boss key"
 // in the language of msgs.
@@ -1865,7 +2197,9 @@ func (msgs Messages) OptBossKey() string {
 
 // OptBossKeyHelp says "Works in any app. Hides every Chrome window and mutes Chrome. Press it again to bring them back."
 // in the language the app shows.
-func OptBossKeyHelp() string { return In(i18n.Locale()).OptBossKeyHelp() }
+func OptBossKeyHelp() string {
+	return i18n.Say(func(l string) string { return In(l).OptBossKeyHelp() })
+}
 
 // OptBossKeyHelp says "Works in any app. Hides every Chrome window and mutes Chrome. Press it again to bring them back."
 // in the language of msgs.
@@ -1875,7 +2209,9 @@ func (msgs Messages) OptBossKeyHelp() string {
 
 // OptTranslateKey says "Translate the page"
 // in the language the app shows.
-func OptTranslateKey() string { return In(i18n.Locale()).OptTranslateKey() }
+func OptTranslateKey() string {
+	return i18n.Say(func(l string) string { return In(l).OptTranslateKey() })
+}
 
 // OptTranslateKey says "Translate the page"
 // in the language of msgs.
@@ -1885,7 +2221,9 @@ func (msgs Messages) OptTranslateKey() string {
 
 // OptWin32k says "Allow win32k"
 // in the language the app shows.
-func OptWin32k() string { return In(i18n.Locale()).OptWin32k() }
+func OptWin32k() string {
+	return i18n.Say(func(l string) string { return In(l).OptWin32k() })
+}
 
 // OptWin32k says "Allow win32k"
 // in the language of msgs.
@@ -1895,7 +2233,9 @@ func (msgs Messages) OptWin32k() string {
 
 // OptWin32kHelp says "Turn this on only if Chrome crashes at startup with Chrome++ Next. Don't use it with MacType; exclude Chrome there in…"
 // in the language the app shows.
-func OptWin32kHelp() string { return In(i18n.Locale()).OptWin32kHelp() }
+func OptWin32kHelp() string {
+	return i18n.Say(func(l string) string { return In(l).OptWin32kHelp() })
+}
 
 // OptWin32kHelp says "Turn this on only if Chrome crashes at startup with Chrome++ Next. Don't use it with MacType; exclude Chrome there in…"
 // in the language of msgs.
@@ -1905,7 +2245,9 @@ func (msgs Messages) OptWin32kHelp() string {
 
 // OptIgnorePolicies says "Ignore enterprise policies"
 // in the language the app shows.
-func OptIgnorePolicies() string { return In(i18n.Locale()).OptIgnorePolicies() }
+func OptIgnorePolicies() string {
+	return i18n.Say(func(l string) string { return In(l).OptIgnorePolicies() })
+}
 
 // OptIgnorePolicies says "Ignore enterprise policies"
 // in the language of msgs.
@@ -1915,7 +2257,9 @@ func (msgs Messages) OptIgnorePolicies() string {
 
 // OptSuppressUpgrade says "Hide the false “out of date” prompt"
 // in the language the app shows.
-func OptSuppressUpgrade() string { return In(i18n.Locale()).OptSuppressUpgrade() }
+func OptSuppressUpgrade() string {
+	return i18n.Say(func(l string) string { return In(l).OptSuppressUpgrade() })
+}
 
 // OptSuppressUpgrade says "Hide the false “out of date” prompt"
 // in the language of msgs.
@@ -1925,7 +2269,9 @@ func (msgs Messages) OptSuppressUpgrade() string {
 
 // OptSuppressUpgradeHelp says "Real update warnings still show."
 // in the language the app shows.
-func OptSuppressUpgradeHelp() string { return In(i18n.Locale()).OptSuppressUpgradeHelp() }
+func OptSuppressUpgradeHelp() string {
+	return i18n.Say(func(l string) string { return In(l).OptSuppressUpgradeHelp() })
+}
 
 // OptSuppressUpgradeHelp says "Real update warnings still show."
 // in the language of msgs.
@@ -1935,7 +2281,9 @@ func (msgs Messages) OptSuppressUpgradeHelp() string {
 
 // OptDoubleClickClose says "Double-click a tab to close it"
 // in the language the app shows.
-func OptDoubleClickClose() string { return In(i18n.Locale()).OptDoubleClickClose() }
+func OptDoubleClickClose() string {
+	return i18n.Say(func(l string) string { return In(l).OptDoubleClickClose() })
+}
 
 // OptDoubleClickClose says "Double-click a tab to close it"
 // in the language of msgs.
@@ -1945,7 +2293,9 @@ func (msgs Messages) OptDoubleClickClose() string {
 
 // OptRightClickClose says "Right-click a tab to close it"
 // in the language the app shows.
-func OptRightClickClose() string { return In(i18n.Locale()).OptRightClickClose() }
+func OptRightClickClose() string {
+	return i18n.Say(func(l string) string { return In(l).OptRightClickClose() })
+}
 
 // OptRightClickClose says "Right-click a tab to close it"
 // in the language of msgs.
@@ -1955,7 +2305,9 @@ func (msgs Messages) OptRightClickClose() string {
 
 // OptRightClickCloseHelp says "Hold Shift to get Chrome's menu."
 // in the language the app shows.
-func OptRightClickCloseHelp() string { return In(i18n.Locale()).OptRightClickCloseHelp() }
+func OptRightClickCloseHelp() string {
+	return i18n.Say(func(l string) string { return In(l).OptRightClickCloseHelp() })
+}
 
 // OptRightClickCloseHelp says "Hold Shift to get Chrome's menu."
 // in the language of msgs.
@@ -1965,7 +2317,9 @@ func (msgs Messages) OptRightClickCloseHelp() string {
 
 // OptKeepLastTab says "Keep the window open when the last tab closes"
 // in the language the app shows.
-func OptKeepLastTab() string { return In(i18n.Locale()).OptKeepLastTab() }
+func OptKeepLastTab() string {
+	return i18n.Say(func(l string) string { return In(l).OptKeepLastTab() })
+}
 
 // OptKeepLastTab says "Keep the window open when the last tab closes"
 // in the language of msgs.
@@ -1975,7 +2329,9 @@ func (msgs Messages) OptKeepLastTab() string {
 
 // OptWheelTab says "Scroll over the tab strip to switch tabs"
 // in the language the app shows.
-func OptWheelTab() string { return In(i18n.Locale()).OptWheelTab() }
+func OptWheelTab() string {
+	return i18n.Say(func(l string) string { return In(l).OptWheelTab() })
+}
 
 // OptWheelTab says "Scroll over the tab strip to switch tabs"
 // in the language of msgs.
@@ -1985,7 +2341,9 @@ func (msgs Messages) OptWheelTab() string {
 
 // OptWheelTabRButton says "Scroll anywhere while holding the right button to switch tabs"
 // in the language the app shows.
-func OptWheelTabRButton() string { return In(i18n.Locale()).OptWheelTabRButton() }
+func OptWheelTabRButton() string {
+	return i18n.Say(func(l string) string { return In(l).OptWheelTabRButton() })
+}
 
 // OptWheelTabRButton says "Scroll anywhere while holding the right button to switch tabs"
 // in the language of msgs.
@@ -1995,7 +2353,9 @@ func (msgs Messages) OptWheelTabRButton() string {
 
 // OptWheelTabRButtonHelp says "Doesn't work while a mouse-gesture app runs."
 // in the language the app shows.
-func OptWheelTabRButtonHelp() string { return In(i18n.Locale()).OptWheelTabRButtonHelp() }
+func OptWheelTabRButtonHelp() string {
+	return i18n.Say(func(l string) string { return In(l).OptWheelTabRButtonHelp() })
+}
 
 // OptWheelTabRButtonHelp says "Doesn't work while a mouse-gesture app runs."
 // in the language of msgs.
@@ -2005,7 +2365,9 @@ func (msgs Messages) OptWheelTabRButtonHelp() string {
 
 // OptOpenURL says "Open what you type in the address bar in"
 // in the language the app shows.
-func OptOpenURL() string { return In(i18n.Locale()).OptOpenURL() }
+func OptOpenURL() string {
+	return i18n.Say(func(l string) string { return In(l).OptOpenURL() })
+}
 
 // OptOpenURL says "Open what you type in the address bar in"
 // in the language of msgs.
@@ -2015,7 +2377,9 @@ func (msgs Messages) OptOpenURL() string {
 
 // OptOpenBookmark says "Open bookmarks in"
 // in the language the app shows.
-func OptOpenBookmark() string { return In(i18n.Locale()).OptOpenBookmark() }
+func OptOpenBookmark() string {
+	return i18n.Say(func(l string) string { return In(l).OptOpenBookmark() })
+}
 
 // OptOpenBookmark says "Open bookmarks in"
 // in the language of msgs.
@@ -2025,7 +2389,9 @@ func (msgs Messages) OptOpenBookmark() string {
 
 // ChoiceCurrentTab says "Current tab"
 // in the language the app shows.
-func ChoiceCurrentTab() string { return In(i18n.Locale()).ChoiceCurrentTab() }
+func ChoiceCurrentTab() string {
+	return i18n.Say(func(l string) string { return In(l).ChoiceCurrentTab() })
+}
 
 // ChoiceCurrentTab says "Current tab"
 // in the language of msgs.
@@ -2035,7 +2401,9 @@ func (msgs Messages) ChoiceCurrentTab() string {
 
 // ChoiceNewTab says "New tab"
 // in the language the app shows.
-func ChoiceNewTab() string { return In(i18n.Locale()).ChoiceNewTab() }
+func ChoiceNewTab() string {
+	return i18n.Say(func(l string) string { return In(l).ChoiceNewTab() })
+}
 
 // ChoiceNewTab says "New tab"
 // in the language of msgs.
@@ -2045,7 +2413,9 @@ func (msgs Messages) ChoiceNewTab() string {
 
 // ChoiceBackgroundTab says "Background tab"
 // in the language the app shows.
-func ChoiceBackgroundTab() string { return In(i18n.Locale()).ChoiceBackgroundTab() }
+func ChoiceBackgroundTab() string {
+	return i18n.Say(func(l string) string { return In(l).ChoiceBackgroundTab() })
+}
 
 // ChoiceBackgroundTab says "Background tab"
 // in the language of msgs.
@@ -2055,7 +2425,9 @@ func (msgs Messages) ChoiceBackgroundTab() string {
 
 // OptNewTabDisable says "Stay in the current tab when it's a new tab"
 // in the language the app shows.
-func OptNewTabDisable() string { return In(i18n.Locale()).OptNewTabDisable() }
+func OptNewTabDisable() string {
+	return i18n.Say(func(l string) string { return In(l).OptNewTabDisable() })
+}
 
 // OptNewTabDisable says "Stay in the current tab when it's a new tab"
 // in the language of msgs.
@@ -2065,7 +2437,9 @@ func (msgs Messages) OptNewTabDisable() string {
 
 // OptNewTabNames says "Also count these tab titles as a new tab"
 // in the language the app shows.
-func OptNewTabNames() string { return In(i18n.Locale()).OptNewTabNames() }
+func OptNewTabNames() string {
+	return i18n.Say(func(l string) string { return In(l).OptNewTabNames() })
+}
 
 // OptNewTabNames says "Also count these tab titles as a new tab"
 // in the language of msgs.
@@ -2075,7 +2449,9 @@ func (msgs Messages) OptNewTabNames() string {
 
 // OptNewTabNamesHelp says "A title counts when it contains one of these."
 // in the language the app shows.
-func OptNewTabNamesHelp() string { return In(i18n.Locale()).OptNewTabNamesHelp() }
+func OptNewTabNamesHelp() string {
+	return i18n.Say(func(l string) string { return In(l).OptNewTabNamesHelp() })
+}
 
 // OptNewTabNamesHelp says "A title counts when it contains one of these."
 // in the language of msgs.
@@ -2085,7 +2461,9 @@ func (msgs Messages) OptNewTabNamesHelp() string {
 
 // AddTitle says "Add a title"
 // in the language the app shows.
-func AddTitle() string { return In(i18n.Locale()).AddTitle() }
+func AddTitle() string {
+	return i18n.Say(func(l string) string { return In(l).AddTitle() })
+}
 
 // AddTitle says "Add a title"
 // in the language of msgs.
@@ -2095,7 +2473,9 @@ func (msgs Messages) AddTitle() string {
 
 // OptHoverTab says "Activate a tab by resting the pointer on it"
 // in the language the app shows.
-func OptHoverTab() string { return In(i18n.Locale()).OptHoverTab() }
+func OptHoverTab() string {
+	return i18n.Say(func(l string) string { return In(l).OptHoverTab() })
+}
 
 // OptHoverTab says "Activate a tab by resting the pointer on it"
 // in the language of msgs.
@@ -2105,7 +2485,9 @@ func (msgs Messages) OptHoverTab() string {
 
 // OptHoverTabDelay says "Hover delay"
 // in the language the app shows.
-func OptHoverTabDelay() string { return In(i18n.Locale()).OptHoverTabDelay() }
+func OptHoverTabDelay() string {
+	return i18n.Say(func(l string) string { return In(l).OptHoverTabDelay() })
+}
 
 // OptHoverTabDelay says "Hover delay"
 // in the language of msgs.
@@ -2115,7 +2497,9 @@ func (msgs Messages) OptHoverTabDelay() string {
 
 // Milliseconds says "ms"
 // in the language the app shows.
-func Milliseconds() string { return In(i18n.Locale()).Milliseconds() }
+func Milliseconds() string {
+	return i18n.Say(func(l string) string { return In(l).Milliseconds() })
+}
 
 // Milliseconds says "ms"
 // in the language of msgs.
@@ -2125,7 +2509,9 @@ func (msgs Messages) Milliseconds() string {
 
 // HotkeyNone says "Not set"
 // in the language the app shows.
-func HotkeyNone() string { return In(i18n.Locale()).HotkeyNone() }
+func HotkeyNone() string {
+	return i18n.Say(func(l string) string { return In(l).HotkeyNone() })
+}
 
 // HotkeyNone says "Not set"
 // in the language of msgs.
@@ -2135,7 +2521,9 @@ func (msgs Messages) HotkeyNone() string {
 
 // HotkeyPress says "Press a shortcut"
 // in the language the app shows.
-func HotkeyPress() string { return In(i18n.Locale()).HotkeyPress() }
+func HotkeyPress() string {
+	return i18n.Say(func(l string) string { return In(l).HotkeyPress() })
+}
 
 // HotkeyPress says "Press a shortcut"
 // in the language of msgs.
@@ -2145,7 +2533,9 @@ func (msgs Messages) HotkeyPress() string {
 
 // HotkeyNeedsModifier says "Add Ctrl, Alt or Win"
 // in the language the app shows.
-func HotkeyNeedsModifier() string { return In(i18n.Locale()).HotkeyNeedsModifier() }
+func HotkeyNeedsModifier() string {
+	return i18n.Say(func(l string) string { return In(l).HotkeyNeedsModifier() })
+}
 
 // HotkeyNeedsModifier says "Add Ctrl, Alt or Win"
 // in the language of msgs.
@@ -2155,7 +2545,9 @@ func (msgs Messages) HotkeyNeedsModifier() string {
 
 // HotkeyClear says "Clear"
 // in the language the app shows.
-func HotkeyClear() string { return In(i18n.Locale()).HotkeyClear() }
+func HotkeyClear() string {
+	return i18n.Say(func(l string) string { return In(l).HotkeyClear() })
+}
 
 // HotkeyClear says "Clear"
 // in the language of msgs.
@@ -2165,7 +2557,9 @@ func (msgs Messages) HotkeyClear() string {
 
 // KeymapTitle says "Key mapping"
 // in the language the app shows.
-func KeymapTitle() string { return In(i18n.Locale()).KeymapTitle() }
+func KeymapTitle() string {
+	return i18n.Say(func(l string) string { return In(l).KeymapTitle() })
+}
 
 // KeymapTitle says "Key mapping"
 // in the language of msgs.
@@ -2175,7 +2569,9 @@ func (msgs Messages) KeymapTitle() string {
 
 // KeymapSource says "When you press"
 // in the language the app shows.
-func KeymapSource() string { return In(i18n.Locale()).KeymapSource() }
+func KeymapSource() string {
+	return i18n.Say(func(l string) string { return In(l).KeymapSource() })
+}
 
 // KeymapSource says "When you press"
 // in the language of msgs.
@@ -2185,7 +2581,9 @@ func (msgs Messages) KeymapSource() string {
 
 // KeymapTarget says "Chrome gets"
 // in the language the app shows.
-func KeymapTarget() string { return In(i18n.Locale()).KeymapTarget() }
+func KeymapTarget() string {
+	return i18n.Say(func(l string) string { return In(l).KeymapTarget() })
+}
 
 // KeymapTarget says "Chrome gets"
 // in the language of msgs.
@@ -2195,7 +2593,9 @@ func (msgs Messages) KeymapTarget() string {
 
 // KeymapKindShortcut says "Shortcut"
 // in the language the app shows.
-func KeymapKindShortcut() string { return In(i18n.Locale()).KeymapKindShortcut() }
+func KeymapKindShortcut() string {
+	return i18n.Say(func(l string) string { return In(l).KeymapKindShortcut() })
+}
 
 // KeymapKindShortcut says "Shortcut"
 // in the language of msgs.
@@ -2205,7 +2605,9 @@ func (msgs Messages) KeymapKindShortcut() string {
 
 // KeymapKindCommand says "Command"
 // in the language the app shows.
-func KeymapKindCommand() string { return In(i18n.Locale()).KeymapKindCommand() }
+func KeymapKindCommand() string {
+	return i18n.Say(func(l string) string { return In(l).KeymapKindCommand() })
+}
 
 // KeymapKindCommand says "Command"
 // in the language of msgs.
@@ -2215,7 +2617,9 @@ func (msgs Messages) KeymapKindCommand() string {
 
 // KeymapChoose says "Choose a command"
 // in the language the app shows.
-func KeymapChoose() string { return In(i18n.Locale()).KeymapChoose() }
+func KeymapChoose() string {
+	return i18n.Say(func(l string) string { return In(l).KeymapChoose() })
+}
 
 // KeymapChoose says "Choose a command"
 // in the language of msgs.
@@ -2225,7 +2629,9 @@ func (msgs Messages) KeymapChoose() string {
 
 // KeymapCustomCommand says "Command {id}"
 // in the language the app shows.
-func KeymapCustomCommand(id string) string { return In(i18n.Locale()).KeymapCustomCommand(id) }
+func KeymapCustomCommand(id string) string {
+	return i18n.Say(func(l string) string { return In(l).KeymapCustomCommand(id) })
+}
 
 // KeymapCustomCommand says "Command {id}"
 // in the language of msgs.
@@ -2235,7 +2641,9 @@ func (msgs Messages) KeymapCustomCommand(id string) string {
 
 // KeymapAdd says "Add a mapping"
 // in the language the app shows.
-func KeymapAdd() string { return In(i18n.Locale()).KeymapAdd() }
+func KeymapAdd() string {
+	return i18n.Say(func(l string) string { return In(l).KeymapAdd() })
+}
 
 // KeymapAdd says "Add a mapping"
 // in the language of msgs.
@@ -2245,7 +2653,9 @@ func (msgs Messages) KeymapAdd() string {
 
 // KeymapNone says "No mappings yet."
 // in the language the app shows.
-func KeymapNone() string { return In(i18n.Locale()).KeymapNone() }
+func KeymapNone() string {
+	return i18n.Say(func(l string) string { return In(l).KeymapNone() })
+}
 
 // KeymapNone says "No mappings yet."
 // in the language of msgs.
@@ -2255,7 +2665,9 @@ func (msgs Messages) KeymapNone() string {
 
 // CommandsTitle says "Chrome commands"
 // in the language the app shows.
-func CommandsTitle() string { return In(i18n.Locale()).CommandsTitle() }
+func CommandsTitle() string {
+	return i18n.Say(func(l string) string { return In(l).CommandsTitle() })
+}
 
 // CommandsTitle says "Chrome commands"
 // in the language of msgs.
@@ -2265,7 +2677,9 @@ func (msgs Messages) CommandsTitle() string {
 
 // CommandsSearch says "Search by name or ID"
 // in the language the app shows.
-func CommandsSearch() string { return In(i18n.Locale()).CommandsSearch() }
+func CommandsSearch() string {
+	return i18n.Say(func(l string) string { return In(l).CommandsSearch() })
+}
 
 // CommandsSearch says "Search by name or ID"
 // in the language of msgs.
@@ -2275,7 +2689,9 @@ func (msgs Messages) CommandsSearch() string {
 
 // CommandsUseID says "Use command {id}"
 // in the language the app shows.
-func CommandsUseID(id string) string { return In(i18n.Locale()).CommandsUseID(id) }
+func CommandsUseID(id string) string {
+	return i18n.Say(func(l string) string { return In(l).CommandsUseID(id) })
+}
 
 // CommandsUseID says "Use command {id}"
 // in the language of msgs.
@@ -2285,7 +2701,9 @@ func (msgs Messages) CommandsUseID(id string) string {
 
 // CommandsAll says "All command IDs on GitHub"
 // in the language the app shows.
-func CommandsAll() string { return In(i18n.Locale()).CommandsAll() }
+func CommandsAll() string {
+	return i18n.Say(func(l string) string { return In(l).CommandsAll() })
+}
 
 // CommandsAll says "All command IDs on GitHub"
 // in the language of msgs.
@@ -2295,7 +2713,9 @@ func (msgs Messages) CommandsAll() string {
 
 // SwitchesTitle says "Common switches"
 // in the language the app shows.
-func SwitchesTitle() string { return In(i18n.Locale()).SwitchesTitle() }
+func SwitchesTitle() string {
+	return i18n.Say(func(l string) string { return In(l).SwitchesTitle() })
+}
 
 // SwitchesTitle says "Common switches"
 // in the language of msgs.
@@ -2305,7 +2725,9 @@ func (msgs Messages) SwitchesTitle() string {
 
 // SwitchesSearch says "Search, or type a switch"
 // in the language the app shows.
-func SwitchesSearch() string { return In(i18n.Locale()).SwitchesSearch() }
+func SwitchesSearch() string {
+	return i18n.Say(func(l string) string { return In(l).SwitchesSearch() })
+}
 
 // SwitchesSearch says "Search, or type a switch"
 // in the language of msgs.
@@ -2315,7 +2737,9 @@ func (msgs Messages) SwitchesSearch() string {
 
 // SwitchesUse says "Add {value}"
 // in the language the app shows.
-func SwitchesUse(value string) string { return In(i18n.Locale()).SwitchesUse(value) }
+func SwitchesUse(value string) string {
+	return i18n.Say(func(l string) string { return In(l).SwitchesUse(value) })
+}
 
 // SwitchesUse says "Add {value}"
 // in the language of msgs.
@@ -2325,7 +2749,9 @@ func (msgs Messages) SwitchesUse(value string) string {
 
 // SwitchesAll says "All switches on GitHub"
 // in the language the app shows.
-func SwitchesAll() string { return In(i18n.Locale()).SwitchesAll() }
+func SwitchesAll() string {
+	return i18n.Say(func(l string) string { return In(l).SwitchesAll() })
+}
 
 // SwitchesAll says "All switches on GitHub"
 // in the language of msgs.
@@ -2335,7 +2761,9 @@ func (msgs Messages) SwitchesAll() string {
 
 // ReferenceNone says "Nothing matches."
 // in the language the app shows.
-func ReferenceNone() string { return In(i18n.Locale()).ReferenceNone() }
+func ReferenceNone() string {
+	return i18n.Say(func(l string) string { return In(l).ReferenceNone() })
+}
 
 // ReferenceNone says "Nothing matches."
 // in the language of msgs.
@@ -2345,7 +2773,9 @@ func (msgs Messages) ReferenceNone() string {
 
 // GroupTabs says "Tabs"
 // in the language the app shows.
-func GroupTabs() string { return In(i18n.Locale()).GroupTabs() }
+func GroupTabs() string {
+	return i18n.Say(func(l string) string { return In(l).GroupTabs() })
+}
 
 // GroupTabs says "Tabs"
 // in the language of msgs.
@@ -2355,7 +2785,9 @@ func (msgs Messages) GroupTabs() string {
 
 // GroupWindows says "Windows"
 // in the language the app shows.
-func GroupWindows() string { return In(i18n.Locale()).GroupWindows() }
+func GroupWindows() string {
+	return i18n.Say(func(l string) string { return In(l).GroupWindows() })
+}
 
 // GroupWindows says "Windows"
 // in the language of msgs.
@@ -2365,7 +2797,9 @@ func (msgs Messages) GroupWindows() string {
 
 // GroupNavigation says "Navigation"
 // in the language the app shows.
-func GroupNavigation() string { return In(i18n.Locale()).GroupNavigation() }
+func GroupNavigation() string {
+	return i18n.Say(func(l string) string { return In(l).GroupNavigation() })
+}
 
 // GroupNavigation says "Navigation"
 // in the language of msgs.
@@ -2375,7 +2809,9 @@ func (msgs Messages) GroupNavigation() string {
 
 // GroupPage says "Page"
 // in the language the app shows.
-func GroupPage() string { return In(i18n.Locale()).GroupPage() }
+func GroupPage() string {
+	return i18n.Say(func(l string) string { return In(l).GroupPage() })
+}
 
 // GroupPage says "Page"
 // in the language of msgs.
@@ -2385,7 +2821,9 @@ func (msgs Messages) GroupPage() string {
 
 // GroupChrome says "Chrome pages and tools"
 // in the language the app shows.
-func GroupChrome() string { return In(i18n.Locale()).GroupChrome() }
+func GroupChrome() string {
+	return i18n.Say(func(l string) string { return In(l).GroupChrome() })
+}
 
 // GroupChrome says "Chrome pages and tools"
 // in the language of msgs.
@@ -2395,7 +2833,9 @@ func (msgs Messages) GroupChrome() string {
 
 // CmdNewTab says "New tab"
 // in the language the app shows.
-func CmdNewTab() string { return In(i18n.Locale()).CmdNewTab() }
+func CmdNewTab() string {
+	return i18n.Say(func(l string) string { return In(l).CmdNewTab() })
+}
 
 // CmdNewTab says "New tab"
 // in the language of msgs.
@@ -2405,7 +2845,9 @@ func (msgs Messages) CmdNewTab() string {
 
 // CmdCloseTab says "Close tab"
 // in the language the app shows.
-func CmdCloseTab() string { return In(i18n.Locale()).CmdCloseTab() }
+func CmdCloseTab() string {
+	return i18n.Say(func(l string) string { return In(l).CmdCloseTab() })
+}
 
 // CmdCloseTab says "Close tab"
 // in the language of msgs.
@@ -2415,7 +2857,9 @@ func (msgs Messages) CmdCloseTab() string {
 
 // CmdRestoreTab says "Reopen closed tab"
 // in the language the app shows.
-func CmdRestoreTab() string { return In(i18n.Locale()).CmdRestoreTab() }
+func CmdRestoreTab() string {
+	return i18n.Say(func(l string) string { return In(l).CmdRestoreTab() })
+}
 
 // CmdRestoreTab says "Reopen closed tab"
 // in the language of msgs.
@@ -2425,7 +2869,9 @@ func (msgs Messages) CmdRestoreTab() string {
 
 // CmdDuplicateTab says "Duplicate tab"
 // in the language the app shows.
-func CmdDuplicateTab() string { return In(i18n.Locale()).CmdDuplicateTab() }
+func CmdDuplicateTab() string {
+	return i18n.Say(func(l string) string { return In(l).CmdDuplicateTab() })
+}
 
 // CmdDuplicateTab says "Duplicate tab"
 // in the language of msgs.
@@ -2435,7 +2881,9 @@ func (msgs Messages) CmdDuplicateTab() string {
 
 // CmdNextTab says "Next tab"
 // in the language the app shows.
-func CmdNextTab() string { return In(i18n.Locale()).CmdNextTab() }
+func CmdNextTab() string {
+	return i18n.Say(func(l string) string { return In(l).CmdNextTab() })
+}
 
 // CmdNextTab says "Next tab"
 // in the language of msgs.
@@ -2445,7 +2893,9 @@ func (msgs Messages) CmdNextTab() string {
 
 // CmdPreviousTab says "Previous tab"
 // in the language the app shows.
-func CmdPreviousTab() string { return In(i18n.Locale()).CmdPreviousTab() }
+func CmdPreviousTab() string {
+	return i18n.Say(func(l string) string { return In(l).CmdPreviousTab() })
+}
 
 // CmdPreviousTab says "Previous tab"
 // in the language of msgs.
@@ -2455,7 +2905,9 @@ func (msgs Messages) CmdPreviousTab() string {
 
 // CmdFirstTab says "First tab"
 // in the language the app shows.
-func CmdFirstTab() string { return In(i18n.Locale()).CmdFirstTab() }
+func CmdFirstTab() string {
+	return i18n.Say(func(l string) string { return In(l).CmdFirstTab() })
+}
 
 // CmdFirstTab says "First tab"
 // in the language of msgs.
@@ -2465,7 +2917,9 @@ func (msgs Messages) CmdFirstTab() string {
 
 // CmdLastTab says "Last tab"
 // in the language the app shows.
-func CmdLastTab() string { return In(i18n.Locale()).CmdLastTab() }
+func CmdLastTab() string {
+	return i18n.Say(func(l string) string { return In(l).CmdLastTab() })
+}
 
 // CmdLastTab says "Last tab"
 // in the language of msgs.
@@ -2475,7 +2929,9 @@ func (msgs Messages) CmdLastTab() string {
 
 // CmdMoveTabRight says "Move tab right"
 // in the language the app shows.
-func CmdMoveTabRight() string { return In(i18n.Locale()).CmdMoveTabRight() }
+func CmdMoveTabRight() string {
+	return i18n.Say(func(l string) string { return In(l).CmdMoveTabRight() })
+}
 
 // CmdMoveTabRight says "Move tab right"
 // in the language of msgs.
@@ -2485,7 +2941,9 @@ func (msgs Messages) CmdMoveTabRight() string {
 
 // CmdMoveTabLeft says "Move tab left"
 // in the language the app shows.
-func CmdMoveTabLeft() string { return In(i18n.Locale()).CmdMoveTabLeft() }
+func CmdMoveTabLeft() string {
+	return i18n.Say(func(l string) string { return In(l).CmdMoveTabLeft() })
+}
 
 // CmdMoveTabLeft says "Move tab left"
 // in the language of msgs.
@@ -2495,7 +2953,9 @@ func (msgs Messages) CmdMoveTabLeft() string {
 
 // CmdMoveTabToWindow says "Move tab to a new window"
 // in the language the app shows.
-func CmdMoveTabToWindow() string { return In(i18n.Locale()).CmdMoveTabToWindow() }
+func CmdMoveTabToWindow() string {
+	return i18n.Say(func(l string) string { return In(l).CmdMoveTabToWindow() })
+}
 
 // CmdMoveTabToWindow says "Move tab to a new window"
 // in the language of msgs.
@@ -2505,7 +2965,9 @@ func (msgs Messages) CmdMoveTabToWindow() string {
 
 // CmdPinTab says "Pin or unpin tab"
 // in the language the app shows.
-func CmdPinTab() string { return In(i18n.Locale()).CmdPinTab() }
+func CmdPinTab() string {
+	return i18n.Say(func(l string) string { return In(l).CmdPinTab() })
+}
 
 // CmdPinTab says "Pin or unpin tab"
 // in the language of msgs.
@@ -2515,7 +2977,9 @@ func (msgs Messages) CmdPinTab() string {
 
 // CmdMuteSite says "Mute or unmute site"
 // in the language the app shows.
-func CmdMuteSite() string { return In(i18n.Locale()).CmdMuteSite() }
+func CmdMuteSite() string {
+	return i18n.Say(func(l string) string { return In(l).CmdMuteSite() })
+}
 
 // CmdMuteSite says "Mute or unmute site"
 // in the language of msgs.
@@ -2525,7 +2989,9 @@ func (msgs Messages) CmdMuteSite() string {
 
 // CmdCloseOtherTabs says "Close other tabs"
 // in the language the app shows.
-func CmdCloseOtherTabs() string { return In(i18n.Locale()).CmdCloseOtherTabs() }
+func CmdCloseOtherTabs() string {
+	return i18n.Say(func(l string) string { return In(l).CmdCloseOtherTabs() })
+}
 
 // CmdCloseOtherTabs says "Close other tabs"
 // in the language of msgs.
@@ -2535,7 +3001,9 @@ func (msgs Messages) CmdCloseOtherTabs() string {
 
 // CmdCloseTabsRight says "Close tabs to the right"
 // in the language the app shows.
-func CmdCloseTabsRight() string { return In(i18n.Locale()).CmdCloseTabsRight() }
+func CmdCloseTabsRight() string {
+	return i18n.Say(func(l string) string { return In(l).CmdCloseTabsRight() })
+}
 
 // CmdCloseTabsRight says "Close tabs to the right"
 // in the language of msgs.
@@ -2545,7 +3013,9 @@ func (msgs Messages) CmdCloseTabsRight() string {
 
 // CmdTabSearch says "Search tabs"
 // in the language the app shows.
-func CmdTabSearch() string { return In(i18n.Locale()).CmdTabSearch() }
+func CmdTabSearch() string {
+	return i18n.Say(func(l string) string { return In(l).CmdTabSearch() })
+}
 
 // CmdTabSearch says "Search tabs"
 // in the language of msgs.
@@ -2555,7 +3025,9 @@ func (msgs Messages) CmdTabSearch() string {
 
 // CmdNewWindow says "New window"
 // in the language the app shows.
-func CmdNewWindow() string { return In(i18n.Locale()).CmdNewWindow() }
+func CmdNewWindow() string {
+	return i18n.Say(func(l string) string { return In(l).CmdNewWindow() })
+}
 
 // CmdNewWindow says "New window"
 // in the language of msgs.
@@ -2565,7 +3037,9 @@ func (msgs Messages) CmdNewWindow() string {
 
 // CmdNewIncognito says "New Incognito window"
 // in the language the app shows.
-func CmdNewIncognito() string { return In(i18n.Locale()).CmdNewIncognito() }
+func CmdNewIncognito() string {
+	return i18n.Say(func(l string) string { return In(l).CmdNewIncognito() })
+}
 
 // CmdNewIncognito says "New Incognito window"
 // in the language of msgs.
@@ -2575,7 +3049,9 @@ func (msgs Messages) CmdNewIncognito() string {
 
 // CmdCloseWindow says "Close window"
 // in the language the app shows.
-func CmdCloseWindow() string { return In(i18n.Locale()).CmdCloseWindow() }
+func CmdCloseWindow() string {
+	return i18n.Say(func(l string) string { return In(l).CmdCloseWindow() })
+}
 
 // CmdCloseWindow says "Close window"
 // in the language of msgs.
@@ -2585,7 +3061,9 @@ func (msgs Messages) CmdCloseWindow() string {
 
 // CmdMinimize says "Minimize window"
 // in the language the app shows.
-func CmdMinimize() string { return In(i18n.Locale()).CmdMinimize() }
+func CmdMinimize() string {
+	return i18n.Say(func(l string) string { return In(l).CmdMinimize() })
+}
 
 // CmdMinimize says "Minimize window"
 // in the language of msgs.
@@ -2595,7 +3073,9 @@ func (msgs Messages) CmdMinimize() string {
 
 // CmdMaximize says "Maximize window"
 // in the language the app shows.
-func CmdMaximize() string { return In(i18n.Locale()).CmdMaximize() }
+func CmdMaximize() string {
+	return i18n.Say(func(l string) string { return In(l).CmdMaximize() })
+}
 
 // CmdMaximize says "Maximize window"
 // in the language of msgs.
@@ -2605,7 +3085,9 @@ func (msgs Messages) CmdMaximize() string {
 
 // CmdFullscreen says "Full screen"
 // in the language the app shows.
-func CmdFullscreen() string { return In(i18n.Locale()).CmdFullscreen() }
+func CmdFullscreen() string {
+	return i18n.Say(func(l string) string { return In(l).CmdFullscreen() })
+}
 
 // CmdFullscreen says "Full screen"
 // in the language of msgs.
@@ -2615,7 +3097,9 @@ func (msgs Messages) CmdFullscreen() string {
 
 // CmdExit says "Quit Chrome"
 // in the language the app shows.
-func CmdExit() string { return In(i18n.Locale()).CmdExit() }
+func CmdExit() string {
+	return i18n.Say(func(l string) string { return In(l).CmdExit() })
+}
 
 // CmdExit says "Quit Chrome"
 // in the language of msgs.
@@ -2625,7 +3109,9 @@ func (msgs Messages) CmdExit() string {
 
 // CmdBack says "Back"
 // in the language the app shows.
-func CmdBack() string { return In(i18n.Locale()).CmdBack() }
+func CmdBack() string {
+	return i18n.Say(func(l string) string { return In(l).CmdBack() })
+}
 
 // CmdBack says "Back"
 // in the language of msgs.
@@ -2635,7 +3121,9 @@ func (msgs Messages) CmdBack() string {
 
 // CmdForward says "Forward"
 // in the language the app shows.
-func CmdForward() string { return In(i18n.Locale()).CmdForward() }
+func CmdForward() string {
+	return i18n.Say(func(l string) string { return In(l).CmdForward() })
+}
 
 // CmdForward says "Forward"
 // in the language of msgs.
@@ -2645,7 +3133,9 @@ func (msgs Messages) CmdForward() string {
 
 // CmdReload says "Reload"
 // in the language the app shows.
-func CmdReload() string { return In(i18n.Locale()).CmdReload() }
+func CmdReload() string {
+	return i18n.Say(func(l string) string { return In(l).CmdReload() })
+}
 
 // CmdReload says "Reload"
 // in the language of msgs.
@@ -2655,7 +3145,9 @@ func (msgs Messages) CmdReload() string {
 
 // CmdHardReload says "Reload, ignoring the cache"
 // in the language the app shows.
-func CmdHardReload() string { return In(i18n.Locale()).CmdHardReload() }
+func CmdHardReload() string {
+	return i18n.Say(func(l string) string { return In(l).CmdHardReload() })
+}
 
 // CmdHardReload says "Reload, ignoring the cache"
 // in the language of msgs.
@@ -2665,7 +3157,9 @@ func (msgs Messages) CmdHardReload() string {
 
 // CmdStop says "Stop loading"
 // in the language the app shows.
-func CmdStop() string { return In(i18n.Locale()).CmdStop() }
+func CmdStop() string {
+	return i18n.Say(func(l string) string { return In(l).CmdStop() })
+}
 
 // CmdStop says "Stop loading"
 // in the language of msgs.
@@ -2675,7 +3169,9 @@ func (msgs Messages) CmdStop() string {
 
 // CmdHome says "Home page"
 // in the language the app shows.
-func CmdHome() string { return In(i18n.Locale()).CmdHome() }
+func CmdHome() string {
+	return i18n.Say(func(l string) string { return In(l).CmdHome() })
+}
 
 // CmdHome says "Home page"
 // in the language of msgs.
@@ -2685,7 +3181,9 @@ func (msgs Messages) CmdHome() string {
 
 // CmdFocusAddress says "Go to the address bar"
 // in the language the app shows.
-func CmdFocusAddress() string { return In(i18n.Locale()).CmdFocusAddress() }
+func CmdFocusAddress() string {
+	return i18n.Say(func(l string) string { return In(l).CmdFocusAddress() })
+}
 
 // CmdFocusAddress says "Go to the address bar"
 // in the language of msgs.
@@ -2695,7 +3193,9 @@ func (msgs Messages) CmdFocusAddress() string {
 
 // CmdFind says "Find in page"
 // in the language the app shows.
-func CmdFind() string { return In(i18n.Locale()).CmdFind() }
+func CmdFind() string {
+	return i18n.Say(func(l string) string { return In(l).CmdFind() })
+}
 
 // CmdFind says "Find in page"
 // in the language of msgs.
@@ -2705,7 +3205,9 @@ func (msgs Messages) CmdFind() string {
 
 // CmdPrint says "Print"
 // in the language the app shows.
-func CmdPrint() string { return In(i18n.Locale()).CmdPrint() }
+func CmdPrint() string {
+	return i18n.Say(func(l string) string { return In(l).CmdPrint() })
+}
 
 // CmdPrint says "Print"
 // in the language of msgs.
@@ -2715,7 +3217,9 @@ func (msgs Messages) CmdPrint() string {
 
 // CmdSavePage says "Save page as"
 // in the language the app shows.
-func CmdSavePage() string { return In(i18n.Locale()).CmdSavePage() }
+func CmdSavePage() string {
+	return i18n.Say(func(l string) string { return In(l).CmdSavePage() })
+}
 
 // CmdSavePage says "Save page as"
 // in the language of msgs.
@@ -2725,7 +3229,9 @@ func (msgs Messages) CmdSavePage() string {
 
 // CmdBookmark says "Bookmark this tab"
 // in the language the app shows.
-func CmdBookmark() string { return In(i18n.Locale()).CmdBookmark() }
+func CmdBookmark() string {
+	return i18n.Say(func(l string) string { return In(l).CmdBookmark() })
+}
 
 // CmdBookmark says "Bookmark this tab"
 // in the language of msgs.
@@ -2735,7 +3241,9 @@ func (msgs Messages) CmdBookmark() string {
 
 // CmdTranslate says "Translate page"
 // in the language the app shows.
-func CmdTranslate() string { return In(i18n.Locale()).CmdTranslate() }
+func CmdTranslate() string {
+	return i18n.Say(func(l string) string { return In(l).CmdTranslate() })
+}
 
 // CmdTranslate says "Translate page"
 // in the language of msgs.
@@ -2745,7 +3253,9 @@ func (msgs Messages) CmdTranslate() string {
 
 // CmdCopyURL says "Copy the page address"
 // in the language the app shows.
-func CmdCopyURL() string { return In(i18n.Locale()).CmdCopyURL() }
+func CmdCopyURL() string {
+	return i18n.Say(func(l string) string { return In(l).CmdCopyURL() })
+}
 
 // CmdCopyURL says "Copy the page address"
 // in the language of msgs.
@@ -2755,7 +3265,9 @@ func (msgs Messages) CmdCopyURL() string {
 
 // CmdZoomIn says "Zoom in"
 // in the language the app shows.
-func CmdZoomIn() string { return In(i18n.Locale()).CmdZoomIn() }
+func CmdZoomIn() string {
+	return i18n.Say(func(l string) string { return In(l).CmdZoomIn() })
+}
 
 // CmdZoomIn says "Zoom in"
 // in the language of msgs.
@@ -2765,7 +3277,9 @@ func (msgs Messages) CmdZoomIn() string {
 
 // CmdZoomOut says "Zoom out"
 // in the language the app shows.
-func CmdZoomOut() string { return In(i18n.Locale()).CmdZoomOut() }
+func CmdZoomOut() string {
+	return i18n.Say(func(l string) string { return In(l).CmdZoomOut() })
+}
 
 // CmdZoomOut says "Zoom out"
 // in the language of msgs.
@@ -2775,7 +3289,9 @@ func (msgs Messages) CmdZoomOut() string {
 
 // CmdZoomReset says "Reset zoom"
 // in the language the app shows.
-func CmdZoomReset() string { return In(i18n.Locale()).CmdZoomReset() }
+func CmdZoomReset() string {
+	return i18n.Say(func(l string) string { return In(l).CmdZoomReset() })
+}
 
 // CmdZoomReset says "Reset zoom"
 // in the language of msgs.
@@ -2785,7 +3301,9 @@ func (msgs Messages) CmdZoomReset() string {
 
 // CmdViewSource says "View page source"
 // in the language the app shows.
-func CmdViewSource() string { return In(i18n.Locale()).CmdViewSource() }
+func CmdViewSource() string {
+	return i18n.Say(func(l string) string { return In(l).CmdViewSource() })
+}
 
 // CmdViewSource says "View page source"
 // in the language of msgs.
@@ -2795,7 +3313,9 @@ func (msgs Messages) CmdViewSource() string {
 
 // CmdSettings says "Settings"
 // in the language the app shows.
-func CmdSettings() string { return In(i18n.Locale()).CmdSettings() }
+func CmdSettings() string {
+	return i18n.Say(func(l string) string { return In(l).CmdSettings() })
+}
 
 // CmdSettings says "Settings"
 // in the language of msgs.
@@ -2805,7 +3325,9 @@ func (msgs Messages) CmdSettings() string {
 
 // CmdHistory says "History"
 // in the language the app shows.
-func CmdHistory() string { return In(i18n.Locale()).CmdHistory() }
+func CmdHistory() string {
+	return i18n.Say(func(l string) string { return In(l).CmdHistory() })
+}
 
 // CmdHistory says "History"
 // in the language of msgs.
@@ -2815,7 +3337,9 @@ func (msgs Messages) CmdHistory() string {
 
 // CmdDownloads says "Downloads"
 // in the language the app shows.
-func CmdDownloads() string { return In(i18n.Locale()).CmdDownloads() }
+func CmdDownloads() string {
+	return i18n.Say(func(l string) string { return In(l).CmdDownloads() })
+}
 
 // CmdDownloads says "Downloads"
 // in the language of msgs.
@@ -2825,7 +3349,9 @@ func (msgs Messages) CmdDownloads() string {
 
 // CmdBookmarks says "Bookmark manager"
 // in the language the app shows.
-func CmdBookmarks() string { return In(i18n.Locale()).CmdBookmarks() }
+func CmdBookmarks() string {
+	return i18n.Say(func(l string) string { return In(l).CmdBookmarks() })
+}
 
 // CmdBookmarks says "Bookmark manager"
 // in the language of msgs.
@@ -2835,7 +3361,9 @@ func (msgs Messages) CmdBookmarks() string {
 
 // CmdBookmarkBar says "Show or hide the bookmarks bar"
 // in the language the app shows.
-func CmdBookmarkBar() string { return In(i18n.Locale()).CmdBookmarkBar() }
+func CmdBookmarkBar() string {
+	return i18n.Say(func(l string) string { return In(l).CmdBookmarkBar() })
+}
 
 // CmdBookmarkBar says "Show or hide the bookmarks bar"
 // in the language of msgs.
@@ -2845,7 +3373,9 @@ func (msgs Messages) CmdBookmarkBar() string {
 
 // CmdExtensions says "Extensions"
 // in the language the app shows.
-func CmdExtensions() string { return In(i18n.Locale()).CmdExtensions() }
+func CmdExtensions() string {
+	return i18n.Say(func(l string) string { return In(l).CmdExtensions() })
+}
 
 // CmdExtensions says "Extensions"
 // in the language of msgs.
@@ -2855,7 +3385,9 @@ func (msgs Messages) CmdExtensions() string {
 
 // CmdPasswords says "Password manager"
 // in the language the app shows.
-func CmdPasswords() string { return In(i18n.Locale()).CmdPasswords() }
+func CmdPasswords() string {
+	return i18n.Say(func(l string) string { return In(l).CmdPasswords() })
+}
 
 // CmdPasswords says "Password manager"
 // in the language of msgs.
@@ -2865,7 +3397,9 @@ func (msgs Messages) CmdPasswords() string {
 
 // CmdClearData says "Clear browsing data"
 // in the language the app shows.
-func CmdClearData() string { return In(i18n.Locale()).CmdClearData() }
+func CmdClearData() string {
+	return i18n.Say(func(l string) string { return In(l).CmdClearData() })
+}
 
 // CmdClearData says "Clear browsing data"
 // in the language of msgs.
@@ -2875,7 +3409,9 @@ func (msgs Messages) CmdClearData() string {
 
 // CmdTaskManager says "Task manager"
 // in the language the app shows.
-func CmdTaskManager() string { return In(i18n.Locale()).CmdTaskManager() }
+func CmdTaskManager() string {
+	return i18n.Say(func(l string) string { return In(l).CmdTaskManager() })
+}
 
 // CmdTaskManager says "Task manager"
 // in the language of msgs.
@@ -2885,7 +3421,9 @@ func (msgs Messages) CmdTaskManager() string {
 
 // CmdDevTools says "Developer tools"
 // in the language the app shows.
-func CmdDevTools() string { return In(i18n.Locale()).CmdDevTools() }
+func CmdDevTools() string {
+	return i18n.Say(func(l string) string { return In(l).CmdDevTools() })
+}
 
 // CmdDevTools says "Developer tools"
 // in the language of msgs.
@@ -2895,7 +3433,9 @@ func (msgs Messages) CmdDevTools() string {
 
 // CmdAppMenu says "Open Chrome's menu"
 // in the language the app shows.
-func CmdAppMenu() string { return In(i18n.Locale()).CmdAppMenu() }
+func CmdAppMenu() string {
+	return i18n.Say(func(l string) string { return In(l).CmdAppMenu() })
+}
 
 // CmdAppMenu says "Open Chrome's menu"
 // in the language of msgs.
@@ -2905,7 +3445,9 @@ func (msgs Messages) CmdAppMenu() string {
 
 // CmdAboutChrome says "About Chrome"
 // in the language the app shows.
-func CmdAboutChrome() string { return In(i18n.Locale()).CmdAboutChrome() }
+func CmdAboutChrome() string {
+	return i18n.Say(func(l string) string { return In(l).CmdAboutChrome() })
+}
 
 // CmdAboutChrome says "About Chrome"
 // in the language of msgs.
@@ -2915,7 +3457,9 @@ func (msgs Messages) CmdAboutChrome() string {
 
 // GroupStart says "Startup"
 // in the language the app shows.
-func GroupStart() string { return In(i18n.Locale()).GroupStart() }
+func GroupStart() string {
+	return i18n.Say(func(l string) string { return In(l).GroupStart() })
+}
 
 // GroupStart says "Startup"
 // in the language of msgs.
@@ -2925,7 +3469,9 @@ func (msgs Messages) GroupStart() string {
 
 // GroupDisplay says "Display and language"
 // in the language the app shows.
-func GroupDisplay() string { return In(i18n.Locale()).GroupDisplay() }
+func GroupDisplay() string {
+	return i18n.Say(func(l string) string { return In(l).GroupDisplay() })
+}
 
 // GroupDisplay says "Display and language"
 // in the language of msgs.
@@ -2935,7 +3481,9 @@ func (msgs Messages) GroupDisplay() string {
 
 // GroupFeatures says "Features"
 // in the language the app shows.
-func GroupFeatures() string { return In(i18n.Locale()).GroupFeatures() }
+func GroupFeatures() string {
+	return i18n.Say(func(l string) string { return In(l).GroupFeatures() })
+}
 
 // GroupFeatures says "Features"
 // in the language of msgs.
@@ -2945,7 +3493,9 @@ func (msgs Messages) GroupFeatures() string {
 
 // SwMaximized says "Start maximized"
 // in the language the app shows.
-func SwMaximized() string { return In(i18n.Locale()).SwMaximized() }
+func SwMaximized() string {
+	return i18n.Say(func(l string) string { return In(l).SwMaximized() })
+}
 
 // SwMaximized says "Start maximized"
 // in the language of msgs.
@@ -2955,7 +3505,9 @@ func (msgs Messages) SwMaximized() string {
 
 // SwFullscreen says "Start in full screen"
 // in the language the app shows.
-func SwFullscreen() string { return In(i18n.Locale()).SwFullscreen() }
+func SwFullscreen() string {
+	return i18n.Say(func(l string) string { return In(l).SwFullscreen() })
+}
 
 // SwFullscreen says "Start in full screen"
 // in the language of msgs.
@@ -2965,7 +3517,9 @@ func (msgs Messages) SwFullscreen() string {
 
 // SwWindowSize says "Start at this window size"
 // in the language the app shows.
-func SwWindowSize() string { return In(i18n.Locale()).SwWindowSize() }
+func SwWindowSize() string {
+	return i18n.Say(func(l string) string { return In(l).SwWindowSize() })
+}
 
 // SwWindowSize says "Start at this window size"
 // in the language of msgs.
@@ -2975,7 +3529,9 @@ func (msgs Messages) SwWindowSize() string {
 
 // SwIncognito says "Start in Incognito"
 // in the language the app shows.
-func SwIncognito() string { return In(i18n.Locale()).SwIncognito() }
+func SwIncognito() string {
+	return i18n.Say(func(l string) string { return In(l).SwIncognito() })
+}
 
 // SwIncognito says "Start in Incognito"
 // in the language of msgs.
@@ -2985,7 +3541,9 @@ func (msgs Messages) SwIncognito() string {
 
 // SwNoFirstRun says "Skip the first-run pages"
 // in the language the app shows.
-func SwNoFirstRun() string { return In(i18n.Locale()).SwNoFirstRun() }
+func SwNoFirstRun() string {
+	return i18n.Say(func(l string) string { return In(l).SwNoFirstRun() })
+}
 
 // SwNoFirstRun says "Skip the first-run pages"
 // in the language of msgs.
@@ -2995,7 +3553,9 @@ func (msgs Messages) SwNoFirstRun() string {
 
 // SwNoDefaultCheck says "Don't ask to be the default browser"
 // in the language the app shows.
-func SwNoDefaultCheck() string { return In(i18n.Locale()).SwNoDefaultCheck() }
+func SwNoDefaultCheck() string {
+	return i18n.Say(func(l string) string { return In(l).SwNoDefaultCheck() })
+}
 
 // SwNoDefaultCheck says "Don't ask to be the default browser"
 // in the language of msgs.
@@ -3005,7 +3565,9 @@ func (msgs Messages) SwNoDefaultCheck() string {
 
 // SwDarkMode says "Use dark mode"
 // in the language the app shows.
-func SwDarkMode() string { return In(i18n.Locale()).SwDarkMode() }
+func SwDarkMode() string {
+	return i18n.Say(func(l string) string { return In(l).SwDarkMode() })
+}
 
 // SwDarkMode says "Use dark mode"
 // in the language of msgs.
@@ -3015,7 +3577,9 @@ func (msgs Messages) SwDarkMode() string {
 
 // SwScale says "Set the display scale"
 // in the language the app shows.
-func SwScale() string { return In(i18n.Locale()).SwScale() }
+func SwScale() string {
+	return i18n.Say(func(l string) string { return In(l).SwScale() })
+}
 
 // SwScale says "Set the display scale"
 // in the language of msgs.
@@ -3025,7 +3589,9 @@ func (msgs Messages) SwScale() string {
 
 // SwLang says "Set Chrome's language"
 // in the language the app shows.
-func SwLang() string { return In(i18n.Locale()).SwLang() }
+func SwLang() string {
+	return i18n.Say(func(l string) string { return In(l).SwLang() })
+}
 
 // SwLang says "Set Chrome's language"
 // in the language of msgs.
@@ -3035,7 +3601,9 @@ func (msgs Messages) SwLang() string {
 
 // SwDisableFeatures says "Turn off Chrome features"
 // in the language the app shows.
-func SwDisableFeatures() string { return In(i18n.Locale()).SwDisableFeatures() }
+func SwDisableFeatures() string {
+	return i18n.Say(func(l string) string { return In(l).SwDisableFeatures() })
+}
 
 // SwDisableFeatures says "Turn off Chrome features"
 // in the language of msgs.
@@ -3045,7 +3613,9 @@ func (msgs Messages) SwDisableFeatures() string {
 
 // SwEnableFeatures says "Turn on Chrome features"
 // in the language the app shows.
-func SwEnableFeatures() string { return In(i18n.Locale()).SwEnableFeatures() }
+func SwEnableFeatures() string {
+	return i18n.Say(func(l string) string { return In(l).SwEnableFeatures() })
+}
 
 // SwEnableFeatures says "Turn on Chrome features"
 // in the language of msgs.
@@ -3055,7 +3625,9 @@ func (msgs Messages) SwEnableFeatures() string {
 
 // SwNoSync says "Turn off sync"
 // in the language the app shows.
-func SwNoSync() string { return In(i18n.Locale()).SwNoSync() }
+func SwNoSync() string {
+	return i18n.Say(func(l string) string { return In(l).SwNoSync() })
+}
 
 // SwNoSync says "Turn off sync"
 // in the language of msgs.
@@ -3065,7 +3637,9 @@ func (msgs Messages) SwNoSync() string {
 
 // SwNoComponents says "Turn off component updates"
 // in the language the app shows.
-func SwNoComponents() string { return In(i18n.Locale()).SwNoComponents() }
+func SwNoComponents() string {
+	return i18n.Say(func(l string) string { return In(l).SwNoComponents() })
+}
 
 // SwNoComponents says "Turn off component updates"
 // in the language of msgs.
@@ -3075,7 +3649,9 @@ func (msgs Messages) SwNoComponents() string {
 
 // SwCacheSize says "Limit the disk cache, in bytes"
 // in the language the app shows.
-func SwCacheSize() string { return In(i18n.Locale()).SwCacheSize() }
+func SwCacheSize() string {
+	return i18n.Say(func(l string) string { return In(l).SwCacheSize() })
+}
 
 // SwCacheSize says "Limit the disk cache, in bytes"
 // in the language of msgs.
@@ -3085,7 +3661,9 @@ func (msgs Messages) SwCacheSize() string {
 
 // AboutVersion says "Version {version} · GPL-3.0-or-later"
 // in the language the app shows.
-func AboutVersion(version string) string { return In(i18n.Locale()).AboutVersion(version) }
+func AboutVersion(version string) string {
+	return i18n.Say(func(l string) string { return In(l).AboutVersion(version) })
+}
 
 // AboutVersion says "Version {version} · GPL-3.0-or-later"
 // in the language of msgs.
@@ -3095,7 +3673,9 @@ func (msgs Messages) AboutVersion(version string) string {
 
 // AboutBody says "Set up, update and configure portable Chrome on Windows."
 // in the language the app shows.
-func AboutBody() string { return In(i18n.Locale()).AboutBody() }
+func AboutBody() string {
+	return i18n.Say(func(l string) string { return In(l).AboutBody() })
+}
 
 // AboutBody says "Set up, update and configure portable Chrome on Windows."
 // in the language of msgs.
@@ -3105,7 +3685,9 @@ func (msgs Messages) AboutBody() string {
 
 // LanguageLabel says "Language"
 // in the language the app shows.
-func LanguageLabel() string { return In(i18n.Locale()).LanguageLabel() }
+func LanguageLabel() string {
+	return i18n.Say(func(l string) string { return In(l).LanguageLabel() })
+}
 
 // LanguageLabel says "Language"
 // in the language of msgs.
@@ -3115,7 +3697,9 @@ func (msgs Messages) LanguageLabel() string {
 
 // LanguageSystem says "System default"
 // in the language the app shows.
-func LanguageSystem() string { return In(i18n.Locale()).LanguageSystem() }
+func LanguageSystem() string {
+	return i18n.Say(func(l string) string { return In(l).LanguageSystem() })
+}
 
 // LanguageSystem says "System default"
 // in the language of msgs.
@@ -3125,7 +3709,9 @@ func (msgs Messages) LanguageSystem() string {
 
 // ThemeLabel says "Appearance"
 // in the language the app shows.
-func ThemeLabel() string { return In(i18n.Locale()).ThemeLabel() }
+func ThemeLabel() string {
+	return i18n.Say(func(l string) string { return In(l).ThemeLabel() })
+}
 
 // ThemeLabel says "Appearance"
 // in the language of msgs.
@@ -3135,7 +3721,9 @@ func (msgs Messages) ThemeLabel() string {
 
 // ThemeSystem says "System default"
 // in the language the app shows.
-func ThemeSystem() string { return In(i18n.Locale()).ThemeSystem() }
+func ThemeSystem() string {
+	return i18n.Say(func(l string) string { return In(l).ThemeSystem() })
+}
 
 // ThemeSystem says "System default"
 // in the language of msgs.
@@ -3145,7 +3733,9 @@ func (msgs Messages) ThemeSystem() string {
 
 // ThemeLight says "Light"
 // in the language the app shows.
-func ThemeLight() string { return In(i18n.Locale()).ThemeLight() }
+func ThemeLight() string {
+	return i18n.Say(func(l string) string { return In(l).ThemeLight() })
+}
 
 // ThemeLight says "Light"
 // in the language of msgs.
@@ -3155,7 +3745,9 @@ func (msgs Messages) ThemeLight() string {
 
 // ThemeDark says "Dark"
 // in the language the app shows.
-func ThemeDark() string { return In(i18n.Locale()).ThemeDark() }
+func ThemeDark() string {
+	return i18n.Say(func(l string) string { return In(l).ThemeDark() })
+}
 
 // ThemeDark says "Dark"
 // in the language of msgs.
@@ -3165,7 +3757,9 @@ func (msgs Messages) ThemeDark() string {
 
 // StartButton says "Start Chrome"
 // in the language the app shows.
-func StartButton() string { return In(i18n.Locale()).StartButton() }
+func StartButton() string {
+	return i18n.Say(func(l string) string { return In(l).StartButton() })
+}
 
 // StartButton says "Start Chrome"
 // in the language of msgs.
@@ -3175,7 +3769,9 @@ func (msgs Messages) StartButton() string {
 
 // RestartButton says "Restart Chrome"
 // in the language the app shows.
-func RestartButton() string { return In(i18n.Locale()).RestartButton() }
+func RestartButton() string {
+	return i18n.Say(func(l string) string { return In(l).RestartButton() })
+}
 
 // RestartButton says "Restart Chrome"
 // in the language of msgs.
@@ -3185,7 +3781,9 @@ func (msgs Messages) RestartButton() string {
 
 // RestartTitle says "Restart Chrome?"
 // in the language the app shows.
-func RestartTitle() string { return In(i18n.Locale()).RestartTitle() }
+func RestartTitle() string {
+	return i18n.Say(func(l string) string { return In(l).RestartTitle() })
+}
 
 // RestartTitle says "Restart Chrome?"
 // in the language of msgs.
@@ -3195,7 +3793,9 @@ func (msgs Messages) RestartTitle() string {
 
 // RestartBody says "Every Chrome window closes. Your tabs come back if Chrome is set to continue where you left off."
 // in the language the app shows.
-func RestartBody() string { return In(i18n.Locale()).RestartBody() }
+func RestartBody() string {
+	return i18n.Say(func(l string) string { return In(l).RestartBody() })
+}
 
 // RestartBody says "Every Chrome window closes. Your tabs come back if Chrome is set to continue where you left off."
 // in the language of msgs.
@@ -3205,7 +3805,9 @@ func (msgs Messages) RestartBody() string {
 
 // RestartConfirm says "Restart"
 // in the language the app shows.
-func RestartConfirm() string { return In(i18n.Locale()).RestartConfirm() }
+func RestartConfirm() string {
+	return i18n.Say(func(l string) string { return In(l).RestartConfirm() })
+}
 
 // RestartConfirm says "Restart"
 // in the language of msgs.
@@ -3215,7 +3817,9 @@ func (msgs Messages) RestartConfirm() string {
 
 // InstallFolder says "Portable folder"
 // in the language the app shows.
-func InstallFolder() string { return In(i18n.Locale()).InstallFolder() }
+func InstallFolder() string {
+	return i18n.Say(func(l string) string { return In(l).InstallFolder() })
+}
 
 // InstallFolder says "Portable folder"
 // in the language of msgs.
@@ -3225,7 +3829,9 @@ func (msgs Messages) InstallFolder() string {
 
 // OpenButton says "Open"
 // in the language the app shows.
-func OpenButton() string { return In(i18n.Locale()).OpenButton() }
+func OpenButton() string {
+	return i18n.Say(func(l string) string { return In(l).OpenButton() })
+}
 
 // OpenButton says "Open"
 // in the language of msgs.
@@ -3235,7 +3841,9 @@ func (msgs Messages) OpenButton() string {
 
 // PhaseClose says "Closing Chrome"
 // in the language the app shows.
-func PhaseClose() string { return In(i18n.Locale()).PhaseClose() }
+func PhaseClose() string {
+	return i18n.Say(func(l string) string { return In(l).PhaseClose() })
+}
 
 // PhaseClose says "Closing Chrome"
 // in the language of msgs.
@@ -3245,7 +3853,9 @@ func (msgs Messages) PhaseClose() string {
 
 // PhaseMove says "Moving your profile"
 // in the language the app shows.
-func PhaseMove() string { return In(i18n.Locale()).PhaseMove() }
+func PhaseMove() string {
+	return i18n.Say(func(l string) string { return In(l).PhaseMove() })
+}
 
 // PhaseMove says "Moving your profile"
 // in the language of msgs.
@@ -3255,7 +3865,9 @@ func (msgs Messages) PhaseMove() string {
 
 // PhaseDelete says "Deleting"
 // in the language the app shows.
-func PhaseDelete() string { return In(i18n.Locale()).PhaseDelete() }
+func PhaseDelete() string {
+	return i18n.Say(func(l string) string { return In(l).PhaseDelete() })
+}
 
 // PhaseDelete says "Deleting"
 // in the language of msgs.
@@ -3265,7 +3877,9 @@ func (msgs Messages) PhaseDelete() string {
 
 // MoveTitle says "Move your profile?"
 // in the language the app shows.
-func MoveTitle() string { return In(i18n.Locale()).MoveTitle() }
+func MoveTitle() string {
+	return i18n.Say(func(l string) string { return In(l).MoveTitle() })
+}
 
 // MoveTitle says "Move your profile?"
 // in the language of msgs.
@@ -3275,7 +3889,9 @@ func (msgs Messages) MoveTitle() string {
 
 // MoveBody says "From {from} to {to}. If it stays, Chrome starts with an empty profile."
 // in the language the app shows.
-func MoveBody(from string, to string) string { return In(i18n.Locale()).MoveBody(from, to) }
+func MoveBody(from string, to string) string {
+	return i18n.Say(func(l string) string { return In(l).MoveBody(from, to) })
+}
 
 // MoveBody says "From {from} to {to}. If it stays, Chrome starts with an empty profile."
 // in the language of msgs.
@@ -3286,7 +3902,7 @@ func (msgs Messages) MoveBody(from string, to string) string {
 // MoveBodyRunning says "From {from} to {to}. Chrome is running, so Pitstop closes it first. If the profile stays, Chrome starts with an empty…"
 // in the language the app shows.
 func MoveBodyRunning(from string, to string) string {
-	return In(i18n.Locale()).MoveBodyRunning(from, to)
+	return i18n.Say(func(l string) string { return In(l).MoveBodyRunning(from, to) })
 }
 
 // MoveBodyRunning says "From {from} to {to}. Chrome is running, so Pitstop closes it first. If the profile stays, Chrome starts with an empty…"
@@ -3297,7 +3913,9 @@ func (msgs Messages) MoveBodyRunning(from string, to string) string {
 
 // MoveConfirm says "Move"
 // in the language the app shows.
-func MoveConfirm() string { return In(i18n.Locale()).MoveConfirm() }
+func MoveConfirm() string {
+	return i18n.Say(func(l string) string { return In(l).MoveConfirm() })
+}
 
 // MoveConfirm says "Move"
 // in the language of msgs.
@@ -3307,7 +3925,9 @@ func (msgs Messages) MoveConfirm() string {
 
 // MoveSkip says "Don't Move"
 // in the language the app shows.
-func MoveSkip() string { return In(i18n.Locale()).MoveSkip() }
+func MoveSkip() string {
+	return i18n.Say(func(l string) string { return In(l).MoveSkip() })
+}
 
 // MoveSkip says "Don't Move"
 // in the language of msgs.
@@ -3317,7 +3937,9 @@ func (msgs Messages) MoveSkip() string {
 
 // DoneMoved says "Profile moved to {path}"
 // in the language the app shows.
-func DoneMoved(path string) string { return In(i18n.Locale()).DoneMoved(path) }
+func DoneMoved(path string) string {
+	return i18n.Say(func(l string) string { return In(l).DoneMoved(path) })
+}
 
 // DoneMoved says "Profile moved to {path}"
 // in the language of msgs.
@@ -3327,7 +3949,9 @@ func (msgs Messages) DoneMoved(path string) string {
 
 // HotkeyUsedBy says "{name} uses this shortcut too"
 // in the language the app shows.
-func HotkeyUsedBy(name string) string { return In(i18n.Locale()).HotkeyUsedBy(name) }
+func HotkeyUsedBy(name string) string {
+	return i18n.Say(func(l string) string { return In(l).HotkeyUsedBy(name) })
+}
 
 // HotkeyUsedBy says "{name} uses this shortcut too"
 // in the language of msgs.
@@ -3337,7 +3961,9 @@ func (msgs Messages) HotkeyUsedBy(name string) string {
 
 // HotkeyChrome says "Replaces “{name}” in Chrome"
 // in the language the app shows.
-func HotkeyChrome(name string) string { return In(i18n.Locale()).HotkeyChrome(name) }
+func HotkeyChrome(name string) string {
+	return i18n.Say(func(l string) string { return In(l).HotkeyChrome(name) })
+}
 
 // HotkeyChrome says "Replaces “{name}” in Chrome"
 // in the language of msgs.
@@ -3347,7 +3973,9 @@ func (msgs Messages) HotkeyChrome(name string) string {
 
 // CmdTabByPosition says "Go to a tab by its position"
 // in the language the app shows.
-func CmdTabByPosition() string { return In(i18n.Locale()).CmdTabByPosition() }
+func CmdTabByPosition() string {
+	return i18n.Say(func(l string) string { return In(l).CmdTabByPosition() })
+}
 
 // CmdTabByPosition says "Go to a tab by its position"
 // in the language of msgs.
@@ -3357,7 +3985,9 @@ func (msgs Messages) CmdTabByPosition() string {
 
 // CmdFocusSearch says "Search from the address bar"
 // in the language the app shows.
-func CmdFocusSearch() string { return In(i18n.Locale()).CmdFocusSearch() }
+func CmdFocusSearch() string {
+	return i18n.Say(func(l string) string { return In(l).CmdFocusSearch() })
+}
 
 // CmdFocusSearch says "Search from the address bar"
 // in the language of msgs.
@@ -3367,7 +3997,9 @@ func (msgs Messages) CmdFocusSearch() string {
 
 // CmdFindNext says "Find next"
 // in the language the app shows.
-func CmdFindNext() string { return In(i18n.Locale()).CmdFindNext() }
+func CmdFindNext() string {
+	return i18n.Say(func(l string) string { return In(l).CmdFindNext() })
+}
 
 // CmdFindNext says "Find next"
 // in the language of msgs.
@@ -3377,7 +4009,9 @@ func (msgs Messages) CmdFindNext() string {
 
 // CmdFindPrevious says "Find previous"
 // in the language the app shows.
-func CmdFindPrevious() string { return In(i18n.Locale()).CmdFindPrevious() }
+func CmdFindPrevious() string {
+	return i18n.Say(func(l string) string { return In(l).CmdFindPrevious() })
+}
 
 // CmdFindPrevious says "Find previous"
 // in the language of msgs.
@@ -3387,7 +4021,9 @@ func (msgs Messages) CmdFindPrevious() string {
 
 // CmdSystemPrint says "Print with the system dialog"
 // in the language the app shows.
-func CmdSystemPrint() string { return In(i18n.Locale()).CmdSystemPrint() }
+func CmdSystemPrint() string {
+	return i18n.Say(func(l string) string { return In(l).CmdSystemPrint() })
+}
 
 // CmdSystemPrint says "Print with the system dialog"
 // in the language of msgs.
@@ -3397,7 +4033,9 @@ func (msgs Messages) CmdSystemPrint() string {
 
 // CmdOpenFile says "Open a file"
 // in the language the app shows.
-func CmdOpenFile() string { return In(i18n.Locale()).CmdOpenFile() }
+func CmdOpenFile() string {
+	return i18n.Say(func(l string) string { return In(l).CmdOpenFile() })
+}
 
 // CmdOpenFile says "Open a file"
 // in the language of msgs.
@@ -3407,7 +4045,9 @@ func (msgs Messages) CmdOpenFile() string {
 
 // CmdBookmarkAll says "Bookmark all tabs"
 // in the language the app shows.
-func CmdBookmarkAll() string { return In(i18n.Locale()).CmdBookmarkAll() }
+func CmdBookmarkAll() string {
+	return i18n.Say(func(l string) string { return In(l).CmdBookmarkAll() })
+}
 
 // CmdBookmarkAll says "Bookmark all tabs"
 // in the language of msgs.
@@ -3417,7 +4057,9 @@ func (msgs Messages) CmdBookmarkAll() string {
 
 // CmdConsole says "JavaScript console"
 // in the language the app shows.
-func CmdConsole() string { return In(i18n.Locale()).CmdConsole() }
+func CmdConsole() string {
+	return i18n.Say(func(l string) string { return In(l).CmdConsole() })
+}
 
 // CmdConsole says "JavaScript console"
 // in the language of msgs.
@@ -3427,7 +4069,9 @@ func (msgs Messages) CmdConsole() string {
 
 // CmdInspect says "Inspect an element"
 // in the language the app shows.
-func CmdInspect() string { return In(i18n.Locale()).CmdInspect() }
+func CmdInspect() string {
+	return i18n.Say(func(l string) string { return In(l).CmdInspect() })
+}
 
 // CmdInspect says "Inspect an element"
 // in the language of msgs.
@@ -3437,7 +4081,9 @@ func (msgs Messages) CmdInspect() string {
 
 // CmdHelp says "Chrome Help"
 // in the language the app shows.
-func CmdHelp() string { return In(i18n.Locale()).CmdHelp() }
+func CmdHelp() string {
+	return i18n.Say(func(l string) string { return In(l).CmdHelp() })
+}
 
 // CmdHelp says "Chrome Help"
 // in the language of msgs.
@@ -3447,7 +4093,9 @@ func (msgs Messages) CmdHelp() string {
 
 // CmdFocusPane says "Move between panes"
 // in the language the app shows.
-func CmdFocusPane() string { return In(i18n.Locale()).CmdFocusPane() }
+func CmdFocusPane() string {
+	return i18n.Say(func(l string) string { return In(l).CmdFocusPane() })
+}
 
 // CmdFocusPane says "Move between panes"
 // in the language of msgs.
@@ -3457,7 +4105,9 @@ func (msgs Messages) CmdFocusPane() string {
 
 // CmdCaret says "Caret browsing"
 // in the language the app shows.
-func CmdCaret() string { return In(i18n.Locale()).CmdCaret() }
+func CmdCaret() string {
+	return i18n.Say(func(l string) string { return In(l).CmdCaret() })
+}
 
 // CmdCaret says "Caret browsing"
 // in the language of msgs.
@@ -3467,7 +4117,9 @@ func (msgs Messages) CmdCaret() string {
 
 // CmdFocusMenu says "Focus Chrome's menu"
 // in the language the app shows.
-func CmdFocusMenu() string { return In(i18n.Locale()).CmdFocusMenu() }
+func CmdFocusMenu() string {
+	return i18n.Say(func(l string) string { return In(l).CmdFocusMenu() })
+}
 
 // CmdFocusMenu says "Focus Chrome's menu"
 // in the language of msgs.
@@ -3477,7 +4129,9 @@ func (msgs Messages) CmdFocusMenu() string {
 
 // CmdFocusBookmarks says "Focus the bookmarks bar"
 // in the language the app shows.
-func CmdFocusBookmarks() string { return In(i18n.Locale()).CmdFocusBookmarks() }
+func CmdFocusBookmarks() string {
+	return i18n.Say(func(l string) string { return In(l).CmdFocusBookmarks() })
+}
 
 // CmdFocusBookmarks says "Focus the bookmarks bar"
 // in the language of msgs.
@@ -3487,7 +4141,9 @@ func (msgs Messages) CmdFocusBookmarks() string {
 
 // CmdFocusToolbar says "Focus the toolbar"
 // in the language the app shows.
-func CmdFocusToolbar() string { return In(i18n.Locale()).CmdFocusToolbar() }
+func CmdFocusToolbar() string {
+	return i18n.Say(func(l string) string { return In(l).CmdFocusToolbar() })
+}
 
 // CmdFocusToolbar says "Focus the toolbar"
 // in the language of msgs.
@@ -3497,7 +4153,9 @@ func (msgs Messages) CmdFocusToolbar() string {
 
 // CmdProfileMenu says "Switch profile"
 // in the language the app shows.
-func CmdProfileMenu() string { return In(i18n.Locale()).CmdProfileMenu() }
+func CmdProfileMenu() string {
+	return i18n.Say(func(l string) string { return In(l).CmdProfileMenu() })
+}
 
 // CmdProfileMenu says "Switch profile"
 // in the language of msgs.

@@ -2,10 +2,11 @@ package gui
 
 import (
 	"fmt"
-	"github.com/Bush2021/mygo-kit"
 	"slices"
 	"strings"
 
+	"github.com/Bush2021/mygo-kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/Bush2021/pitstop/internal/ini"
@@ -69,114 +70,127 @@ func typesText(mods ui.Modifiers, key ui.Key) bool {
 
 // Recording reports whether a hotkey field is taking keys, which Windows
 // must then leave alone.
-func (a *App) Recording() bool { return a.recording != "" }
+func (a *App) Recording() bool { return a.recording.Peek() != "" }
 
 func (a *App) startRecording(id string) {
-	a.recording, a.recordFocus, a.recordHint = id, true, ""
+	a.recordHint.Set("")
+	a.recording.Set(id)
 }
 
 func (a *App) stopRecording() {
-	a.recording, a.recordHint = "", ""
-	if a.adding == mappingRow {
-		a.adding = ""
+	a.recording.Set("")
+	a.recordHint.Set("")
+	if a.adding.Peek() == mappingRow {
+		a.adding.Set("")
 	}
 }
 
+var (
+	hotkeyBox = s.Of(s.Width(190), s.Height(32), s.Gap(4), s.Justify(s.Start), s.Padding(0, 8), s.Background(s.Palette.Background),
+		s.BorderWidth(1))
+	keycap = s.Of(s.FontSize(12), s.SingleLine(true), s.Padding(1, 6), s.Radius(4), s.Background(s.Palette.Surface),
+		s.BorderWidth(1), s.BorderColor(s.Palette.Border))
+)
+
 // hotkeyField records a shortcut as Chrome's page of extension shortcuts
 // does: click it and press the keys. plain lets it take a key that types.
-func (a *App) hotkeyField(c *ui.Context, id, label, value string, plain bool, set func(string)) ui.Element {
-	t := c.Theme()
-	box := ui.ButtonBase(c.Key(id)).Width(190).Height(32).Gap(4).Justify(ui.Start).Padding(0, 8).
-		Radius(t.Radius).Background(t.Background).Label(label).Value(value)
-	box.HandleInput(func(ev ui.InputEvent) bool {
-		if a.recording != id || ev.Kind != ui.InputKeyDown {
+func (a *App) hotkeyField(id, label string, value func() string, plain bool, set func(string)) ui.Element {
+	c := ui.Current()
+	recording := func() bool { return a.recording.Get() == id }
+	box := ui.ButtonBase().Key(id).Style(hotkeyBox, s.Radius(func() float32 { return c.Theme().Radius }), s.BorderColor(func() s.Color {
+		if recording() {
+			return s.Palette.Accent
+		}
+		return s.Palette.Border
+	})).Label(label).Value(value)
+	box.OnKey(func(ev ui.KeyEvent) bool {
+		if a.recording.Peek() != id {
 			return false
 		}
 		key := ev.Key
 		if key == ui.KeyUnknown {
-			key = ev.PhysicalKey
+			key = ev.Physical
 		}
 		switch {
 		case ev.Mods == 0 && key == ui.KeyEscape:
 			a.stopRecording()
 		case ev.Repeat || keyNames[key] == "":
 		case !plain && typesText(ev.Mods, key):
-			a.recordHint = locales.HotkeyNeedsModifier()
+			a.recordHint.Set(locales.HotkeyNeedsModifier())
 		default:
 			a.stopRecording()
 			set(strings.Join(append(heldKeys(ev.Mods), keyNames[key]), "+"))
 		}
 		return true
 	})
-	if box.Clicked() {
-		a.startRecording(id)
-	}
-	if a.recording == id {
-		if a.recordFocus {
-			box.Focus()
-			a.recordFocus = false
-		} else if !box.Focused() {
+	box.OnClick(func() { a.startRecording(id) })
+	box.OnFocusLeave(func() {
+		if a.recording.Peek() == id {
 			a.stopRecording()
 		}
-	}
-	recording := a.recording == id
-	if recording {
-		box.Border(1, t.Accent)
-	} else {
-		box.Border(1, t.Border)
-	}
-	box.Children(func() {
-		switch {
-		case recording && a.recordHint != "":
-			ui.Text(c, a.recordHint).FontSize(12).TextColor(t.Warning).SingleLine()
-		case recording:
-			if held := heldKeys(c.Modifiers()); len(held) > 0 {
-				keycaps(c, held)
-			} else {
-				kit.Muted(c, locales.HotkeyPress()).SingleLine()
-			}
-		case value == "":
-			kit.Muted(c, locales.HotkeyNone()).SingleLine()
-		default:
-			keycaps(c, strings.Split(value, "+"))
+	})
+	ui.Watch(recording, func(on, _ bool) {
+		// A click has given it the focus already, which shows no ring.
+		if on && !box.Focused() {
+			box.Focus()
 		}
 	})
-	return box
+	return box.Children(func() {
+		ui.Dynamic(func() {
+			switch {
+			case recording() && a.recordHint.Get() != "":
+				ui.Text(a.recordHint.Peek()).Style(fieldWarning, s.SingleLine(true))
+			case recording():
+				if held := heldKeys(c.Modifiers()); len(held) > 0 {
+					keycaps(held)
+				} else {
+					kit.Muted(locales.HotkeyPress()).Style(s.SingleLine(true))
+				}
+			case value() == "":
+				kit.Muted(locales.HotkeyNone()).Style(s.SingleLine(true))
+			default:
+				keycaps(strings.Split(value(), "+"))
+			}
+		})
+	})
 }
 
 // hotkeyNote says what else answers to the shortcut in the field with that
 // id: another of Chrome++'s, which leaves one of them out, or Chrome's own,
 // which is often the point.
-func (a *App) hotkeyNote(c *ui.Context, field, value string) {
-	if value == "" {
-		return
-	}
-	msgs := locales.In(c.Locale())
-	chord := options.Chord(value)
-	used := ""
-	for _, o := range options.All {
-		raw, _ := a.draft.Raw(o.Section, o.Key)
-		if o.Kind == options.Hotkey && "option/"+o.Key != field && options.Chord(ini.Unquote(raw)) == chord {
-			used = o.Label(msgs)
+func (a *App) hotkeyNote(field string, value func() string) {
+	msgs := locales.In(ui.Current().Locale())
+	ui.Dynamic(func() {
+		v := value()
+		draft := a.draft.Get()
+		if v == "" || draft == nil {
+			return
 		}
-	}
-	for i, kv := range a.draft.Keys("keymapping") {
-		if sourceField(i) != field && options.Chord(kv.Key) == chord {
-			used = locales.KeymapTitle()
+		chord := options.Chord(v)
+		used := ""
+		for _, o := range options.All {
+			raw, _ := draft.Raw(o.Section, o.Key)
+			if o.Kind == options.Hotkey && "option/"+o.Key != field && options.Chord(ini.Unquote(raw)) == chord {
+				used = o.Label(msgs)
+			}
 		}
-	}
-	if used != "" {
-		ui.Text(c, locales.HotkeyUsedBy(used)).FontSize(12).TextColor(c.Theme().Warning)
-	} else if label, ok := options.ChromeShortcut(value, msgs); ok {
-		kit.Muted(c, locales.HotkeyChrome(label))
-	}
+		for i, kv := range draft.Keys("keymapping") {
+			if sourceField(i) != field && options.Chord(kv.Key) == chord {
+				used = locales.KeymapTitle()
+			}
+		}
+		if used != "" {
+			ui.Text(locales.HotkeyUsedBy(used)).Style(fieldWarning)
+		} else if label, ok := options.ChromeShortcut(v, msgs); ok {
+			kit.Muted(locales.HotkeyChrome(label))
+		}
+	})
 }
 
-func keycaps(c *ui.Context, keys []string) {
-	t := c.Theme()
-	for i, k := range keys {
+func keycaps(keys []string) {
+	for _, k := range keys {
 		if k != "" {
-			ui.Text(c.Key(i), k).FontSize(12).SingleLine().Padding(1, 6).Radius(4).Background(t.Surface).Border(1, t.Border)
+			ui.Text(k).Style(keycap)
 		}
 	}
 }
@@ -194,7 +208,9 @@ type reference struct {
 }
 
 func (a *App) openReference(r *reference) {
-	a.ref, a.refQuery, a.refOpen = r, "", true
+	a.ref = r
+	a.refQuery.Set("")
+	a.refOpen.Set(true)
 }
 
 func (a *App) commandReference(choose func(id string)) {
@@ -225,115 +241,151 @@ func (a *App) switchReference(choose func(value string)) {
 	})
 }
 
-func (a *App) referenceDialog(c *ui.Context) {
-	if a.ref == nil {
-		return
-	}
-	r := a.ref
-	ui.Modal(c, &a.refOpen, func() {
-		t := c.Theme()
-		query := strings.TrimSpace(a.refQuery)
-		var found []options.Entry
-		for _, e := range r.entries {
-			if e.Matches(query, searchLangs()...) {
-				found = append(found, e)
-			}
+// choice is what a reference offers for what was typed, when its list lacks
+// it.
+type choice struct {
+	label, value string
+	ok           bool
+}
+
+var (
+	entryRow    = s.Of(s.Justify(s.Start), s.Gap(12), s.Padding(6, 8), s.Radius(4), s.Hover(s.Background(s.Palette.SurfaceHover)))
+	entryGroup  = s.Of(s.FontSize(12), bold, s.TextColor(s.Palette.TextMuted), s.Margin(8, 0, 2))
+	entryDetail = s.Of(s.Grow(1), s.MinWidth(0))
+)
+
+func (a *App) referenceDialog() {
+	ui.Dialog(a.refOpen, func(ui.Element) {
+		r := a.ref
+		if r == nil {
+			return
 		}
-		customLabel, customValue, custom := r.custom(query)
+		c := ui.Current()
+		msgs := locales.In(c.Locale())
+		langs := searchLangs()
+		entries := map[string]options.Entry{}
+		for _, e := range r.entries {
+			entries[e.Value] = e
+		}
+		query := func() string { return strings.TrimSpace(a.refQuery.Get()) }
+		found := ui.NewMemoFunc(func() []string {
+			var values []string
+			for _, e := range r.entries {
+				if e.Matches(query(), langs...) {
+					values = append(values, e.Value)
+				}
+			}
+			return values
+		}, slices.Equal)
+		// rows are the entries found, each run of a group after a row naming
+		// it: "group:" and the name, or "entry:" and the value.
+		rows := ui.NewMemoFunc(func() []string {
+			var rows []string
+			group := ""
+			for _, v := range found.Get() {
+				if g := entries[v].Group(msgs); g != group {
+					group = g
+					rows = append(rows, "group:"+g)
+				}
+				rows = append(rows, "entry:"+v)
+			}
+			return rows
+		}, slices.Equal)
+		custom := ui.NewMemo(func() choice {
+			label, value, ok := r.custom(query())
+			return choice{label, value, ok}
+		})
 		take := func(value string) {
-			a.refOpen = false
+			a.refOpen.Set(false)
 			r.choose(value)
 		}
-		ui.Column(c).Width(480).Gap(12).Children(func() {
-			ui.Text(c, r.title).FontSize(16).Bold()
-			if ui.SearchField(c.Key("search"), &a.refQuery).Placeholder(r.search).Label(r.search).AutoFocus().Submitted() {
-				switch {
-				case custom:
-					take(customValue)
-				case len(found) > 0:
-					take(found[0].Value)
+		size := c.Size()
+		ui.Column().Style(s.Width(480), s.Gap(12)).Children(func() {
+			ui.Text(r.title).Style(s.FontSize(16), bold)
+			ui.SearchField(a.refQuery).Placeholder(r.search).OnSubmit(func() {
+				switch cu, f := custom.Peek(), found.Peek(); {
+				case cu.ok:
+					take(cu.value)
+				case len(f) > 0:
+					take(f[0])
 				}
-			}
-			msgs := locales.In(c.Locale())
-			ui.Scroll(c.Key("list")).Height(min(320, listRoom(c))).Gap(2).Children(func() {
-				if custom && ui.Button(c.Key("custom"), customLabel).Clicked() {
-					take(customValue)
-				}
-				if len(found) == 0 && !custom {
-					kit.Muted(c, locales.ReferenceNone())
-				}
-				group := ""
-				for _, e := range found {
-					if g := e.Group(msgs); g != group {
-						group = g
-						ui.Text(c.Key(g), g).FontSize(12).Bold().TextColor(t.TextMuted).Margin(8, 0, 2)
+			}).Key("search").Label(r.search).AutoFocus()
+			// The list takes what the window leaves around the dialog's
+			// title, search field and link.
+			ui.ScrollView().Key("list").Style(s.Height(func() s.Length {
+				return s.Px(min(320, max(120, size.Get().Height-220)))
+			}), s.Gap(2)).Children(func() {
+				ui.Show(func() bool { return custom.Get().ok }, func() {
+					ui.Button(func() string { return custom.Get().label }).Key("custom").OnClick(func() { take(custom.Peek().value) })
+				})
+				ui.Show(func() bool { return len(found.Get()) == 0 && !custom.Get().ok }, func() {
+					kit.Muted(locales.ReferenceNone())
+				})
+				ui.For(rows, func(row string) string { return row }, func(row string) {
+					if g, ok := strings.CutPrefix(row, "group:"); ok {
+						ui.Text(g).Style(entryGroup)
+						return
 					}
-					if entryRow(c, e, msgs).Clicked() {
-						take(e.Value)
-					}
-				}
+					e := entries[strings.TrimPrefix(row, "entry:")]
+					referenceEntry(e, msgs).OnClick(func() { take(e.Value) })
+				})
 			})
-			kit.Link(c, r.linkLabel, r.link)
+			kit.Link(r.linkLabel, r.link)
 		})
 	})
 }
 
-// listRoom is what the window leaves for the list, around the dialog's
-// title, search field and link.
-func listRoom(c *ui.Context) float32 {
-	_, h := c.Size()
-	return max(120, h-220)
-}
-
-func entryRow(c *ui.Context, e options.Entry, msgs locales.Messages) ui.Element {
-	t := c.Theme()
+func referenceEntry(e options.Entry, msgs locales.Messages) ui.Element {
 	detail := e.Value
 	if e.Detail != "" {
 		detail = e.Value + " · " + e.Detail
 	}
-	row := ui.ButtonBase(c.Key(e.Value)).Justify(ui.Start).Gap(12).Padding(6, 8).Radius(4)
-	if row.Hovered() {
-		row.Background(t.SurfaceHover)
-	}
-	return row.Children(func() {
-		ui.Text(c, e.Label(msgs)).Grow(1).MinWidth(0)
-		kit.Muted(c, detail).SingleLine()
+	return ui.ButtonBase().Key(e.Value).Style(entryRow).Children(func() {
+		ui.Text(e.Label(msgs)).Style(entryDetail)
+		kit.Muted(detail).Style(s.SingleLine(true))
 	})
 }
 
 // lines edits a list with a field for each item. A new item starts as an
 // empty field, which is no item until it holds text.
-func (a *App) lines(c *ui.Context, id, label, placeholder string, items []string, write func([]string)) {
-	rows := items
-	if a.adding == id {
-		rows = append(slices.Clone(items), "")
-	}
-	remove := -1
-	for i := range rows {
-		ui.Row(c.Key(i)).Gap(8).AlignItems(ui.Center).Transition(kit.RowMotion).Children(func() {
-			field := ui.TextInput(c.Key("field"), &rows[i]).Grow(1).MinWidth(0).Label(label).Placeholder(placeholder)
-			if a.focusLine == id && i == len(rows)-1 {
-				field.Focus()
+func (a *App) lines(id, label, placeholder string, items func() []string, write func([]string)) {
+	rows := ui.NewMemoFunc(func() []string {
+		rows := items()
+		if a.adding.Get() == id {
+			rows = append(slices.Clone(rows), "")
+		}
+		return rows
+	}, slices.Equal)
+	ui.For(func() []int { return indexes(len(rows.Get())) }, func(i int) int { return i }, func(i int) {
+		ui.Row().Style(s.Gap(8), s.Align(s.Center), kit.RowMotion).Children(func() {
+			v := follow(func() string {
+				if rows := rows.Get(); i < len(rows) {
+					return rows[i]
+				}
+				return ""
+			})
+			field := ui.TextInput(v).Placeholder(placeholder).Key("field").Style(s.Grow(1), s.MinWidth(0)).Label(label).OnChange(func() {
+				list := slices.Clone(rows.Peek())
+				list[i] = v.Peek()
+				if a.adding.Peek() == id {
+					a.adding.Set("")
+				}
+				write(list)
+			})
+			if a.focusLine == id && i == len(rows.Peek())-1 {
+				field.AutoFocus()
 				a.focusLine = ""
 			}
-			if field.Changed() {
-				if a.adding == id {
-					a.adding = ""
+			kit.IconButton("remove", trashIcon, locales.ListRemove(), "").OnClick(func() {
+				list := ui.Untrack(items)
+				if i == len(list) {
+					a.adding.Set("")
+					return
 				}
-				write(rows)
-			}
-			if kit.IconButton(c, "remove", trashIcon, locales.ListRemove(), "").Clicked() {
-				remove = i
-			}
+				write(slices.Delete(slices.Clone(list), i, i+1))
+			})
 		})
-	}
-	switch {
-	case remove < 0:
-	case remove == len(items):
-		a.adding = ""
-	default:
-		write(slices.Delete(slices.Clone(items), remove, remove+1))
-	}
+	})
 }
 
 // browse asks for a path off the view's thread, where a dialog would hold

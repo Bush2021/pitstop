@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/egoist/mygo"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/gofrs/flock"
 
@@ -53,7 +54,7 @@ func runBackground(engine *pitstop.Engine) {
 	// The flyout is a window: closing it must not quit the app.
 	mygo.App.OnWindowAllClosed(func() {})
 	mygo.App.WhenReady(func() {
-		n := &notifier{root: engine.Root}
+		n := newNotifier(engine.Root)
 		self := &selfUpdater{}
 		n.r = &background.Runner{
 			Engine:     engine,
@@ -94,40 +95,46 @@ type notifier struct {
 	r      *background.Runner
 	tray   *mygo.Tray
 	flyout *mygo.Window
-	asked  *background.Offer
-	status string
+	asked  *ui.Signal[*background.Offer]
+	status *ui.Signal[string]
 	// start offers to start Chrome, which an install found closed.
-	start bool
+	start *ui.Signal[bool]
 }
 
-// post runs fn on the main thread, and redraws the flyout.
+func newNotifier(root string) *notifier {
+	return &notifier{root: root, asked: ui.NewSignal[*background.Offer](nil), status: ui.NewSignal(""), start: ui.NewSignal(false)}
+}
+
+// post runs fn on the main thread.
 func (n *notifier) post(fn func()) {
-	mygo.App.WhenReady(func() {
-		fn()
-		if n.flyout != nil {
-			n.flyout.Update(func() {})
-		}
-	})
+	mygo.App.WhenReady(fn)
+}
+
+// show sets what the flyout shows.
+func (n *notifier) show(asked *background.Offer, status string, start bool) {
+	n.asked.Set(asked)
+	n.status.Set(status)
+	n.start.Set(start)
 }
 
 func (n *notifier) Ask(o background.Offer) {
 	n.post(func() {
-		n.asked, n.status, n.start = &o, "", false
+		n.show(&o, "", false)
 		n.notify(locales.AskTitle(o.Name, o.Version), locales.AskBody(), n.openFlyout)
 	})
 }
 
 func (n *notifier) Installed(what string) {
 	n.post(func() {
-		n.asked, n.status, n.start = nil, locales.InstalledTitle(what), true
-		n.notify(n.status, locales.InstalledBody(), n.openFlyout)
+		n.show(nil, locales.InstalledTitle(what), true)
+		n.notify(n.status.Peek(), locales.InstalledBody(), n.openFlyout)
 	})
 }
 
 func (n *notifier) Failed(what string, err error) {
 	n.post(func() {
-		n.asked, n.status, n.start = nil, err.Error(), false
-		n.notify(locales.BackgroundFailed(what), n.status, n.openFlyout)
+		n.show(nil, err.Error(), false)
+		n.notify(locales.BackgroundFailed(what), err.Error(), n.openFlyout)
 	})
 }
 
@@ -169,35 +176,31 @@ func (n *notifier) openFlyout() {
 	n.flyout.OnClosed(func() { n.flyout = nil })
 }
 
-func (n *notifier) view(c *ui.Context) {
-	ui.Column(c).Fill().Padding(16).Gap(10).Background(c.Theme().Background).Children(func() {
-		if o := n.asked; o != nil {
-			ui.Text(c, locales.AskTitle(o.Name, o.Version)).Bold()
-			ui.Text(c, locales.AskDetail())
-			ui.Row(c).Gap(8).Children(func() {
-				if ui.PrimaryButton(c, locales.RestartUpdateButton()).Clicked() {
-					n.answer(*o, restartNow)
-				}
-				if ui.Button(c, locales.LaterButton()).Clicked() {
-					n.answer(*o, later)
-				}
-				if ui.Button(c, locales.SkipVersionButton()).Clicked() {
-					n.answer(*o, skip)
-				}
+var flyoutPage = s.Of(s.Width(s.Fill), s.Height(s.Fill), s.Padding(16), s.Gap(10), s.Background(s.Palette.Background))
+
+func (n *notifier) view() {
+	ui.Column().Style(flyoutPage).Children(func() {
+		ui.DynamicOn(n.asked.Get, func(o *background.Offer) {
+			if o != nil {
+				ui.Text(locales.AskTitle(o.Name, o.Version)).Style(s.FontWeight(s.Bold))
+				ui.Text(locales.AskDetail())
+				ui.Row().Style(s.Gap(8)).Children(func() {
+					ui.PrimaryButton(locales.RestartUpdateButton()).OnClick(func() { n.answer(*o, restartNow) })
+					ui.Button(locales.LaterButton()).OnClick(func() { n.answer(*o, later) })
+					ui.Button(locales.SkipVersionButton()).OnClick(func() { n.answer(*o, skip) })
+				})
+				return
+			}
+			// An error naming a path runs longer than the flyout is high.
+			ui.ScrollView().Style(s.Grow(1)).Children(func() {
+				ui.Text(n.status).Selectable()
 			})
-			return
-		}
-		// An error naming a path runs longer than the flyout is high.
-		ui.Scroll(c).Grow(1).Children(func() {
-			ui.Text(c, n.status).Selectable()
-		})
-		ui.Row(c).Gap(8).Children(func() {
-			if n.start && ui.PrimaryButton(c, locales.StartButton()).Clicked() {
-				n.startChrome()
-			}
-			if ui.Button(c, locales.OpenPitstopButton()).Clicked() {
-				n.openWindow()
-			}
+			ui.Row().Style(s.Gap(8)).Children(func() {
+				ui.Show(n.start, func() {
+					ui.PrimaryButton(locales.StartButton()).OnClick(n.startChrome)
+				})
+				ui.Button(locales.OpenPitstopButton()).OnClick(n.openWindow)
+			})
 		})
 	})
 }
@@ -220,9 +223,9 @@ const (
 // answer carries out the user's choice, and then the icon goes: there is
 // nothing to say until the install.
 func (n *notifier) answer(o background.Offer, c choice) {
-	n.asked = nil
+	n.asked.Set(nil)
 	if c != skip {
-		n.status = locales.BackgroundBusy()
+		n.status.Set(locales.BackgroundBusy())
 	}
 	go func() {
 		var err error

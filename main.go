@@ -15,7 +15,6 @@ import (
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/netproxy"
 	"github.com/egoist/mygo/plugins/updater"
-	"github.com/egoist/mygo/plugins/updater/native"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/Bush2021/pitstop/internal/gui"
@@ -69,7 +68,7 @@ func main() {
 	if !firstWindow(engine.Root) {
 		return
 	}
-	mygo.Use(native.New(updater.Options{DisableAutomaticChecks: true}))
+	mygo.Use(updater.New(updater.Options{DisableAutomaticChecks: true}))
 
 	mygo.App.WhenReady(func() {
 		var win *mygo.Window
