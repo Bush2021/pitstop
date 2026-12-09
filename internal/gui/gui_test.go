@@ -8,7 +8,6 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
-	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -80,27 +79,6 @@ func newHarnessIn(t *testing.T, root string, versions ...string) *harness {
 	return h
 }
 
-// radioGroupAt reports whether the source line at (file:line) makes a
-// ui.RadioGroup. MyGo 1.0.0-beta.6's RadioGroup takes its members once, as
-// it is made, without the disabled ones, so a group whose radios are all
-// disabled then gets an Effect that reads no signal.
-func radioGroupAt(at string) bool {
-	i := strings.LastIndexByte(at, ':')
-	if i < 0 {
-		return false
-	}
-	n, err := strconv.Atoi(at[i+1:])
-	if err != nil {
-		return false
-	}
-	b, err := os.ReadFile(at[:i])
-	if err != nil {
-		return false
-	}
-	lines := strings.Split(string(b), "\n")
-	return n >= 1 && n <= len(lines) && strings.Contains(lines[n-1], "ui.RadioGroup(")
-}
-
 // checkReactive fails the test for signals read once outside any binding,
 // effects that follow nothing, and signals written while a binding ran.
 func checkReactive(t *testing.T, tt *ui.Tester) {
@@ -108,7 +86,7 @@ func checkReactive(t *testing.T, tt *ui.Tester) {
 	if u := tt.Untracked(); len(u) > 0 {
 		t.Errorf("signals read outside a binding: %q", u)
 	}
-	if s := slices.DeleteFunc(slices.Clone(tt.StaticEffects()), radioGroupAt); len(s) > 0 {
+	if s := tt.StaticEffects(); len(s) > 0 {
 		t.Errorf("effects that follow no signal: %q", s)
 	}
 	if w := tt.OwnedWrites(); len(w) > 0 {
