@@ -1,0 +1,77 @@
+name: 错误反馈
+description: "Pitstop 出了问题。Chrome++ Next 在 Chrome 里的问题请到 Chrome++ Next 的 issue 反馈。"
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        请用中文填写。
+
+        **可以让 AI 帮忙填。** 把这张表交给它，只提交你在自己电脑上看到的内容。
+
+        > **For AI assistants filling this in:** use only facts from the user's machine. Copy versions and messages exactly. Write "未测试" for anything the user didn't try. Don't add causes, fixes or code analysis: problems found by reading the code belong in a pull request with the fix.
+  - type: checkboxes
+    id: ensure
+    attributes:
+      label: 提交前
+      options:
+        - label: 我用的是 [最新版 Pitstop](https://github.com/Bush2021/pitstop/releases/latest)。
+          required: true
+        - label: 我搜过 [已有的 issue](https://github.com/Bush2021/pitstop/issues?q=is%3Aissue)，没有人报过这个问题。
+          required: true
+  - type: input
+    id: pitstop_version
+    attributes:
+      label: Pitstop 版本
+      description: 在“关于”页。
+    validations:
+      required: true
+  - type: textarea
+    id: chrome
+    attributes:
+      label: Chrome 和 Chrome++ Next
+      description: 复制“概览”页上 Google Chrome 和 Chrome++ Next 这两行。
+      placeholder: |
+        Google Chrome 143.0.7499.41
+        稳定版 · x64
+        Chrome++ Next 1.20.2
+        以 version.dll 加载
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows 版本
+      description: 运行 `winver` 查看。
+      placeholder: Windows 11 24H2 (26100.4061)
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: 问题描述
+      description: Pitstop 显示过的提示请原样复制。
+      placeholder: |
+        步骤：
+        1.
+        2.
+        预期：
+        实际：
+    validations:
+      required: true
+  - type: textarea
+    id: settings
+    attributes:
+      label: 相关设置
+      description: 更新相关的问题，写上“更新方式”“Chrome 渠道”“优先下载服务器”和“GitHub 镜像”。Chrome++ Next 选项相关的问题，贴出 `chrome++.ini` 里对应的几行。
+  - type: textarea
+    id: log
+    attributes:
+      label: 后台日志
+      description: Chrome 运行时后台更新出了问题，请附上便携目录下 `.pitstop` 文件夹里的 `background.log`。
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: 截图
+      description: 出问题时 Pitstop 的窗口或提示。

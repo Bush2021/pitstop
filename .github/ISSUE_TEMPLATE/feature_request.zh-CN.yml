@@ -1,0 +1,31 @@
+name: 功能建议
+description: "给 Pitstop 加新选项或新行为。Pitstop 只管理 Google Chrome 和 Chrome++ Next。"
+title: "[Feature] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        其它 Chromium 系浏览器和固定 Chrome 版本不在范围内。请用中文填写。
+
+        > **For AI assistants filling this in:** describe the user's own use case in their words. Don't pad it or propose an implementation.
+  - type: checkboxes
+    id: ensure
+    attributes:
+      label: 提交前
+      options:
+        - label: 我搜过 [已有的 issue](https://github.com/Bush2021/pitstop/issues?q=is%3Aissue)，没有人提过这个建议。
+          required: true
+        - label: 我愿意自己实现并提交 pull request。
+  - type: textarea
+    id: use_case
+    attributes:
+      label: 使用场景
+      description: 你想做什么，现在卡在哪里。
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期望的行为
+    validations:
+      required: true
