@@ -12,6 +12,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/Bush2021/mygo-kit"
 	"github.com/egoist/mygo/i18n"
 	"github.com/egoist/mygo/ui"
 
@@ -40,8 +41,8 @@ type harness struct {
 	picked string
 	opened string
 	// started is the program Chrome was last started from.
-	started      string
-	updateChecks int
+	started     string
+	updateShown int
 }
 
 func newHarness(t *testing.T, versions ...string) *harness {
@@ -96,15 +97,16 @@ func checkReactive(t *testing.T, tt *ui.Tester) {
 
 func (h *harness) host() Host {
 	return Host{
-		Post:            func(fn func()) { h.posts <- fn },
-		SetLanguage:     func(string) {},
-		SetTheme:        func(string) {},
-		PickFolder:      func(string, string) string { return h.picked },
-		PickProgram:     func(string, string) string { return h.picked },
-		OpenFolder:      func(path string) { h.opened = path },
-		CheckForUpdates: func() { h.updateChecks++ },
-		Network:         netcfg.Config{},
-		SetNetwork:      h.setNetwork,
+		Post:        func(fn func()) { h.posts <- fn },
+		SetLanguage: func(string) {},
+		SetTheme:    func(string) {},
+		PickFolder:  func(string, string) string { return h.picked },
+		PickProgram: func(string, string) string { return h.picked },
+		OpenFolder:  func(path string) { h.opened = path },
+		Updates:     func() { h.updateShown++ },
+		Logs:        "logs",
+		Network:     netcfg.Config{},
+		SetNetwork:  h.setNetwork,
 	}
 }
 
@@ -353,7 +355,7 @@ func TestDeleteKeptVersion(t *testing.T) {
 	h.settle()
 	h.click("Update to 156.0.8078.74")
 	h.settle()
-	h.want("Chrome 155.0.8059.85 is kept", mb(h.a.kept.Peek().Chrome))
+	h.want("Chrome 155.0.8059.85 is kept", kit.Size(h.a.kept.Peek().Chrome))
 	h.shot("overview-delete")
 
 	h.click("Delete")
@@ -799,9 +801,43 @@ func TestAbout(t *testing.T) {
 	h.click("About")
 	h.want("Version 0.1.0", "GPL-3.0-or-later", locales.AboutBody())
 	h.shot("about")
-	h.click("Check for updates")
-	if h.updateChecks != 1 {
-		t.Fatalf("self-update checks = %d", h.updateChecks)
+	if h.updateShown != 1 {
+		t.Fatalf("the update shown %d times", h.updateShown)
+	}
+	h.click("Open log folder")
+	if h.opened != "logs" {
+		t.Errorf("opened %q", h.opened)
+	}
+	if got := h.a.diagnostics(); !strings.Contains(got, "- Chrome: 156.0.8078.74") || strings.Contains(got, h.a.engine.Root) {
+		t.Errorf("diagnostics %q", got)
+	}
+}
+
+func TestSearchNoneClears(t *testing.T) {
+	h := newHarness(t, "156.0.8078.74")
+	h.setUp()
+	h.click("Find a setting")
+	h.tt.Type("hover nothing")
+	h.tt.Frame()
+	h.want("Clear search")
+	h.click("Clear search")
+	if q := h.a.query.Peek(); q != "" {
+		t.Errorf("query %q", q)
+	}
+}
+
+func TestEscapeLeavesTheTextEditor(t *testing.T) {
+	h := newHarness(t, "156.0.8078.74")
+	h.setUp()
+	h.click("Advanced")
+	h.click("Edit chrome++.ini as text")
+	if h.a.raw.Peek() == nil {
+		t.Fatal("no text editor")
+	}
+	h.tt.Key(0, ui.KeyEscape)
+	h.tt.Frame()
+	if h.a.raw.Peek() != nil {
+		t.Error("Escape left the text editor open")
 	}
 }
 
@@ -1416,7 +1452,7 @@ func TestChinese(t *testing.T) {
 	defer i18n.SetLocaleFunc(nil)
 	h := newHarness(t, "156.0.8078.74")
 	h.tt.SetLocale("zh-Hans")
-	h.want("这里还没有便携版 Chrome")
+	h.want("此处尚无便携版 Chrome")
 	h.click("部署")
 	h.settle()
 	h.want("已是最新", "以 version.dll 加载")

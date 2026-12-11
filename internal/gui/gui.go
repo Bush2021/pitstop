@@ -44,10 +44,14 @@ type Host struct {
 	SetTheme func(string)
 	// PickFolder and PickProgram ask for a path and block until the user
 	// answers; "" means they canceled.
-	PickFolder      func(title, start string) string
-	PickProgram     func(title, filter string) string
-	OpenFolder      func(path string)
-	CheckForUpdates func()
+	PickFolder  func(title, start string) string
+	PickProgram func(title, filter string) string
+	OpenFolder  func(path string)
+	// Updates shows where Pitstop's own update stands, with what the user
+	// can do about it.
+	Updates func()
+	// Logs is the folder of Pitstop's logs.
+	Logs string
 	// Network is the saved mirror setting; SetNetwork saves and applies a
 	// new one.
 	Network    netcfg.Config

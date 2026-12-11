@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/Bush2021/mygo-kit"
+	"github.com/Bush2021/mygo-kit/diag"
 	"github.com/egoist/mygo/i18n"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
@@ -32,6 +33,7 @@ type navItem struct {
 
 var (
 	appIcon      = ui.MustParseSVG(assets.Icon)
+	searchIcon   = kit.Icon(`<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>`)
 	overviewItem = navItem{pageOverview, kit.Icon(`<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>`), locales.PageOverview}
 	// plusItems edit chrome++.ini, which takes a save and a Chrome restart.
 	plusItems = []navItem{
@@ -269,8 +271,6 @@ func policyLabel(p install.Policy) string {
 	return locales.PolicyOff()
 }
 
-func mb(n int64) string { return fmt.Sprintf("%.1f MB", float64(n)/1e6) }
-
 func installedToast(name, version string) string { return locales.DoneInstalled(name, version) }
 
 // updatedToast says where an update of name to version ended up.
@@ -386,7 +386,7 @@ func (a *App) chromeStatus() {
 		return
 	}
 	a.status(cu != nil, func() {
-		ui.Text(locales.StatusAvailable(cu.Version, mb(cu.DownloadSize()))).Style(s.Grow(1))
+		ui.Text(locales.StatusAvailable(cu.Version, kit.Size(cu.DownloadSize()))).Style(s.Grow(1))
 		ui.PrimaryButton(locales.UpdateButton(cu.Version)).Key("update-chrome").Disabled(a.busy).OnClick(a.updateChrome)
 	})
 }
@@ -411,7 +411,7 @@ func (a *App) plusStatus() {
 		return
 	}
 	a.status(pu != nil, func() {
-		ui.Text(locales.StatusAvailable(pu.Release.Tag, mb(pu.Release.Archive.Size))).Style(s.Grow(1))
+		ui.Text(locales.StatusAvailable(pu.Release.Tag, kit.Size(pu.Release.Archive.Size))).Style(s.Grow(1))
 		label := locales.UpdateButton(pu.Release.Tag)
 		if in.ChromePlus == "" {
 			label = locales.InstallPlusButton(pu.Release.Tag)
@@ -544,9 +544,9 @@ func (a *App) progressCard() {
 			kit.Muted(func() string {
 				st := a.step.Get()
 				if speed := a.speed.Get(); speed > 0 {
-					return locales.ProgressSpeed(mb(st.Done), mb(st.Total), mb(int64(speed)))
+					return locales.ProgressSpeed(kit.Size(st.Done), kit.Size(st.Total), kit.Rate(speed))
 				}
-				return locales.ProgressBytes(mb(st.Done), mb(st.Total))
+				return locales.ProgressBytes(kit.Size(st.Done), kit.Size(st.Total))
 			})
 		})
 	})
@@ -692,7 +692,7 @@ func (a *App) keptCard() {
 				ui.Row().Key(what).Style(s.Gap(12), s.Align(s.Center)).Children(func() {
 					ui.Text(label).Style(s.Grow(1))
 					ui.Show(func() bool { return size() > 0 }, func() {
-						kit.Muted(func() string { return mb(size()) })
+						kit.Muted(func() string { return kit.Size(size()) })
 					})
 					ui.Button(locales.SwitchButton(version)).Disabled(a.busy).OnClick(func() {
 						a.switching.Set(what)
@@ -1493,7 +1493,11 @@ func (a *App) searchResults(query string) {
 		})
 	})
 	if len(found) == 0 {
-		ui.Show(func() bool { return len(own.Get()) == 0 }, func() { kit.Muted(locales.SearchNone(query)) })
+		ui.Show(func() bool { return len(own.Get()) == 0 }, func() {
+			kit.Empty(searchIcon, locales.SearchNone(query), "", func() {
+				ui.Button(locales.SearchClear()).OnClick(func() { a.query.Set("") })
+			})
+		})
 		return
 	}
 	a.whenEditable(func() {
@@ -1527,6 +1531,7 @@ func (a *App) pendingBar() {
 }
 
 func (a *App) reviewView() {
+	ui.Shortcut(0, ui.KeyEscape, func() { a.review.Set(nil) })
 	ui.Column().Style(kit.TopPadding(kit.PageSide, 8, kit.PageSide), s.Gap(4)).Children(func() {
 		kit.Title(locales.ReviewTitle())
 		kit.Muted(locales.ReviewDetail(a.iniPath, a.draft.Peek().Encoding().String())).Selectable()
@@ -1539,6 +1544,7 @@ func (a *App) reviewView() {
 }
 
 func (a *App) rawView() {
+	ui.Shortcut(0, ui.KeyEscape, a.endRaw)
 	ui.Row().Style(kit.TopPadding(kit.PageSide, 8, kit.PageSide), s.Gap(12), s.Align(s.Center)).Children(func() {
 		ui.Column().Style(s.Grow(1)).Children(func() {
 			kit.Title(locales.RawTitle())
@@ -1552,6 +1558,23 @@ func (a *App) rawView() {
 	editor.View(a.raw.Peek()).Style(s.Grow(1), s.Width(s.Fill))
 }
 
+// diagnostics describes Pitstop and the install for a bug report, without
+// the folder it is in.
+func (a *App) diagnostics() string {
+	fields := []diag.Field{{Name: "Language", Value: cmp.Or(a.Language, "system")}}
+	if in := a.in.Peek(); in != nil {
+		fields = append(fields,
+			diag.Field{Name: "Chrome", Value: in.Chrome + " " + in.Arch},
+			diag.Field{Name: "Chrome++", Value: cmp.Or(strings.TrimSpace(in.ChromePlus+" "+string(in.Injection)), "none")},
+			diag.Field{Name: "Updates", Value: fmt.Sprintf("channel %q, policy %q", in.State.Channel, in.State.Policy)},
+		)
+	} else {
+		fields = append(fields, diag.Field{Name: "Chrome", Value: "not installed"})
+	}
+	fields = append(fields, diag.Field{Name: "Mirror", Value: strconv.FormatBool(a.network.MirrorBase != "")})
+	return diag.Report("Pitstop", a.version, true, fields...)
+}
+
 func (a *App) about() {
 	kit.Title(locales.PageAbout())
 	ui.Row().Style(s.Gap(16), s.Align(s.Center), s.Padding(8, 0, 12)).Children(func() {
@@ -1560,7 +1583,19 @@ func (a *App) about() {
 			ui.Text(locales.AppTitle()).Style(s.FontSize(20), s.FontWeight(600))
 			ui.Text(locales.AboutBody())
 			kit.Muted(locales.AboutVersion(a.version)).Selectable()
-			ui.Button(locales.CheckButton()).Key("self-update").Disabled(a.busy).OnClick(func() { a.CheckForUpdates() })
+			a.Updates()
+		})
+	})
+	kit.Panel(func() {
+		settingRow(func() {
+			rowHead(locales.AboutDiagnostics(), locales.AboutDiagnosticsHelp(), func() {
+				ui.Button(locales.AboutCopy()).Key("copy-diagnostics").OnClick(func() {
+					c := ui.Current()
+					c.WriteClipboard(a.diagnostics())
+					c.Toast(locales.AboutDiagnosticsCopied())
+				})
+				ui.Button(locales.AboutOpenLogs()).OnClick(func() { a.OpenFolder(a.Logs) })
+			})
 		})
 	})
 	kit.Panel(func() {

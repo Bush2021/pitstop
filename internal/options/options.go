@@ -167,22 +167,36 @@ func Int(s string) int {
 	return n
 }
 
+// Matches reports whether each word of query is in the option's key, or
+// its label, help or group in one of langs.
 func (o Option) Matches(query string, langs ...locales.Messages) bool {
-	q := strings.ToLower(strings.TrimSpace(query))
-	if q == "" {
+	if strings.TrimSpace(query) == "" {
 		return false
 	}
-	if strings.Contains(o.Key, q) {
-		return true
-	}
+	texts := []string{o.Key}
 	for _, m := range langs {
 		for _, t := range []Text{o.Label, o.Help, o.Group} {
-			if t != nil && strings.Contains(strings.ToLower(t(m)), q) {
-				return true
+			if t != nil {
+				texts = append(texts, t(m))
 			}
 		}
 	}
-	return false
+	return hasWords(query, texts)
+}
+
+// hasWords reports whether each word of query is in one of texts. A word
+// matches across the spaces of a text, so "cpu温度" finds "CPU 温度".
+func hasWords(query string, texts []string) bool {
+	for i, t := range texts {
+		t = strings.ToLower(t)
+		texts[i] = t + "\x00" + strings.ReplaceAll(t, " ", "")
+	}
+	for w := range strings.FieldsSeq(strings.ToLower(query)) {
+		if !slices.ContainsFunc(texts, func(t string) bool { return strings.Contains(t, w) }) {
+			return false
+		}
+	}
+	return true
 }
 
 var (

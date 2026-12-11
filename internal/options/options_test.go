@@ -93,6 +93,14 @@ func TestValidHotkey(t *testing.T) {
 	}
 }
 
+func TestHasWords(t *testing.T) {
+	for q, want := range map[string]bool{"cpu温度": true, "温度 CPU": true, "tab close": false, "CPU  ": true, "cpu fan": false} {
+		if got := hasWords(q, []string{"CPU 温度", "close"}); got != want {
+			t.Errorf("hasWords(%q) = %v", q, got)
+		}
+	}
+}
+
 func TestMatches(t *testing.T) {
 	langs := []locales.Messages{locales.In("en"), locales.In("zh-Hans")}
 	count := func(q string) (keys []string) {

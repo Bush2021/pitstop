@@ -49,7 +49,7 @@
   "phaseDiff": "Applying the differential update",
   "phaseApply": "Applying changes",
   "progressBytes": "{done} of {total}",
-  "progressSpeed": "{done} of {total} · {speed}/s",
+  "progressSpeed": "{done} of {total} · {speed}",
   "cancelButton": "Cancel",
 
   "runningTitle": "Close Chrome to finish",
@@ -115,7 +115,7 @@
   "hostAutomatic": "Automatic",
   "networkMirrorAddress": "GitHub mirror",
   "networkMirrorPlaceholder": "https://gh-proxy.org/https://github.com",
-  "networkMirrorHelp": "Chrome++ Next and Pitstop updates download from this address in place of https://github.com. Leave it empty to use GitHub.",
+  "networkMirrorHelp": "Chrome++ Next and Pitstop updates download from this address in place of https://github.com. Its operator can see your IP address and the files you download. Leave it empty to use GitHub.",
   "networkSave": "Save",
   "networkSaving": "Saving…",
   "networkVerifyFailed": "Couldn't get the update information through this mirror.",
@@ -369,5 +369,12 @@
   "cmdFocusMenu": "Focus Chrome's menu",
   "cmdFocusBookmarks": "Focus the bookmarks bar",
   "cmdFocusToolbar": "Focus the toolbar",
-  "cmdProfileMenu": "Switch profile"
+  "cmdProfileMenu": "Switch profile",
+
+  "searchClear": "Clear search",
+  "aboutDiagnostics": "Diagnostic information",
+  "aboutDiagnosticsHelp": "For a bug report. It leaves out folder paths.",
+  "aboutCopy": "Copy",
+  "aboutDiagnosticsCopied": "Diagnostic information copied.",
+  "aboutOpenLogs": "Open log folder"
 }

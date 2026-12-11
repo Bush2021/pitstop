@@ -2,7 +2,6 @@ package options
 
 import (
 	"slices"
-	"strings"
 
 	"github.com/Bush2021/pitstop/locales"
 )
@@ -23,17 +22,14 @@ type Entry struct {
 	Detail string
 }
 
+// Matches reports whether each word of query is in the entry's value,
+// detail or label in one of langs. Every entry matches an empty query.
 func (e Entry) Matches(query string, langs ...locales.Messages) bool {
-	q := strings.ToLower(strings.TrimSpace(query))
-	if strings.Contains(strings.ToLower(e.Value), q) || strings.Contains(strings.ToLower(e.Detail), q) {
-		return true
-	}
+	texts := []string{e.Value, e.Detail}
 	for _, m := range langs {
-		if strings.Contains(strings.ToLower(e.Label(m)), q) {
-			return true
-		}
+		texts = append(texts, e.Label(m))
 	}
-	return false
+	return hasWords(query, texts)
 }
 
 // CommandLabel returns the words for a command ID, if the list has it.

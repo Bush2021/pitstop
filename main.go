@@ -12,9 +12,9 @@ import (
 
 	"github.com/Bush2021/mygo-kit"
 	"github.com/Bush2021/mygo-kit/desk"
+	"github.com/Bush2021/mygo-kit/update"
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/netproxy"
-	"github.com/egoist/mygo/plugins/updater"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/Bush2021/pitstop/internal/gui"
@@ -68,10 +68,15 @@ func main() {
 	if !firstWindow(engine.Root) {
 		return
 	}
-	mygo.Use(updater.New(updater.Options{DisableAutomaticChecks: true}))
+	defer logTo(filepath.Join(install.Meta(engine.Root), "window.log"))()
 
 	mygo.App.WhenReady(func() {
 		var win *mygo.Window
+		var updates *update.Updater
+		updates = update.Start(func(version string) {
+			title, body := updates.Message(locales.AppTitle(), version)
+			desk.Tell(win, "update", title, body)
+		})
 		theme, _ := os.ReadFile(filepath.Join(own, "theme"))
 		desk.ShowTheme(strings.TrimSpace(string(theme)))
 		app := gui.New(engine, mygo.App.Version(), gui.Host{
@@ -92,9 +97,10 @@ func main() {
 				return picked(mygo.Dialog.Open(mygo.OpenDialogOptions{Parent: win, Title: title,
 					Filters: []mygo.FileFilter{{Name: filter, Extensions: []string{"exe", "bat", "cmd"}}}}))
 			},
-			OpenFolder:      func(path string) { mygo.Shell.OpenPath(path) },
-			CheckForUpdates: updater.CheckForUpdates,
-			Network:         cfg,
+			OpenFolder: func(path string) { mygo.Shell.OpenPath(path) },
+			Updates:    func() { update.Control(updates) },
+			Logs:       install.Meta(engine.Root),
+			Network:    cfg,
 			SetNetwork: func(c netcfg.Config) error {
 				if err := netcfg.Save(own, c); err != nil {
 					return err

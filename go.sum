@@ -4,6 +4,8 @@ github.com/Bush2021/chrome_update v0.8.1 h1:9wzrxnRMgmVa2MuZyE7B/KpSlWnqPO0k+ZGM
 github.com/Bush2021/chrome_update v0.8.1/go.mod h1:KfB5kjcdZLBs3kIXOfYMnkkJKxs1gljHSnhj2yQz8pw=
 github.com/Bush2021/mygo-kit v0.3.1 h1:S8n53ei2WDESjiiXxwcrDWfmbIAnqVkKKERpkuH9l00=
 github.com/Bush2021/mygo-kit v0.3.1/go.mod h1:mXilSALvFaCd54/pSWeicmHAlBX8LcKlxvtNDKhpZ24=
+github.com/Bush2021/mygo-kit v0.4.0 h1:rGVQ4W386CmfP/0Hb9Nnh5wbPY2x/5OcCoJ7qGEx1PQ=
+github.com/Bush2021/mygo-kit v0.4.0/go.mod h1:mXilSALvFaCd54/pSWeicmHAlBX8LcKlxvtNDKhpZ24=
 github.com/ProtonMail/go-crypto v1.4.1 h1:9RfcZHqEQUvP8RzecWEUafnZVtEvrBVL9BiF67IQOfM=
 github.com/ProtonMail/go-crypto v1.4.1/go.mod h1:e1OaTyu5SYVrO9gKOEhTc+5UcXtTUa+P3uLudwcgPqo=
 github.com/cloudflare/circl v1.6.2 h1:hL7VBpHHKzrV5WTfHCaBsgx/HGbBYlgrwvNXEVDYYsQ=

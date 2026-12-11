@@ -49,7 +49,7 @@
   "phaseDiff": "Применение дифференциального обновления",
   "phaseApply": "Применение изменений",
   "progressBytes": "{done} из {total}",
-  "progressSpeed": "{done} из {total} · {speed}/с",
+  "progressSpeed": "{done} из {total} · {speed}",
   "cancelButton": "Отмена",
 
   "runningTitle": "Закройте Chrome, чтобы завершить",
@@ -115,7 +115,7 @@
   "hostAutomatic": "Автоматически",
   "networkMirrorAddress": "Зеркало GitHub",
   "networkMirrorPlaceholder": "https://gh-proxy.org/https://github.com",
-  "networkMirrorHelp": "Обновления Chrome++ Next и Pitstop скачиваются с этого адреса вместо https://github.com. Оставьте поле пустым, чтобы использовать GitHub.",
+  "networkMirrorHelp": "Обновления Chrome++ Next и Pitstop скачиваются с этого адреса вместо https://github.com. Владелец зеркала видит ваш IP-адрес и скачиваемые файлы. Оставьте поле пустым, чтобы использовать GitHub.",
   "networkSave": "Сохранить",
   "networkSaving": "Сохранение…",
   "networkVerifyFailed": "Не удалось получить сведения об обновлениях через это зеркало.",
@@ -366,5 +366,12 @@
   "cmdFocusMenu": "Перейти к меню Chrome",
   "cmdFocusBookmarks": "Перейти к панели закладок",
   "cmdFocusToolbar": "Перейти к панели инструментов",
-  "cmdProfileMenu": "Переключить профиль"
+  "cmdProfileMenu": "Переключить профиль",
+
+  "searchClear": "Очистить поиск",
+  "aboutDiagnostics": "Диагностические сведения",
+  "aboutDiagnosticsHelp": "Для отчёта об ошибке. Пути к папкам не включаются.",
+  "aboutCopy": "Копировать",
+  "aboutDiagnosticsCopied": "Диагностические сведения скопированы.",
+  "aboutOpenLogs": "Открыть папку журналов"
 }

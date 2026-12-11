@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"time"
 
+	"github.com/Bush2021/mygo-kit/diag"
 	"github.com/egoist/mygo"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
@@ -27,6 +28,22 @@ var trayIcon []byte
 
 const logLimit = 1 << 20
 
+// logTo sends the log to path, which starts over past logLimit. The log
+// leaves out the user's profile folder: a log shared in a bug report names
+// nobody.
+func logTo(path string) (close func()) {
+	flags := os.O_CREATE | os.O_WRONLY | os.O_APPEND
+	if st, err := os.Stat(path); err == nil && st.Size() > logLimit {
+		flags |= os.O_TRUNC
+	}
+	f, err := os.OpenFile(path, flags, 0o644)
+	if err != nil {
+		return func() {}
+	}
+	log.SetOutput(diag.Scrub(f))
+	return func() { f.Close() }
+}
+
 // runBackground runs the background mode until Chrome exits. Chrome++
 // starts it with every chrome.exe it loads in, including the ones that only
 // hand a link to the running browser, so all but the first quit at once.
@@ -40,15 +57,7 @@ func runBackground(engine *pitstop.Engine) {
 		return
 	}
 	defer l.Unlock()
-	logPath := filepath.Join(meta, "background.log")
-	flags := os.O_CREATE | os.O_WRONLY | os.O_APPEND
-	if st, err := os.Stat(logPath); err == nil && st.Size() > logLimit {
-		flags |= os.O_TRUNC
-	}
-	if f, err := os.OpenFile(logPath, flags, 0o644); err == nil {
-		defer f.Close()
-		log.SetOutput(f)
-	}
+	defer logTo(filepath.Join(meta, "background.log"))()
 	log.Printf("started for %s", engine.Root)
 
 	// The flyout is a window: closing it must not quit the app.

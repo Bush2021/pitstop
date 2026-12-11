@@ -551,13 +551,13 @@ func (msgs Messages) ProgressBytes(done string, total string) string {
 	return Catalog.Format(msgs.locale, "progressBytes", map[string]any{"done": done, "total": total})
 }
 
-// ProgressSpeed says "{done} of {total} · {speed}/s"
+// ProgressSpeed says "{done} of {total} · {speed}"
 // in the language the app shows.
 func ProgressSpeed(done string, total string, speed string) string {
 	return i18n.Say(func(l string) string { return In(l).ProgressSpeed(done, total, speed) })
 }
 
-// ProgressSpeed says "{done} of {total} · {speed}/s"
+// ProgressSpeed says "{done} of {total} · {speed}"
 // in the language of msgs.
 func (msgs Messages) ProgressSpeed(done string, total string, speed string) string {
 	return Catalog.Format(msgs.locale, "progressSpeed", map[string]any{"done": done, "total": total, "speed": speed})
@@ -1295,13 +1295,13 @@ func (msgs Messages) NetworkMirrorPlaceholder() string {
 	return Catalog.Format(msgs.locale, "networkMirrorPlaceholder", nil)
 }
 
-// NetworkMirrorHelp says "Chrome++ Next and Pitstop updates download from this address in place of https://github.com. Leave it empty to use Gi…"
+// NetworkMirrorHelp says "Chrome++ Next and Pitstop updates download from this address in place of https://github.com. Its operator can see you…"
 // in the language the app shows.
 func NetworkMirrorHelp() string {
 	return i18n.Say(func(l string) string { return In(l).NetworkMirrorHelp() })
 }
 
-// NetworkMirrorHelp says "Chrome++ Next and Pitstop updates download from this address in place of https://github.com. Leave it empty to use Gi…"
+// NetworkMirrorHelp says "Chrome++ Next and Pitstop updates download from this address in place of https://github.com. Its operator can see you…"
 // in the language of msgs.
 func (msgs Messages) NetworkMirrorHelp() string {
 	return Catalog.Format(msgs.locale, "networkMirrorHelp", nil)
@@ -4161,4 +4161,76 @@ func CmdProfileMenu() string {
 // in the language of msgs.
 func (msgs Messages) CmdProfileMenu() string {
 	return Catalog.Format(msgs.locale, "cmdProfileMenu", nil)
+}
+
+// SearchClear says "Clear search"
+// in the language the app shows.
+func SearchClear() string {
+	return i18n.Say(func(l string) string { return In(l).SearchClear() })
+}
+
+// SearchClear says "Clear search"
+// in the language of msgs.
+func (msgs Messages) SearchClear() string {
+	return Catalog.Format(msgs.locale, "searchClear", nil)
+}
+
+// AboutDiagnostics says "Diagnostic information"
+// in the language the app shows.
+func AboutDiagnostics() string {
+	return i18n.Say(func(l string) string { return In(l).AboutDiagnostics() })
+}
+
+// AboutDiagnostics says "Diagnostic information"
+// in the language of msgs.
+func (msgs Messages) AboutDiagnostics() string {
+	return Catalog.Format(msgs.locale, "aboutDiagnostics", nil)
+}
+
+// AboutDiagnosticsHelp says "For a bug report. It leaves out folder paths."
+// in the language the app shows.
+func AboutDiagnosticsHelp() string {
+	return i18n.Say(func(l string) string { return In(l).AboutDiagnosticsHelp() })
+}
+
+// AboutDiagnosticsHelp says "For a bug report. It leaves out folder paths."
+// in the language of msgs.
+func (msgs Messages) AboutDiagnosticsHelp() string {
+	return Catalog.Format(msgs.locale, "aboutDiagnosticsHelp", nil)
+}
+
+// AboutCopy says "Copy"
+// in the language the app shows.
+func AboutCopy() string {
+	return i18n.Say(func(l string) string { return In(l).AboutCopy() })
+}
+
+// AboutCopy says "Copy"
+// in the language of msgs.
+func (msgs Messages) AboutCopy() string {
+	return Catalog.Format(msgs.locale, "aboutCopy", nil)
+}
+
+// AboutDiagnosticsCopied says "Diagnostic information copied."
+// in the language the app shows.
+func AboutDiagnosticsCopied() string {
+	return i18n.Say(func(l string) string { return In(l).AboutDiagnosticsCopied() })
+}
+
+// AboutDiagnosticsCopied says "Diagnostic information copied."
+// in the language of msgs.
+func (msgs Messages) AboutDiagnosticsCopied() string {
+	return Catalog.Format(msgs.locale, "aboutDiagnosticsCopied", nil)
+}
+
+// AboutOpenLogs says "Open log folder"
+// in the language the app shows.
+func AboutOpenLogs() string {
+	return i18n.Say(func(l string) string { return In(l).AboutOpenLogs() })
+}
+
+// AboutOpenLogs says "Open log folder"
+// in the language of msgs.
+func (msgs Messages) AboutOpenLogs() string {
+	return Catalog.Format(msgs.locale, "aboutOpenLogs", nil)
 }
