@@ -19,32 +19,17 @@ body:
           required: true
         - label: I searched [the issues](https://github.com/Bush2021/pitstop/issues?q=is%3Aissue) and found no report of this problem.
           required: true
-  - type: input
-    id: pitstop_version
-    attributes:
-      label: Pitstop version
-      description: On the About page.
-    validations:
-      required: true
   - type: textarea
-    id: chrome
+    id: diagnostics
     attributes:
-      label: Chrome and Chrome++ Next
-      description: Copy the Google Chrome and Chrome++ Next lines from the Overview page.
+      label: Diagnostic information
+      description: On the About page, select Copy next to Diagnostic information, then paste it here.
       placeholder: |
-        Google Chrome 143.0.7499.41
-        Stable · x64
-        Chrome++ Next 1.20.2
-        Loaded as version.dll
-      render: text
-    validations:
-      required: true
-  - type: input
-    id: windows
-    attributes:
-      label: Windows version
-      description: Run `winver`.
-      placeholder: Windows 11 24H2 (26100.4061)
+        - App: Pitstop 0.9.0 (portable)
+        - System: Windows 11 24H2 (26100.4061), amd64
+        - Chrome: 143.0.7499.41 x64
+        - Chrome++: 1.20.2 version.dll
+      render: markdown
     validations:
       required: true
   - type: textarea
@@ -68,8 +53,8 @@ body:
   - type: textarea
     id: log
     attributes:
-      label: Background log
-      description: For a problem with updates while Chrome runs, attach `background.log` from the `.pitstop` folder in the portable folder.
+      label: Log
+      description: On the About page, select Open log folder. Attach `background.log` for a problem with updates while Chrome runs, `window.log` for one in Pitstop's window. Check it for anything private first.
   - type: textarea
     id: screenshots
     attributes:

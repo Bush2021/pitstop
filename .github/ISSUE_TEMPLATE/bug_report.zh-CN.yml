@@ -19,32 +19,17 @@ body:
           required: true
         - label: 我搜过 [已有的 issue](https://github.com/Bush2021/pitstop/issues?q=is%3Aissue)，没有人报过这个问题。
           required: true
-  - type: input
-    id: pitstop_version
-    attributes:
-      label: Pitstop 版本
-      description: 在“关于”页。
-    validations:
-      required: true
   - type: textarea
-    id: chrome
+    id: diagnostics
     attributes:
-      label: Chrome 和 Chrome++ Next
-      description: 复制“概览”页上 Google Chrome 和 Chrome++ Next 这两行。
+      label: 诊断信息
+      description: 在“关于”页点击“诊断信息”旁的“复制”，粘贴到这里。
       placeholder: |
-        Google Chrome 143.0.7499.41
-        稳定版 · x64
-        Chrome++ Next 1.20.2
-        以 version.dll 加载
-      render: text
-    validations:
-      required: true
-  - type: input
-    id: windows
-    attributes:
-      label: Windows 版本
-      description: 运行 `winver` 查看。
-      placeholder: Windows 11 24H2 (26100.4061)
+        - App: Pitstop 0.9.0 (portable)
+        - System: Windows 11 24H2 (26100.4061), amd64
+        - Chrome: 143.0.7499.41 x64
+        - Chrome++: 1.20.2 version.dll
+      render: markdown
     validations:
       required: true
   - type: textarea
@@ -68,8 +53,8 @@ body:
   - type: textarea
     id: log
     attributes:
-      label: 后台日志
-      description: Chrome 运行时后台更新出了问题，请附上便携目录下 `.pitstop` 文件夹里的 `background.log`。
+      label: 日志
+      description: 在“关于”页点击“打开日志文件夹”。Chrome 运行时后台更新出了问题，请附上 `background.log`；Pitstop 窗口中的问题，请附上 `window.log`。附上前请检查其中有无隐私信息。
   - type: textarea
     id: screenshots
     attributes:
