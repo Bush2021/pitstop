@@ -68,7 +68,7 @@ func TestFlyoutAnswers(t *testing.T) {
 			return nil
 		}
 		n := newNotifier(engine.Root)
-		n.r = &background.Runner{Engine: engine}
+		n.r = &background.Runner{Engine: engine, UI: n, Conditions: func() pitstop.Conditions { return pitstop.Conditions{Now: time.Now()} }}
 		n.asked.Set(&background.Offer{Name: "Chrome++ Next", Version: "1.18.3", Plus: p})
 		tt := ui.NewTester(n.view, 420, 160)
 		defer checkReactive(t, tt)
