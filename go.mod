@@ -5,8 +5,8 @@ go 1.27.3
 require (
 	github.com/404Setup/go-zucchini v1.0.0
 	github.com/Bush2021/chrome_update v0.8.1
-	github.com/Bush2021/mygo-kit v0.4.0
-	github.com/egoist/mygo v1.0.0-beta.10
+	github.com/Bush2021/mygo-kit v0.4.1-0.20261212015710-e4f7d4de8b1c
+	github.com/egoist/mygo v1.0.0-beta.11.0.20261212014528-bf9c0d77cf49
 	github.com/gofrs/flock v0.13.2
 	golang.org/x/sys v0.50.0
 )

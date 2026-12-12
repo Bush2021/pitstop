@@ -10,10 +10,12 @@ import (
 	"crypto/sha256"
 	"encoding/base64"
 	"encoding/json"
+	"fmt"
 	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"testing"
 
 	"github.com/egoist/mygo"
@@ -119,11 +121,17 @@ func probeSelfUpdate(t *testing.T, scenario string) {
 	}
 	sum := sha256.Sum256(archive.Bytes())
 	sig := ed25519.Sign(ed25519.PrivateKey(key), sum[:])
+	// MyGo checks signature2, which signs what the archive is (its
+	// internal/update File.Statement); signature is for older builds.
+	statement := fmt.Appendf(nil, "mygo-update-file-2\napp %s\nkind %s\ntarget %s\nversion %s\nfrom %s\nsha256 %x\n", "", "archive", runtime.GOOS+"-"+runtime.GOARCH, next, "", sum[:])
+	sig2 := ed25519.Sign(ed25519.PrivateKey(key), statement)
 	if scenario == "bad-signature" {
 		sig[0] ^= 1
+		sig2[0] ^= 1
 	}
 	manifest, err := json.Marshal(map[string]any{
 		"version": next, "url": "archive", "size": archive.Len(), "signature": base64.StdEncoding.EncodeToString(sig),
+		"signature2": base64.StdEncoding.EncodeToString(sig2),
 	})
 	if err != nil {
 		t.Fatal(err)
