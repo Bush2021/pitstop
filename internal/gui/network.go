@@ -20,7 +20,7 @@ func (a *App) mirrorRow() {
 	settingRow(func() {
 		rowHead(label, locales.NetworkMirrorHelp(), func() {})
 		ui.Row().Key("mirror-address").Style(s.Gap(8), s.Align(s.Center)).Children(func() {
-			ui.TextInput(a.netDraft).Placeholder(locales.NetworkMirrorPlaceholder()).Key("field").Style(s.Grow(1), s.MinWidth(0)).
+			ui.TextInput(a.netDraft).Keyboard(ui.KeyboardURL).Placeholder(locales.NetworkMirrorPlaceholder()).Key("field").Style(s.Grow(1), s.MinWidth(0)).
 				Label(label).Disabled(a.netSaving).OnChange(func() { a.netErr.Set("") })
 			ui.PrimaryButton(func() string {
 				if a.netSaving.Get() {
