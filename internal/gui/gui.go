@@ -82,7 +82,7 @@ type App struct {
 	stepFrom  int64
 	speed     *ui.Signal[float64]
 	opErr     *ui.Signal[error]
-	// retry runs the last operation again, after Chrome blocked it.
+	// retry runs the last operation again after a recoverable error.
 	retry func()
 	// checking says the operation running is an update check; recheck,
 	// that a new mirror canceled it and it runs again once it ends.
@@ -433,6 +433,7 @@ func (a *App) run(op func(ctx context.Context) error, done func()) {
 			a.busy.Set(false)
 			a.kept.Set(kept)
 			a.reload()
+			wasChecking := a.checking
 			a.checking = false
 			if a.recheck {
 				// Whatever it found or failed came from the mirror the
@@ -444,7 +445,11 @@ func (a *App) run(op func(ctx context.Context) error, done func()) {
 			switch {
 			case errors.Is(err, context.Canceled):
 			case errors.Is(err, pitstop.ErrChromeRunning), explained(err):
-				a.retry = func() { a.run(op, done) }
+				if wasChecking {
+					a.retry = a.check
+				} else {
+					a.retry = func() { a.run(op, done) }
+				}
 				a.opErr.Set(err)
 			case err != nil:
 				a.fail(err)

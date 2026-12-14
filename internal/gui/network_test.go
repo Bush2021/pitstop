@@ -94,6 +94,12 @@ func TestSaveVerifiesTheMirror(t *testing.T) {
 // A check held up by the mirror the user then leaves shows nothing it got
 // from there, and checks again through the new one.
 func TestMirrorChangedDuringCheck(t *testing.T) {
+	t.Run("initial", func(t *testing.T) { changeMirrorDuringCheck(t, false) })
+	t.Run("retry", func(t *testing.T) { changeMirrorDuringCheck(t, true) })
+}
+
+func changeMirrorDuringCheck(t *testing.T, retry bool) {
+	t.Helper()
 	h := newHarness(t, "156.0.8078.74")
 	h.setUp()
 	arrived := make(chan struct{}, 1)
@@ -111,11 +117,20 @@ func TestMirrorChangedDuringCheck(t *testing.T) {
 	t.Cleanup(down.Close)
 	h.a.applyNetwork(netcfg.Config{MirrorBase: down.URL})
 	h.frame()
+	waitForRequest := func() {
+		t.Helper()
+		select {
+		case <-arrived:
+		case <-time.After(5 * time.Second):
+			t.Fatal("the check did not reach the mirror")
+		}
+	}
 	h.click("Check for updates")
-	select {
-	case <-arrived:
-	case <-time.After(5 * time.Second):
-		t.Fatal("the check did not reach the mirror")
+	waitForRequest()
+	if retry {
+		h.settle()
+		h.click(locales.TryAgainButton())
+		waitForRequest()
 	}
 	h.a.applyNetwork(netcfg.Config{})
 	h.settle()
