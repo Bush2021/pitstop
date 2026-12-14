@@ -84,7 +84,10 @@ type App struct {
 	opErr     *ui.Signal[error]
 	// retry runs the last operation again, after Chrome blocked it.
 	retry func()
-	toast *ui.Signal[toast]
+	// checking says the operation running is an update check; recheck,
+	// that a new mirror canceled it and it runs again once it ends.
+	checking, recheck bool
+	toast             *ui.Signal[toast]
 
 	// running says whether Chrome runs from the install, as of Watch's last
 	// look.
@@ -430,6 +433,14 @@ func (a *App) run(op func(ctx context.Context) error, done func()) {
 			a.busy.Set(false)
 			a.kept.Set(kept)
 			a.reload()
+			a.checking = false
+			if a.recheck {
+				// Whatever it found or failed came from the mirror the
+				// user left.
+				a.recheck = false
+				a.check()
+				return
+			}
 			switch {
 			case errors.Is(err, context.Canceled):
 			case errors.Is(err, pitstop.ErrChromeRunning), explained(err):
@@ -470,6 +481,7 @@ func (a *App) check() {
 		a.chromeUpdate.Set(cu)
 		a.plusUpdate.Set(pu)
 	})
+	a.checking = true
 }
 
 func (a *App) updateChrome() {

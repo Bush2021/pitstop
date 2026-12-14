@@ -83,6 +83,10 @@ func (a *App) applyNetwork(c netcfg.Config) {
 		// them.
 		a.forgetUpdates()
 		a.dismissError()
+		if a.checking {
+			a.recheck = true
+			a.cancel()
+		}
 	}
 	a.network = c
 	a.netDraft.Set(c.MirrorBase)

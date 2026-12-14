@@ -6,6 +6,7 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/egoist/mygo/ui"
 
@@ -87,6 +88,39 @@ func TestSaveVerifiesTheMirror(t *testing.T) {
 	h.shot("settings-mirror-signature")
 	if cfg, err := netcfg.Load(h.prefs); err != nil || cfg.MirrorBase != "" {
 		t.Fatalf("a mirror that failed its check was saved: %+v, %v", cfg, err)
+	}
+}
+
+// A check held up by the mirror the user then leaves shows nothing it got
+// from there, and checks again through the new one.
+func TestMirrorChangedDuringCheck(t *testing.T) {
+	h := newHarness(t, "156.0.8078.74")
+	h.setUp()
+	arrived := make(chan struct{}, 1)
+	down := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		select {
+		case arrived <- struct{}{}:
+		default:
+		}
+		select {
+		case <-r.Context().Done():
+		case <-time.After(300 * time.Millisecond):
+		}
+		http.Error(w, "down", http.StatusBadGateway)
+	}))
+	t.Cleanup(down.Close)
+	h.a.applyNetwork(netcfg.Config{MirrorBase: down.URL})
+	h.frame()
+	h.click("Check for updates")
+	select {
+	case <-arrived:
+	case <-time.After(5 * time.Second):
+		t.Fatal("the check did not reach the mirror")
+	}
+	h.a.applyNetwork(netcfg.Config{})
+	h.settle()
+	if err := h.a.opErr.Peek(); err != nil || !h.a.checked.Peek() {
+		t.Errorf("error %v, checked %v", err, h.a.checked.Peek())
 	}
 }
 
