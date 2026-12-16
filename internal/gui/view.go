@@ -1001,13 +1001,17 @@ func (a *App) optionControl(o options.Option, label string, raw, value *ui.Memo[
 	case options.Hotkey:
 		id := "option/" + o.Key
 		v := func() string { return ini.Unquote(raw.Get()) }
+		var field ui.Element
 		ui.Row().Style(s.Gap(4), s.Align(s.Center)).Children(func() {
 			ui.Show(func() bool { return v() != "" }, func() {
 				kit.IconButton("clear", closeIcon, locales.HotkeyClear(), "").OnClick(func() { a.set(o.Section, o.Key, "") })
 			})
-			a.hotkeyField(id, label, v, false, func(s string) { a.set(o.Section, o.Key, s) })
+			field = a.hotkeyField(id, label, v, false, func(s string) { a.set(o.Section, o.Key, s) })
 		})
-		return func() { a.startRecording(id) }
+		return func() {
+			field.Focus(ui.FocusOptions{NoRing: true})
+			a.startRecording(id)
+		}
 	case options.Folder:
 		mode := follow(func() int { return folderMode(o, value.Get()) })
 		ctrl = kit.Segmented(o.Key, mode, locales.FolderPortable(), locales.FolderChrome(), locales.FolderCustom()).Label(label).OnChange(func() {
@@ -1047,7 +1051,7 @@ func (a *App) optionControl(o options.Option, label string, raw, value *ui.Memo[
 	default:
 		return nil
 	}
-	return func() { ctrl.Focus() }
+	return func() { ctrl.Focus(ui.FocusOptions{NoRing: true}) }
 }
 
 // optionBody builds what an option shows below its label, and returns what
