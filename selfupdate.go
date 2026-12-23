@@ -8,6 +8,7 @@ import (
 
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/netproxy"
+	"github.com/egoist/mygo/plugins/updater"
 
 	"github.com/Bush2021/pitstop/internal/netcfg"
 )
@@ -19,10 +20,10 @@ func configureUpdates(cfg netcfg.Config) {
 	version, _, _ := strings.Cut(mygo.App.Version(), "+")
 	mygo.Updater.SetPrereleases(strings.Contains(version, "-"))
 	if cfg.MirrorBase == "" {
-		mygo.Updater.SetHTTPClient(nil)
+		updater.SetHTTPClient(nil)
 		return
 	}
-	mygo.Updater.SetHTTPClient(&http.Client{Transport: cfg.Transport(netproxy.Transport())})
+	updater.SetHTTPClient(&http.Client{Transport: cfg.Transport(netproxy.Transport())})
 }
 
 type selfUpdater struct {

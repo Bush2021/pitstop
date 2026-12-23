@@ -34,7 +34,7 @@ func TestSelfUpdate(t *testing.T) {
 	}
 	binary := filepath.Join(t.TempDir(), "probe.exe")
 	flags := "-X github.com/egoist/mygo.production=1 -X github.com/egoist/mygo.packageUpdateFeed=https://example.invalid/update-windows-amd64.json -X github.com/egoist/mygo.packageUpdateKey=" + base64.StdEncoding.EncodeToString(pub)
-	if out, err := exec.Command("go", "test", "-c", "-o", binary, "-ldflags", flags, ".").CombinedOutput(); err != nil {
+	if out, err := exec.Command("go", "test", "-c", "-tags", "mygo_updates", "-o", binary, "-ldflags", flags, ".").CombinedOutput(); err != nil {
 		t.Fatalf("build probe: %v\n%s", err, out)
 	}
 	program, err := os.ReadFile(binary)
