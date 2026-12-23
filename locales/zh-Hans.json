@@ -203,6 +203,8 @@
   "optIgnorePolicies": "忽略企业策略",
   "optSuppressUpgrade": "隐藏错误的“已过期”提示",
   "optSuppressUpgradeHelp": "真正的更新警告不受影响。",
+  "optDebugLog": "记录调试日志",
+  "optDebugLogHelp": "用于问题报告。日志 Chrome++_Debug.log 保存在 chrome.exe 旁，包含 Chrome++ Next 中设置的文件夹和命令。",
   "optDoubleClickClose": "双击标签页关闭它",
   "optRightClickClose": "右键单击标签页关闭它",
   "optRightClickCloseHelp": "按住 Shift 键时弹出 Chrome 的菜单。",

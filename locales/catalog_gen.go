@@ -2279,6 +2279,30 @@ func (msgs Messages) OptSuppressUpgradeHelp() string {
 	return Catalog.Format(msgs.locale, "optSuppressUpgradeHelp", nil)
 }
 
+// OptDebugLog says "Write a debug log"
+// in the language the app shows.
+func OptDebugLog() string {
+	return Catalog.Say("optDebugLog", nil)
+}
+
+// OptDebugLog says "Write a debug log"
+// in the language of msgs.
+func (msgs Messages) OptDebugLog() string {
+	return Catalog.Format(msgs.locale, "optDebugLog", nil)
+}
+
+// OptDebugLogHelp says "For a bug report. Writes Chrome++_Debug.log beside chrome.exe, with the folders and commands set in Chrome++ Next."
+// in the language the app shows.
+func OptDebugLogHelp() string {
+	return Catalog.Say("optDebugLogHelp", nil)
+}
+
+// OptDebugLogHelp says "For a bug report. Writes Chrome++_Debug.log beside chrome.exe, with the folders and commands set in Chrome++ Next."
+// in the language of msgs.
+func (msgs Messages) OptDebugLogHelp() string {
+	return Catalog.Format(msgs.locale, "optDebugLogHelp", nil)
+}
+
 // OptDoubleClickClose says "Double-click a tab to close it"
 // in the language the app shows.
 func OptDoubleClickClose() string {

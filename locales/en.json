@@ -206,6 +206,8 @@
   "optIgnorePolicies": "Ignore enterprise policies",
   "optSuppressUpgrade": "Hide the false “out of date” prompt",
   "optSuppressUpgradeHelp": "Real update warnings still show.",
+  "optDebugLog": "Write a debug log",
+  "optDebugLogHelp": "For a bug report. Writes Chrome++_Debug.log beside chrome.exe, with the folders and commands set in Chrome++ Next.",
   "optDoubleClickClose": "Double-click a tab to close it",
   "optRightClickClose": "Right-click a tab to close it",
   "optRightClickCloseHelp": "Hold Shift to get Chrome's menu.",

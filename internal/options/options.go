@@ -103,6 +103,7 @@ var All = []Option{
 	{Section: "general", Key: "win32k", Kind: Switch, Default: "0", Page: Advanced, Label: locales.Messages.OptWin32k, Help: locales.Messages.OptWin32kHelp},
 	{Section: "general", Key: "ignore_policies", Kind: Switch, Default: "0", Page: Advanced, Label: locales.Messages.OptIgnorePolicies},
 	{Section: "general", Key: "suppress_false_upgrade_notification", Kind: Switch, Default: "0", Page: Advanced, Label: locales.Messages.OptSuppressUpgrade, Help: locales.Messages.OptSuppressUpgradeHelp},
+	{Section: "general", Key: "debug_log", Kind: Switch, Default: "0", Page: Advanced, Label: locales.Messages.OptDebugLog, Help: locales.Messages.OptDebugLogHelp},
 }
 
 func OnPage(p Page) []Option {

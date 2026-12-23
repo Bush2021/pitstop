@@ -203,6 +203,8 @@
   "optIgnorePolicies": "Игнорировать корпоративные политики",
   "optSuppressUpgrade": "Скрыть ложное уведомление «устарел»",
   "optSuppressUpgradeHelp": "Настоящие предупреждения об обновлении по-прежнему показываются.",
+  "optDebugLog": "Вести журнал отладки",
+  "optDebugLogHelp": "Для отчёта об ошибке. Журнал Chrome++_Debug.log создаётся рядом с chrome.exe и содержит папки и команды, заданные в Chrome++ Next.",
   "optDoubleClickClose": "Закрывать вкладку двойным щелчком",
   "optRightClickClose": "Закрывать вкладку щелчком правой кнопки",
   "optRightClickCloseHelp": "Удерживайте Shift, чтобы открыть меню Chrome.",
