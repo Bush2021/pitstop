@@ -189,7 +189,7 @@ func (a *App) hotkeyNote(field string, value func() string) {
 
 func keycaps(keys []string) {
 	for _, k := range keys {
-		if k != "" {
+		if k = strings.TrimSpace(k); k != "" {
 			ui.Text(k).Style(keycap)
 		}
 	}

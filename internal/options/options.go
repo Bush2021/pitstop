@@ -208,16 +208,15 @@ var (
 
 // ValidHotkey reports whether Chrome++ reads s as a shortcut: parts joined
 // by "+", each a modifier, a named key, F1 to F24 or one character, with
-// a key besides the modifiers. Chrome++ skips parts it doesn't know; they
-// count as mistakes here. An empty s, which turns the shortcut off, is
-// valid.
+// a key besides the modifiers. Spaces around a part don't count. An empty
+// s, which turns the shortcut off, is valid.
 func ValidHotkey(s string) bool {
 	if strings.TrimSpace(s) == "" {
 		return true
 	}
 	key := false
 	for part := range strings.SplitSeq(s, "+") {
-		p := strings.ToLower(part)
+		p := strings.ToLower(strings.Trim(part, " \t"))
 		switch {
 		case p == "":
 		case contains(modifiers, p):
@@ -238,6 +237,7 @@ func Chord(s string) string {
 	var parts []string
 	key := ""
 	for part := range strings.SplitSeq(strings.ToLower(s), "+") {
+		part = strings.Trim(part, " \t")
 		switch {
 		case part == "control":
 			parts = append(parts, "ctrl")

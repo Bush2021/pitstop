@@ -78,6 +78,7 @@ func TestEffective(t *testing.T) {
 func TestValidHotkey(t *testing.T) {
 	for s, want := range map[string]bool{
 		"": true, "Ctrl+Alt+B": true, "F2": true, "ctrl+pageup": true, "Win+←": true, "Ctrl+Shift+F24": true, "Alt+.": true,
+		"Ctrl + F9": true, "Ctrl +\tF9": true, "Ctrl + ": false, "Page Up": false,
 		"Ctrl": false, "Ctrl+Alt": false, "Ctrl+Foo": false, "F25": false, "Ctrl+B+": true, "Ctrl+é": false,
 	} {
 		if ValidHotkey(s) != want {
@@ -209,7 +210,7 @@ func TestReferenceLists(t *testing.T) {
 }
 
 func TestChord(t *testing.T) {
-	if Chord("Shift+Control+a") != Chord("ctrl+A+shift") {
+	if Chord("Shift+Control+a") != Chord("ctrl+A+shift") || Chord("Ctrl + Shift +\tA") != Chord("Ctrl+Shift+A") {
 		t.Error("two spellings of a shortcut differ")
 	}
 	if Chord("Ctrl+A") == Chord("Ctrl+Shift+A") || Chord("Ctrl+A") == Chord("Ctrl+B") {
