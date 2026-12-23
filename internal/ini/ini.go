@@ -16,6 +16,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"unicode/utf16"
 	"unicode/utf8"
@@ -83,7 +84,7 @@ func Parse(b []byte) *File {
 	if f.enc == UTF16LE || f.enc == UTF16BE {
 		unit = 2
 		if len(b)%2 == 1 {
-			b = append(b[:len(b):len(b)], 0) // Windows drops an odd last byte too
+			b = append(slices.Clip(b), 0) // Windows drops an odd last byte too
 		}
 	}
 	first := true
