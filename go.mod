@@ -5,8 +5,8 @@ go 1.27.3
 require (
 	github.com/404Setup/go-zucchini v1.0.0
 	github.com/Bush2021/chrome_update v0.8.1
-	github.com/Bush2021/mygo-kit v0.4.2-0.20261225235947-7e4a21b29c8f
-	github.com/egoist/mygo v1.0.0-beta.16.0.20261225202604-d78cd379aa16
+	github.com/Bush2021/mygo-kit v0.4.2-0.20261229225220-c774544f71c8
+	github.com/egoist/mygo v1.0.0-beta.19
 	github.com/gofrs/flock v0.13.2
 	golang.org/x/sys v0.50.0
 )
@@ -17,7 +17,7 @@ require (
 	github.com/ebitengine/purego v0.11.3 // indirect
 	github.com/go-compressions/xz v0.3.1 // indirect
 	github.com/go-text/typesetting v0.3.5 // indirect
-	github.com/klauspost/compress v1.18.6 // indirect
+	github.com/klauspost/compress v1.20.5 // indirect
 	github.com/ulikunitz/xz v0.5.17 // indirect
 	go.digitalxero.dev/rpm v0.3.4 // indirect
 	golang.org/x/crypto v0.59.0 // indirect
