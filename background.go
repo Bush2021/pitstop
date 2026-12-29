@@ -83,6 +83,8 @@ func runBackground(engine *pitstop.Engine) {
 			Linger:   time.Minute,
 			Postpone: background.Postpone,
 		}
+		// No window shows here to confirm a new version's first start.
+		time.AfterFunc(time.Minute, mygo.Updater.ConfirmStart)
 		go func() {
 			if err := n.r.Run(context.Background()); err != nil {
 				log.Print(err)
